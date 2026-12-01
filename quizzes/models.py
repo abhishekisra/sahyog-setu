@@ -37,6 +37,8 @@ class Quizzes(models.Model):
     # of answers, no pass/certificate -- only the score, so the report can
     # compare it with the normal (after-training) attempt.
     pretest_enabled = models.BooleanField(default=False, db_default=False)
+    # 2026-12-01 (user): which quizzes can be played as a Group Quiz Show (and show "Play as a group")
+    group_enabled = models.BooleanField(default=False, db_default=False)
     pass_threshold = models.IntegerField(default=60)
     one_attempt_only = models.BooleanField(default=True)
     leaderboard_public = models.BooleanField(default=False)

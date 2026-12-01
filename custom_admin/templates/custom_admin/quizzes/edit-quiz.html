@@ -382,6 +382,14 @@
                                 </div>
 
                                 <div class="col-12 mt-2">
+                                    <label>Group Quiz Show</label>
+                                    <select class="form-control" name="group_enabled" id="group_enabled">
+                                        <option value="0" {% if not quiz.group_enabled %}selected{% endif %}>Off — individuals only</option>
+                                        <option value="1" {% if quiz.group_enabled %}selected{% endif %}>On — groups can also play this quiz together (shows "Play as a group" on the quiz page)</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-12 mt-2">
                                     <label>Certificate Text</label>
                                     <textarea name="certificate_text" id="certificate_text" class="form-control">{{ quiz.certificate_text }}</textarea>
                                     <small class="text-muted">Shown inside quotes on the certificate. Keep the quiz name here consistent with the Quiz Title above.</small>

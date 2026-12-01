@@ -118,7 +118,7 @@
         {% endif %}
         {% endif %}
 
-        {% if not is_pretest %}
+        {% if not is_pretest and quiz.group_enabled %}
         <div class="sq-group-cta">
           <a href="/quiz/group/?quiz={{ quiz.id }}" class="sq-group-btn">👥 {% ui "Play as a group" %}</a>
           <span>{% ui "Teams answer together on one screen. Every team gets a certificate in its own name." %}</span>

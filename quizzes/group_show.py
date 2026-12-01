@@ -132,7 +132,7 @@ def show_home(request):
     if not _can_host(request.user):
         return _login_redirect(request)
     from .views import available_languages_for
-    quizzes = list(Quizzes.objects.filter(status=True).order_by("title"))
+    quizzes = list(Quizzes.objects.filter(status=True, group_enabled=True).order_by("title"))
     langs = {q.id: available_languages_for(q)[0] for q in quizzes}
     trainings = Training.objects.filter(trainer=request.user).select_related("quiz") if getattr(request.user, "user_type", 0) == 3 else []
     mine = GroupQuizShow.objects.select_related("quiz")
@@ -167,7 +167,7 @@ def _create(request):
         if GroupQuizShow.objects.filter(host=request.user, created_at__gte=since).count() >= DAILY_LIMIT:
             raise ValueError(f"You can start up to {DAILY_LIMIT} group shows in a day. Please try again tomorrow.")
     try:
-        quiz = Quizzes.objects.get(id=int(p.get("quiz") or 0), status=True)
+        quiz = Quizzes.objects.get(id=int(p.get("quiz") or 0), status=True, group_enabled=True)
     except (Quizzes.DoesNotExist, ValueError):
         raise ValueError("Please choose a quiz.")
     # 2026-12-01 (user): every group's details -- name, how many participants, where from, when and from whom

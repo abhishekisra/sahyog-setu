@@ -309,6 +309,7 @@ class EditQuizView(View):
                 quiz.certificate_text = request.POST.get("certificate_text")
                 quiz.certificate_enabled = request.POST.get("certificate_enabled", "1") == "1"
                 quiz.pretest_enabled = request.POST.get("pretest_enabled", "0") == "1"
+                quiz.group_enabled = request.POST.get("group_enabled", "1" if quiz.group_enabled else "0") == "1"
                 quiz.status = request.POST.get("status")
                 quiz.quiz_time = request.POST.get("quiz_time")
                 quiz.name_top_pct = request.POST.get("name_top_pct") or quiz.name_top_pct
