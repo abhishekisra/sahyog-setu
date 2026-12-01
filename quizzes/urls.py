@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 from . import group_show
 from . import weak_topics
+from . import trainer_accounts
 
 urlpatterns = [
     path('quizzes/', views.QuizListView.as_view(), name='quiz_list'),
@@ -39,6 +40,9 @@ urlpatterns = [
     path('trainer/logout/', views.trainer_logout, name='trainer_logout'),
     path('trainer/', views.trainer_dashboard, name='trainer_dashboard'),
     path('trainer/training/<int:pk>/weak-topics/', weak_topics.training_weak_topics, name='trainer_weak_topics'),
+    path('trainer/signup/', trainer_accounts.trainer_signup, name='trainer_signup'),
+    path('trainer/approval/', trainer_accounts.trainer_application_decide, name='trainer_application_decide'),
+    path('trainer/training/add/', trainer_accounts.trainer_add_training, name='trainer_add_training'),
     path('quiz-analytics/export/', views.quiz_analytics_export, name='quiz_analytics_export'),
     path('quiz-analytics/participants/', views.ParticipantsListView.as_view(), name='quiz_participants'),
     path('quiz-analytics/participants/<int:user_id>/', views.ParticipantDetailView.as_view(), name='quiz_participant_detail'),

@@ -2117,6 +2117,10 @@ def trainer_dashboard(request):
     return render(request, "custom_admin/quizzes/trainer_dashboard.html", {
         "trainer_name": request.user.name or request.user.mobile,
         "rows": rows,
+        # 2026-12-01: approved trainers add their own trainings (quizzes/trainer_accounts.py).
+        "quizzes": Quizzes.objects.filter(status=True).order_by("title").only("id", "title"),
+        "today": date.today().isoformat(),
+        "no_email": not (request.user.email or "").strip(),
     })
 
 

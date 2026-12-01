@@ -476,3 +476,39 @@ class GroupQuizShow(models.Model):
             if 0 <= int(e.get("g", -1)) < len(s):
                 s[int(e["g"])] += int(e.get("points") or 0)
         return s
+
+
+class TrainerApplication(models.Model):
+    """2026-12-01 (user): a trainer can ask for a trainer account themselves. Nothing is created until the CEO
+    approves by email (Approve / Reject buttons, signed links). On approval a User (user_type=3) is made with the
+    password the applicant chose (only its hash is kept here)."""
+    STATUS = (("pending", "Pending"), ("approved", "Approved"), ("rejected", "Rejected"))
+    name = models.CharField(max_length=120)
+    mobile = models.CharField(max_length=15, db_index=True)
+    email = models.CharField(max_length=255)
+    organisation = models.CharField(max_length=200, blank=True, default="")
+    place = models.CharField(max_length=200, blank=True, default="")
+    topics = models.CharField(max_length=500, blank=True, default="")   # quiz titles the trainer teaches
+    experience = models.TextField(blank=True, default="")
+    password_hash = models.CharField(max_length=255)
+    status = models.CharField(max_length=10, choices=STATUS, default="pending", db_index=True)
+    ip_hash = models.CharField(max_length=64, blank=True, default="", db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+    decided_note = models.CharField(max_length=255, blank=True, default="")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
+                             related_name="trainer_applications")
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.name} ({self.mobile}) - {self.status}"
+
+
+class TrainerReportMail(models.Model):
+    """Last time the weak-topic report was emailed for a training, and how many answers it covered then, so a
+    report goes out only when new answers have come in."""
+    training = models.OneToOneField(Training, on_delete=models.CASCADE, related_name="report_mail")
+    sent_at = models.DateTimeField()
+    answers_covered = models.PositiveIntegerField(default=0)
