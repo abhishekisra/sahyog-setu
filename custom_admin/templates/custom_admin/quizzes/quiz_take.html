@@ -13,6 +13,7 @@
     <div class="sq-head-inner">
       <div class="sq-brand"><div class="sq-seal">स</div><b>Sahyog <span>Setu</span></b></div>
       <div class="sq-head-actions">
+        <button class="sq-mute-btn" id="sqTtsBtn" type="button" title="{% ui "Read the question aloud" %}" aria-label="{% ui "Read the question aloud" %}" aria-pressed="false">🗣</button>
         <button class="sq-mute-btn" id="sqMuteBtn" title="{% ui "Toggle sound" %}" aria-label="{% ui "Mute sound" %}">🔊</button>
       </div>
     </div>
@@ -344,6 +345,43 @@
 </style>
 
 <script>
+/* 2026-12-01 (user): Read aloud. Uses the phone's / browser's own voice (Web Speech API) -- nothing is sent to any
+   outside service. Off by default; when on, every new question and its options are read in the quiz language. */
+(function(){
+  var TTS = window.speechSynthesis, btn = document.getElementById('sqTtsBtn');
+  if (!btn) return;
+  if (!TTS || !window.SpeechSynthesisUtterance) { btn.style.display = 'none'; return; }
+  var LANG = "{{ lang|default:'en'|escapejs }}", on = false, last = null;
+  var OPT = {en: 'Option', hi: 'विकल्प', ta: 'விருப்பம்', te: 'ఎంపిక', gu: 'વિકલ્પ'};
+  try { on = localStorage.getItem('sq_tts') === '1'; } catch (e) {}
+  function voiceFor(code){
+    var want = (code === 'en' ? 'en-in' : code + '-in'), vs = TTS.getVoices();
+    return vs.filter(function(v){ return v.lang.toLowerCase().replace('_','-') === want; })[0] ||
+           vs.filter(function(v){ return v.lang.toLowerCase().indexOf(code) === 0; })[0] || null;
+  }
+  function say(text){
+    TTS.cancel();
+    var u = new SpeechSynthesisUtterance(text), v = voiceFor(LANG);
+    u.lang = v ? v.lang : (LANG === 'en' ? 'en-IN' : LANG + '-IN'); if (v) u.voice = v; u.rate = 0.92;
+    TTS.speak(u);
+  }
+  function end(t){ t = String(t || '').trim(); return /[.?!।]$/.test(t) ? t : t + '.'; }
+  function read(q){
+    if (!q) return;
+    var parts = [end(q.text)];
+    (q.options || []).forEach(function(o, i){ parts.push(end((OPT[LANG] || OPT.en) + ' ' + 'ABCD'[i] + '. ' + o)); });
+    say(parts.join(' '));
+  }
+  function draw(){ btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.style.opacity = on ? '1' : '.55'; }
+  btn.addEventListener('click', function(){
+    on = !on; try { localStorage.setItem('sq_tts', on ? '1' : '0'); } catch (e) {}
+    draw(); if (on) read(last); else TTS.cancel();
+  });
+  window.sqTTS = { question: function(q){ last = q; if (on) read(q); }, stop: function(){ TTS.cancel(); } };
+  draw();
+})();
+</script>
+<script>
 (function(){
   "use strict";
   var data = JSON.parse(document.getElementById("sq-quiz-data").textContent);
@@ -480,6 +518,7 @@
     $('sqQNow').textContent = idx+1;
     $('sqPfill').style.width = (idx/QUESTIONS.length*100)+'%';
     $('sqQHi').textContent = q.text;
+    if (window.sqTTS) window.sqTTS.question(q);
     $('sqExplain').className = 'sq-explain'; $('sqExplain').innerHTML = '';
     $('sqNetErr').hidden = true;
     $('sqSubmitStatus').hidden = true;
@@ -538,6 +577,7 @@
   function hideSubmitStatus(){ $('sqSubmitStatus').hidden = true; }
 
   function choose(i){
+    if (window.sqTTS) window.sqTTS.stop();
     if(answered || pending) return;
     pending = true;
     clearInterval(timer);
