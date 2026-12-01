@@ -75,12 +75,14 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   <div class="abs c pre" style="top:68mm">This is to certify that</div>
   <div class="abs c" style="top:75mm"><span class="name" id="scx-name">{{ c_name }}</span></div>
   <div class="abs c" style="top:98mm">
-    <div class="body" id="scx-body">has successfully completed the <b>{{ c_quiz }}</b>{% if c_quiz|lower|slice:"-4:" != "quiz" %} Quiz{% endif %} conducted through Sahyog Setu,<br>and is hereby awarded this certificate in recognition of the achievement.</div>
+    <div class="body" id="scx-body">{% if c_group %}{{ c_group_body|safe }}{% else %}has successfully completed the <b>{{ c_quiz }}</b>{% if c_quiz|lower|slice:"-4:" != "quiz" %} Quiz{% endif %} conducted through Sahyog Setu,<br>and is hereby awarded this certificate in recognition of the achievement.{% endif %}</div>
   </div>
 
   <div class="facts" id="scx-facts">
+    {% if c_group %}<div class="fact"><div class="l">Points</div><div class="v">{{ c_points }}</div></div>
+    <div class="fact"><div class="l">Position</div><div class="v">{{ c_position }}</div></div>{% else %}
     <div class="fact"><div class="l">Score</div><div class="v">{{ c_score }}%</div></div>
-    <div class="fact"><div class="l">Grade</div><div class="v">{{ c_grade|title }}</div></div>
+    <div class="fact"><div class="l">Grade</div><div class="v">{{ c_grade|title }}</div></div>{% endif %}
     <div class="fact w"><div class="l">Date of certification</div><div class="v">{{ c_date }}</div></div>
     <div class="fact w"><div class="l">Certificate No.</div><div class="v">{{ c_id }}</div></div>
   </div>

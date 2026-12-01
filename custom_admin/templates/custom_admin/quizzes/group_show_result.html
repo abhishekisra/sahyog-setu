@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Results — {{ show.title|default:show.quiz.title }}</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{ --bg:#f7f5ef; --card:#fff; --ink:#17281f; --soft:rgba(23,40,31,.65); --faint:rgba(23,40,31,.45);
+         --gold:#c9a227; --gold-hi:#ffd75e; --line:rgba(20,48,31,.12); --green:#1a8a4f; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  header b{font-family:'Fraunces',serif;font-size:17px}
+  header nav{display:flex;gap:8px}
+  header a,header button{font:inherit;font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:99px;cursor:pointer}
+  main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+  h1{font-family:'Fraunces',serif;font-size:26px;margin:0 0 4px}
+  .lead{color:var(--soft);margin:0 0 20px}
+  .win{background:linear-gradient(180deg,#fff8dc,#fff);border:1px solid var(--gold);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+  .win small{color:var(--soft)}
+  .win b{display:block;font-family:'Fraunces',serif;font-size:28px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);background:#fbfaf5}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .cert a{display:inline-block;margin:2px 4px 2px 0;font-size:13px;font-weight:600;color:var(--green);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+  .cert small{display:block;color:var(--faint);font-size:12px;margin-top:3px}
+  .note{color:var(--faint);font-size:13px;margin-top:14px}
+  @media print{ header nav, .cert a{display:none} body{background:#fff} }
+</style>
+</head>
+<body>
+<header>
+  <b>Sahyog Setu · Group Quiz Show</b>
+  <nav><button type="button" onclick="window.print()">Print</button><a href="{% url 'group_show_home' %}">All shows</a></nav>
+</header>
+<main>
+  <h1>{{ show.title|default:show.quiz.title }}</h1>
+  <p class="lead">{{ show.quiz.title }}{% if show.place %} · {{ show.place }}{% endif %} · {{ show.finished_at|date:"d M Y" }} · {{ show.groups|length }} groups</p>
+  {% with top=rows.0 %}{% if top and top.score > 0 %}
+  <div class="win"><small>Winner</small><b>{{ top.name }}</b><small>{{ top.score }} points</small></div>
+  {% endif %}{% endwith %}
+  <table>
+    <thead><tr><th>Position</th><th>Group</th><th class="num">Points</th><th class="num">Correct</th><th class="num">Bonus</th><th>Certificate</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.rank_text }}</td>
+        <td><b>{{ r.name }}</b></td>
+        <td class="num">{{ r.score }}</td>
+        <td class="num">{{ r.right }} / {{ r.asked }}</td>
+        <td class="num">{{ r.bonus }}</td>
+        <td class="cert">{% if show.finished_at %}<a href="{% url 'group_show_certificate' show.pk r.g|add:1 'pdf' %}">PDF</a><a href="{% url 'group_show_certificate' show.pk r.g|add:1 'jpg' %}">Image</a><small>No. {{ r.cert_id }}</small>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="note">Each certificate is issued in the group's name and can be checked at sahyogsetu.in/certificate/verify/ with its number. The first download of a certificate takes a few seconds.</p>
+</main>
+</body>
+</html>

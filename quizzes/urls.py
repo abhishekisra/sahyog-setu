@@ -1,9 +1,17 @@
 from django.urls import path
 from . import views
+from . import group_show
 
 urlpatterns = [
     path('quizzes/', views.QuizListView.as_view(), name='quiz_list'),
     path('quiz/<int:quiz_id>/take/', views.QuizTakeView.as_view(), name='quiz_take'),
+    # 2026-12-01 Group Quiz Show (groups answer together; certificates in each group's name)
+    path('quiz/group/', group_show.show_home, name='group_show_home'),
+    path('quiz/group/<int:pk>/', group_show.show_host, name='group_show_host'),
+    path('quiz/group/<int:pk>/state/', group_show.show_state, name='group_show_state'),
+    path('quiz/group/<int:pk>/act/', group_show.show_act, name='group_show_act'),
+    path('quiz/group/<int:pk>/result/', group_show.show_result, name='group_show_result'),
+    path('quiz/group/<int:pk>/certificate/<int:g>.<str:fmt>', group_show.show_certificate, name='group_show_certificate'),
     path('quiz/<int:quiz_id>/answer/', views.quiz_answer, name='quiz_answer'),
     # Keyed by the ATTEMPT's pk, not quiz_id -- that's what makes a resubmit
     # (double-tap, network retry, replayed offline-queue POST) idempotent:

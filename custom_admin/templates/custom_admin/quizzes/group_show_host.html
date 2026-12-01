@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ show.title|default:show.quiz.title }} — Group Quiz Show</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{ --stage:#0f2a1d; --stage2:#163d2a; --panel:rgba(255,255,255,.06); --line:rgba(255,255,255,.14);
+         --ink:#f4f1e6; --soft:rgba(244,241,230,.7); --gold:#d9b23a; --gold-hi:#ffd75e; --ok:#2fae6b; --bad:#d9534f; }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,var(--stage2),var(--stage));color:var(--ink);
+       font-family:'Mukta',system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px}
+  .brand{font-family:'Fraunces',serif;font-size:clamp(16px,1.6vw,22px)}
+  .brand small{display:block;font-family:'Mukta';font-size:13px;color:var(--soft)}
+  .tools{display:flex;gap:8px}
+  .tbtn{background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:99px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer}
+  .tbtn:hover{color:var(--ink);border-color:var(--gold)}
+  .stage{flex:1;display:grid;grid-template-columns:1fr 240px;gap:22px;padding:6px 24px 18px}
+  @media(max-width:900px){.stage{grid-template-columns:1fr}}
+  .turn{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+  .who{font-size:clamp(18px,2vw,28px)}
+  .who b{color:var(--gold-hi)}
+  .who .bonus{display:inline-block;margin-left:10px;font-size:.6em;background:var(--gold);color:#10231a;border-radius:99px;padding:3px 12px;vertical-align:middle;font-weight:700}
+  .timer{position:relative;width:clamp(70px,7vw,96px);height:clamp(70px,7vw,96px)}
+  .timer svg{transform:rotate(-90deg)}
+  .timer span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,2.6vw,36px);font-weight:700}
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,2.4vw,34px);
+     font-family:'Fraunces',serif;font-size:clamp(22px,2.9vw,42px);line-height:1.25;text-align:center;min-height:22vh;display:flex;align-items:center;justify-content:center}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  .opt{display:flex;align-items:center;gap:14px;text-align:left;background:var(--panel);border:2px solid var(--line);color:var(--ink);
+       border-radius:16px;padding:clamp(12px,1.4vw,20px);font:inherit;font-size:clamp(17px,1.9vw,28px);cursor:pointer;min-height:9vh}
+  .opt i{font-style:normal;flex:0 0 auto;width:1.8em;height:1.8em;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);color:#10231a;font-weight:800}
+  .opt:hover:not([disabled]){border-color:var(--gold-hi)}
+  .opt.gone{visibility:hidden}
+  .opt.correct{border-color:var(--ok);background:rgba(47,174,107,.22)}
+  .opt.wrong{border-color:var(--bad);background:rgba(217,83,79,.2)}
+  .opt[disabled]{cursor:default}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+  .life{display:flex;gap:10px}
+  .act{background:transparent;color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:10px 18px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+  .act.primary{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0}
+  .act[disabled]{opacity:.35;cursor:default}
+  .result{margin-top:14px;border-radius:14px;padding:14px 18px;font-size:clamp(16px,1.6vw,22px);display:none}
+  .result.on{display:block}
+  .result.ok{background:rgba(47,174,107,.18);border:1px solid var(--ok)}
+  .result.bad{background:rgba(217,83,79,.15);border:1px solid var(--bad)}
+  .result p{margin:6px 0 0;font-size:.8em;color:var(--soft)}
+  .side h3{font-family:'Fraunces',serif;font-weight:600;font-size:16px;margin:0 0 10px;color:var(--soft)}
+  .team{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:17px}
+  .team.now{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(255,215,94,.25) inset}
+  .team b{font-size:20px;color:var(--gold-hi)}
+  .ladder{margin-top:18px}
+  .rung{display:flex;justify-content:space-between;padding:4px 10px;border-radius:8px;color:var(--soft);font-size:14px}
+  .rung.now{background:var(--gold);color:#10231a;font-weight:700}
+  .final{max-width:760px;margin:4vh auto;text-align:center}
+  .final h1{font-family:'Fraunces',serif;font-size:clamp(28px,4vw,54px);margin:0 0 8px;color:var(--gold-hi)}
+  .final .team{font-size:22px}
+  .err{color:#ffb4ab;font-size:14px;min-height:20px}
+  .keys{color:var(--soft);font-size:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">{{ show.title|default:show.quiz.title }}<small>{{ show.quiz.title }}{% if show.place %} · {{ show.place }}{% endif %}</small></div>
+  <div class="tools">
+    <button class="tbtn" id="fs" type="button">Full screen</button>
+    <button class="tbtn" id="end" type="button">End show</button>
+  </div>
+</div>
+<div class="stage" id="stage">
+  <div id="main">
+    <div class="turn">
+      <div class="who" id="who"></div>
+      <div class="timer"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8"/><circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="#ffd75e" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span id="sec"></span></div>
+    </div>
+    <div class="q" id="q"></div>
+    <div class="opts" id="opts"></div>
+    <div class="result" id="result"></div>
+    <div class="bar">
+      <div class="life" id="life">
+        <button class="act" id="l5050" type="button">50:50</button>
+        <button class="act" id="lpass" type="button">Pass</button>
+        <button class="act" id="lnone" type="button">No answer</button>
+      </div>
+      <div>
+        <span class="keys">Keys: A / B / C / D to answer · Space to start the timer · N for next</span>
+        <button class="act" id="go" type="button">Start timer</button>
+        <button class="act primary" id="next" type="button">Next question</button>
+      </div>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+  <aside class="side">
+    <h3>Score</h3>
+    <div id="teams"></div>
+    <div class="ladder"><h3>Points this round</h3><div id="ladder"></div></div>
+  </aside>
+</div>
+<script>
+(function(){
+  var BASE = "{% url 'group_show_state' show.pk %}".replace(/state\/$/, ''), CSRF = "{{ csrf_token }}";
+  var S = null, left = 0, tick = null, busy = false;
+  var $ = function(id){ return document.getElementById(id); };
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function fmt(n){ return Number(n || 0).toLocaleString('en-IN'); }
+
+  function stopTimer(){ if (tick) { clearInterval(tick); tick = null; } }
+  function drawTimer(){
+    $('sec').textContent = left;
+    $('ring').setAttribute('stroke-dashoffset', String(276.5 * (1 - left / (S ? S.seconds : 30))));
+    $('ring').setAttribute('stroke', left <= 5 ? '#d9534f' : '#ffd75e');
+  }
+  function startTimer(){
+    if (tick || !S || (S.phase !== 'ask' && S.phase !== 'bonus')) return;
+    tick = setInterval(function(){
+      left = Math.max(0, left - 1); drawTimer();
+      if (left === 0) { stopTimer(); act({action: 'timeout'}); }
+    }, 1000);
+    $('go').disabled = true;
+  }
+
+  function render(){
+    if (!S) return;
+    if (S.phase === 'done' || S.finished) { location.href = "{% url 'group_show_result' show.pk %}"; return; }
+    var g = S.answering, bonus = S.phase === 'bonus';
+    $('who').innerHTML = 'Question ' + (S.turn + 1) + ' of ' + S.total + ' · <b>' + esc(S.groups[g].name) + '</b>' +
+      (bonus ? '<span class="bonus">Bonus · ' + fmt(S.points / 2) + ' points</span>' : ' · ' + fmt(S.points) + ' points');
+    $('q').textContent = S.question.text;
+    var rv = S.reveal || null;
+    $('opts').innerHTML = S.question.options.map(function(o){
+      var cls = 'opt' + (o.hidden ? ' gone' : '');
+      if (rv) { if (o.n === rv.correct) cls += ' correct'; else if (o.n === rv.choice || o.n === rv.first_choice) cls += ' wrong'; }
+      else if (bonus && o.n === S.first_choice) cls += ' wrong';
+      return '<button type="button" class="' + cls + '" data-n="' + o.n + '"' + (rv || o.hidden ? ' disabled' : '') + '><i>' + 'ABCD'[o.n - 1] + '</i><span>' + esc(o.text) + '</span></button>';
+    }).join('');
+    var r = $('result');
+    if (rv) {
+      var by = rv.by == null ? null : S.groups[rv.by].name;
+      r.className = 'result on ' + (rv.ok ? 'ok' : 'bad');
+      r.innerHTML = (rv.ok ? 'Correct! ' + esc(by) + ' wins ' + fmt(rv.points) + ' points' + (rv.bonus ? ' (bonus).' : '.')
+                           : 'The correct answer is ' + 'ABCD'[rv.correct - 1] + '.') +
+                    (S.explanation ? '<p>' + esc(S.explanation) + '</p>' : '');
+    } else r.className = 'result';
+    var lifeOn = S.phase === 'ask';
+    $('l5050').disabled = !lifeOn || !S.lifelines['5050'] || S.question.options.some(function(o){ return o.hidden; });
+    $('lpass').disabled = !lifeOn || !S.lifelines.pass;
+    $('lnone').textContent = bonus ? 'No answer (skip bonus)' : 'No answer';
+    $('lnone').disabled = !!rv;
+    $('next').disabled = !rv;
+    $('next').textContent = S.turn + 1 >= S.total ? 'See results' : 'Next question';
+    $('go').disabled = !!rv || !!tick;
+    $('teams').innerHTML = S.groups.map(function(t, i){
+      return '<div class="team' + (i === g && !rv ? ' now' : '') + '"><span>' + esc(t.name) + '</span><b>' + fmt(S.scores[i]) + '</b></div>';
+    }).join('');
+    $('ladder').innerHTML = S.ladder.map(function(p, i){
+      return '<div class="rung' + (i + 1 === S.round ? ' now' : '') + '"><span>Round ' + (i + 1) + '</span><span>' + fmt(p) + '</span></div>';
+    }).reverse().join('');
+  }
+
+  function load(s, resetTimer){
+    var prevPhase = S && S.phase, prevTurn = S && S.turn;
+    S = s;
+    if (resetTimer || prevTurn !== s.turn || (prevPhase !== s.phase && (s.phase === 'ask' || s.phase === 'bonus'))) {
+      stopTimer(); left = s.seconds || 30; drawTimer();
+    }
+    if (s.phase === 'reveal') stopTimer();
+    render();
+  }
+
+  function act(body){
+    if (busy) return; busy = true; $('err').textContent = '';
+    fetch(BASE + 'act/', {method: 'POST', credentials: 'same-origin',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF}, body: JSON.stringify(body)})
+      .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
+      .then(function(x){ if (!x.ok || x.j.ok === false) { $('err').textContent = x.j.error || 'Could not save. Try again.'; return; } load(x.j); })
+      .catch(function(){ $('err').textContent = 'No connection. Check the internet and try again.'; })
+      .then(function(){ busy = false; });
+  }
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('.opt'); if (!b || b.disabled) return;
+    stopTimer(); act({action: 'answer', choice: +b.getAttribute('data-n')});
+  });
+  $('l5050').onclick = function(){ act({action: '5050'}); };
+  $('lpass').onclick = function(){ stopTimer(); act({action: 'pass'}); };
+  $('lnone').onclick = function(){ stopTimer(); act({action: S && S.phase === 'bonus' ? 'skip_bonus' : 'timeout'}); };
+  $('go').onclick = startTimer;
+  $('next').onclick = function(){ act({action: 'next'}); };
+  $('end').onclick = function(){ if (confirm('End the show now and see the results?')) act({action: 'finish'}); };
+  $('fs').onclick = function(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function(){}); else document.exitFullscreen(); };
+  document.addEventListener('keydown', function(e){
+    if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var k = e.key.toUpperCase(), i = 'ABCD'.indexOf(k);
+    if (i >= 0) { var b = document.querySelector('.opt[data-n="' + (i + 1) + '"]'); if (b && !b.disabled) b.click(); }
+    else if (k === ' ') { e.preventDefault(); startTimer(); }
+    else if (k === 'N' && !$('next').disabled) $('next').click();
+  });
+  fetch(BASE + 'state/', {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(s){ load(s, true); })
+    .catch(function(){ $('err').textContent = 'Could not load the show. Reload the page.'; });
+})();
+</script>
+</body>
+</html>

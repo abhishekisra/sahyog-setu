@@ -431,3 +431,42 @@ class QuestionResponse(models.Model):
     def __str__(self):
         return f"attempt {self.attempt_id} - {self.question_text_snapshot[:40]}"
 
+
+
+class GroupQuizShow(models.Model):
+    """Group quiz show (user 2026-12-01: groups answer together, not individuals).
+
+    A trainer or admin runs it from ONE screen (laptop / projector); groups say their answer aloud and the host
+    clicks it. Questions come from an existing quiz. The server checks every answer (the host screen never receives
+    the correct option before the answer is given), and keeps the full turn log so the result can be reported.
+
+    groups:   [{"name": "Group A", "members": 6}, ...]
+    config:   {"per_group": 5, "seconds": 30, "lang": "en"}
+    state:    {"order": [question ids], "turn": int, "used": {group index: ["5050", "pass"]}, "asked": [qid, ...]}
+    log:      [{"g": group index, "q": qid, "round": n, "choice": 1-4 | null, "ok": bool, "points": n, "kind": "main"|"bonus",
+                "life": "5050"|null, "at": iso time}, ...]
+    """
+    quiz = models.ForeignKey(Quizzes, on_delete=models.PROTECT, related_name="group_shows")
+    host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="group_shows")
+    training = models.ForeignKey("Training", on_delete=models.SET_NULL, null=True, blank=True, related_name="group_shows")
+    title = models.CharField(max_length=200, blank=True, default="")
+    place = models.CharField(max_length=200, blank=True, default="")
+    groups = models.JSONField(default=list)
+    config = models.JSONField(default=dict)
+    state = models.JSONField(default=dict)
+    log = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.quiz} – {self.title or self.place or self.created_at:%d %b %Y}"
+
+    def scores(self):
+        s = [0] * len(self.groups or [])
+        for e in self.log or []:
+            if 0 <= int(e.get("g", -1)) < len(s):
+                s[int(e["g"])] += int(e.get("points") or 0)
+        return s

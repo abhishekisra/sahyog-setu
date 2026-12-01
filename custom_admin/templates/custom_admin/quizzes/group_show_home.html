@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Group Quiz Show — Sahyog Setu</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{ --bg:#f7f5ef; --card:#fff; --ink:#17281f; --soft:rgba(23,40,31,.65); --faint:rgba(23,40,31,.45);
+         --gold:#c9a227; --gold-hi:#ffd75e; --line:rgba(20,48,31,.12); --green:#1a8a4f; --red:#b3261e; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  header b{font-family:'Fraunces',serif;font-size:17px}
+  header a{font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 14px;border-radius:99px}
+  main{max-width:1000px;margin:0 auto;padding:24px 16px 60px;display:grid;grid-template-columns:1.1fr .9fr;gap:20px}
+  @media(max-width:820px){main{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  h1{font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px}
+  h2{font-family:'Fraunces',serif;font-size:17px;margin:0 0 12px}
+  .lead{color:var(--soft);font-size:14px;margin:0 0 16px}
+  label{display:block;font-size:13px;font-weight:600;margin:14px 0 5px}
+  .hint{font-weight:400;color:var(--faint)}
+  input,select,textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:130px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .btn{display:inline-block;margin-top:18px;background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0;border-radius:12px;padding:12px 22px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+  .err{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+  .rules{font-size:14px;color:var(--soft);padding-left:18px;margin:0}
+  .rules li{margin:5px 0}
+  .show{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+  .show:first-of-type{border-top:0}
+  .show small{color:var(--faint)}
+  .show a{color:var(--green);font-weight:600;text-decoration:none;white-space:nowrap}
+  .empty{color:var(--faint);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <b>Sahyog Setu · Group Quiz Show</b>
+  <a href="{% if request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% else %}/admin/{% endif %}">Back</a>
+</header>
+<main>
+  <section class="card">
+    <h1>Start a group quiz show</h1>
+    <p class="lead">Groups answer together. Run it from one laptop or projector — groups say their answer and you click it.</p>
+    {% if error %}<div class="err">{{ error }}</div>{% endif %}
+    <form method="post" autocomplete="off">{% csrf_token %}
+      <label for="quiz">Quiz</label>
+      <select id="quiz" name="quiz" required>
+        <option value="">Choose a quiz</option>
+        {% for q in quizzes %}<option value="{{ q.id }}" {% if form.quiz == q.id|stringformat:'s' %}selected{% endif %}>{{ q.title }}</option>{% endfor %}
+      </select>
+      {% if trainings %}
+      <label for="training">Training batch <span class="hint">(optional)</span></label>
+      <select id="training" name="training">
+        <option value="">None</option>
+        {% for t in trainings %}<option value="{{ t.id }}" data-quiz="{{ t.quiz_id }}">{{ t.name }} — {{ t.quiz.title }}</option>{% endfor %}
+      </select>
+      {% endif %}
+      <label for="title">Show name <span class="hint">(optional, e.g. "SHG Training Day 2")</span></label>
+      <input id="title" name="title" maxlength="200" value="{{ form.title|default:'' }}">
+      <label for="place">Place <span class="hint">(printed on the certificates, e.g. village and district)</span></label>
+      <input id="place" name="place" maxlength="200" value="{{ form.place|default:'' }}">
+      <label for="groups">Group names <span class="hint">(2 to 8, one per line — certificates are issued in these names)</span></label>
+      <textarea id="groups" name="groups" required placeholder="Lakshmi SHG&#10;Durga SHG&#10;Saraswati SHG">{{ form.groups|default:'' }}</textarea>
+      <div class="row">
+        <div><label for="per_group">Questions per group</label>
+          <select id="per_group" name="per_group">{% for n in "3456789" %}<option {% if n == "5" %}selected{% endif %}>{{ n }}</option>{% endfor %}<option>10</option></select></div>
+        <div><label for="seconds">Seconds per question</label>
+          <select id="seconds" name="seconds"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option></select></div>
+        <div><label for="lang">Question language</label>
+          <select id="lang" name="lang"><option value="en">English</option></select></div>
+      </div>
+      <button class="btn" type="submit">Start the show</button>
+    </form>
+  </section>
+  <aside>
+    <section class="card">
+      <h2>How it works</h2>
+      <ul class="rules">
+        <li>Groups take turns. Each round is worth more: 100, 200, 300, 500, 1,000 points and so on.</li>
+        <li>A wrong answer, no answer in time, or a Pass sends the same question to the next group for <b>half the points</b>.</li>
+        <li>Each group has two helps, once each: <b>50:50</b> (removes two wrong answers) and <b>Pass</b>.</li>
+        <li>No points are taken away for a wrong answer.</li>
+        <li>At the end every group gets a certificate in its own name; the top group's certificate says <b>Winner</b>.</li>
+      </ul>
+    </section>
+    <section class="card" style="margin-top:20px">
+      <h2>Earlier shows</h2>
+      {% for s in shows %}
+        <div class="show"><span>{{ s.title|default:s.quiz.title }}<br><small>{{ s.quiz.title }} · {{ s.groups|length }} groups · {{ s.created_at|date:"d M Y" }}</small></span>
+          {% if s.finished_at %}<a href="{% url 'group_show_result' s.pk %}">Results</a>{% else %}<a href="{% url 'group_show_host' s.pk %}">Continue</a>{% endif %}</div>
+      {% empty %}<p class="empty">No shows yet.</p>{% endfor %}
+    </section>
+  </aside>
+</main>
+{{ langs|json_script:"gs-langs" }}
+<script>
+(function(){
+  var L = JSON.parse(document.getElementById('gs-langs').textContent), quiz = document.getElementById('quiz'),
+      lang = document.getElementById('lang'), tr = document.getElementById('training');
+  function fill(){
+    var list = L[quiz.value] || [{code:'en', name:'English', native_name:'English'}];
+    lang.innerHTML = '';
+    list.forEach(function(l){ var o = document.createElement('option'); o.value = l.code;
+      o.textContent = l.code === 'en' ? 'English' : (l.name + ' — ' + l.native_name); lang.appendChild(o); });
+    if (tr) Array.prototype.forEach.call(tr.options, function(o){ if (o.value) o.hidden = o.getAttribute('data-quiz') !== quiz.value; });
+  }
+  quiz.addEventListener('change', fill); fill();
+})();
+</script>
+</body>
+</html>

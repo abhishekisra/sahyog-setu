@@ -1918,6 +1918,18 @@ def verify_certificate(request, cert_id):
     attempt = QuizAttempt.objects.filter(certificate_id=cert_id).select_related("quiz", "user").first()
 
     context = {"cert_id": cert_id, "attempt": None, "lang": "en", "languages": []}
+    if not attempt and cert_id.startswith("SS-GQS-"):
+        # 2026-12-01 Group Quiz Show certificate: issued in a group's name (no personal data)
+        from .group_show import parse_cert_id, group_stats
+        show, g = parse_cert_id(cert_id)
+        if show is not None:
+            context["attempt"] = {
+                "name": show.groups[g]["name"] + " (group)",
+                "quiz_title": show.quiz.title + " — Group Quiz Show",
+                "percentage": group_stats(show, g)["pct"],
+                "issued_at": show.finished_at,
+            }
+        return render(request, "custom_admin/quizzes/verify_certificate.html", context)
     if attempt:
         available_languages, translated_codes = available_languages_for(attempt.quiz)
         lang = clean_language(request.GET.get("lang", "en"))
