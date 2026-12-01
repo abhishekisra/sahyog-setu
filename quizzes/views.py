@@ -842,20 +842,20 @@ def _source_session_key(quiz_id):
 # context var directly via {% if lang == 'hi' %}, matching how the
 # language-pill selector in quiz_landing.html already branches on `lang`.
 QUIZ_UI_STRINGS = {
-    "submitting": {"en": "Submitting your answer…", "hi": "आपका उत्तर सबमिट हो रहा है…"},
-    "still_trying": {"en": "Still trying — checking your connection…", "hi": "फिर से कोशिश कर रहे हैं — आपका कनेक्शन जांच रहे हैं…"},
-    "network_error": {"en": "Answer could not be saved — check your network.", "hi": "उत्तर सेव नहीं हो सका — अपना नेटवर्क जांचें।"},
-    "skipped": {"en": "Skipped", "hi": "छोड़ दिया"},
-    "time_up": {"en": "Time up ⏳", "hi": "समय समाप्त ⏳"},
-    "correct_answer_exclaim": {"en": "Correct answer! 🎉", "hi": "सही उत्तर! 🎉"},
-    "wrong_answer": {"en": "Wrong answer", "hi": "गलत उत्तर"},
-    "correct_answer_prefix": {"en": "Correct answer: ", "hi": "सही उत्तर: "},
-    "next": {"en": "Next →", "hi": "अगला →"},
-    "view_results": {"en": "View Results 🏆", "hi": "परिणाम देखें 🏆"},
-    "seconds_left": {"en": " seconds left", "hi": " सेकंड शेष"},
-    "streak_pop": {"en": "🔥 Streak ×", "hi": "🔥 स्ट्रीक ×"},
-    "mute_sound": {"en": "Mute sound", "hi": "ध्वनि म्यूट करें"},
-    "unmute_sound": {"en": "Unmute sound", "hi": "ध्वनि चालू करें"},
+    "submitting": {"en": "Submitting your answer…", "hi": "आपका उत्तर सबमिट हो रहा है…", "ta": "உங்கள் விடை சமர்ப்பிக்கப்படுகிறது…", "te": "మీ సమాధానం సమర్పిస్తున్నాం…", "gu": "તમારો જવાબ મોકલાઈ રહ્યો છે…"},
+    "still_trying": {"en": "Still trying — checking your connection…", "hi": "फिर से कोशिश कर रहे हैं — आपका कनेक्शन जांच रहे हैं…", "ta": "மீண்டும் முயற்சிக்கிறோம் — உங்கள் இணைப்பைச் சரிபார்க்கிறோம்…", "te": "మళ్లీ ప్రయత్నిస్తున్నాం — మీ కనెక్షన్ తనిఖీ చేస్తున్నాం…", "gu": "ફરી પ્રયાસ કરી રહ્યા છીએ — તમારું કનેક્શન તપાસી રહ્યા છીએ…"},
+    "network_error": {"en": "Answer could not be saved — check your network.", "hi": "उत्तर सेव नहीं हो सका — अपना नेटवर्क जांचें।", "ta": "விடையைச் சேமிக்க முடியவில்லை — உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.", "te": "సమాధానం సేవ్ కాలేదు — మీ నెట్‌వర్క్‌ను తనిఖీ చేయండి.", "gu": "જવાબ સેવ થઈ શક્યો નહીં — તમારું નેટવર્ક તપાસો."},
+    "skipped": {"en": "Skipped", "hi": "छोड़ दिया", "ta": "தவிர்க்கப்பட்டது", "te": "దాటవేశారు", "gu": "છોડી દીધો"},
+    "time_up": {"en": "Time up ⏳", "hi": "समय समाप्त ⏳", "ta": "நேரம் முடிந்தது ⏳", "te": "సమయం ముగిసింది ⏳", "gu": "સમય પૂરો ⏳"},
+    "correct_answer_exclaim": {"en": "Correct answer! 🎉", "hi": "सही उत्तर! 🎉", "ta": "சரியான விடை! 🎉", "te": "సరైన సమాధానం! 🎉", "gu": "સાચો જવાબ! 🎉"},
+    "wrong_answer": {"en": "Wrong answer", "hi": "गलत उत्तर", "ta": "தவறான விடை", "te": "తప్పు సమాధానం", "gu": "ખોટો જવાબ"},
+    "correct_answer_prefix": {"en": "Correct answer: ", "hi": "सही उत्तर: ", "ta": "சரியான விடை: ", "te": "సరైన సమాధానం: ", "gu": "સાચો જવાબ: "},
+    "next": {"en": "Next →", "hi": "अगला →", "ta": "அடுத்து →", "te": "తదుపరి →", "gu": "આગળ →"},
+    "view_results": {"en": "View Results 🏆", "hi": "परिणाम देखें 🏆", "ta": "முடிவுகளைப் பார் 🏆", "te": "ఫలితాలు చూడండి 🏆", "gu": "પરિણામ જુઓ 🏆"},
+    "seconds_left": {"en": " seconds left", "hi": " सेकंड शेष", "ta": " வினாடிகள் மீதம்", "te": " సెకన్లు మిగిలాయి", "gu": " સેકન્ડ બાકી"},
+    "streak_pop": {"en": "🔥 Streak ×", "hi": "🔥 स्ट्रीक ×", "ta": "🔥 தொடர் ×", "te": "🔥 వరుస ×", "gu": "🔥 સતત ×"},
+    "mute_sound": {"en": "Mute sound", "hi": "ध्वनि म्यूट करें", "ta": "ஒலியை நிறுத்து", "te": "ధ్వని ఆపండి", "gu": "અવાજ બંધ કરો"},
+    "unmute_sound": {"en": "Unmute sound", "hi": "ध्वनि चालू करें", "ta": "ஒலியை இயக்கு", "te": "ధ్వని ఆన్ చేయండి", "gu": "અવાજ ચાલુ કરો"},
 }
 
 
@@ -876,6 +876,11 @@ def clean_language(raw):
         return "en"
     if Language.objects.filter(code=raw, is_active=True).exists():
         return raw
+    # 2026-12-01 (user: quiz in Tamil, Telugu, Gujarati): a language can serve QUIZ pages before it is switched on
+    # for the whole site, once quiz questions have been translated into it (available_languages_for() still
+    # offers it only for a quiz that is fully translated).
+    if Language.objects.filter(code=raw, question_translations__question_text__gt="").exists():
+        return raw
     return "en"
 
 
@@ -893,6 +898,15 @@ def available_languages_for(quiz):
             is_active=True, question_translations__question__quiz=quiz
         ).exclude(question_translations__question_text="").distinct().values_list("code", flat=True)
     )
+    # 2026-12-01: languages not yet switched on for the whole site (Tamil, Telugu, Gujarati) are offered for a quiz
+    # only when EVERY question of that quiz is translated -- never a half-translated quiz.
+    from django.db.models import Count, Q as _Q
+    total = Questions.objects.filter(quiz=quiz).count()
+    if total:
+        for row in (QuestionTranslation.objects.filter(question__quiz=quiz, language__is_active=False)
+                    .exclude(question_text="").values("language__code").annotate(n=Count("question", distinct=True))):
+            if row["n"] >= total and row["language__code"] not in translated_codes:
+                translated_codes.append(row["language__code"])
     languages = [{"code": "en", "name": "English", "native_name": "English"}] + [
         {"code": l.code, "name": l.name, "native_name": l.native_name}
         for l in Language.objects.filter(code__in=translated_codes)
