@@ -615,3 +615,52 @@ def public_summary(request):
                          "totals": {"sessions": len(sessions), "groups": groups_total, "participants": people_total,
                                     "districts": len(places)}},
                         json_dumps_params={"ensure_ascii": False})
+
+
+def fo_feed(request):
+    """2026-12-01 (user: group shows -> upliftdata.cloud): finished Group Quiz Shows for the Field Ops app, so a
+    field team member can attach the show held in a training session to that session's report. Server-to-server
+    only: needs the shared key (SAHYOG_FO_FEED_KEY, header X-Feed-Key). Group names and counts only -- no member
+    names, mobiles or IP data. ?id=<show> for one show, or ?date=YYYY-MM-DD[&days=n] for shows around a date."""
+    import datetime as _dt
+    import hmac
+    import os
+    key = os.environ.get("SAHYOG_FO_FEED_KEY", "")
+    if not key or not hmac.compare_digest(request.headers.get("X-Feed-Key", ""), key):
+        raise Http404
+    qs = GroupQuizShow.objects.filter(finished_at__isnull=False).select_related("quiz", "training", "host")
+    if request.GET.get("id"):
+        try:
+            qs = qs.filter(pk=int(request.GET["id"]))
+        except ValueError:
+            raise Http404
+    else:
+        try:
+            day = _dt.date.fromisoformat(request.GET.get("date") or "")
+        except ValueError:
+            day = timezone.localdate()
+        try:
+            days = max(0, min(int(request.GET.get("days") or 3), 15))
+        except ValueError:
+            days = 3
+        qs = qs.filter(finished_at__date__gte=day - _dt.timedelta(days=days),
+                       finished_at__date__lte=day + _dt.timedelta(days=days))
+    out = []
+    for show in qs.order_by("-finished_at")[:40]:
+        groups, asked_all, right_all = [], 0, 0
+        scores = show.scores()
+        for i, g in enumerate(show.groups or []):
+            st = group_stats(show, i)
+            asked_all += st["asked"]; right_all += st["right"]
+            groups.append({"name": str(g.get("name") or f"Group {i + 1}")[:80], "members": int(g.get("members") or 0),
+                           "village": str(g.get("village") or "")[:120], "district": str(g.get("district") or "")[:80],
+                           "state": str(g.get("state") or "")[:80], "trainedOn": g.get("trained_on") or "",
+                           "trainedBy": str(g.get("trained_by") or "")[:120], "points": scores[i] if i < len(scores) else 0,
+                           "correctPct": st["pct"]})
+        out.append({"id": show.pk, "finishedAt": timezone.localtime(show.finished_at).strftime("%Y-%m-%d %H:%M"),
+                    "date": timezone.localtime(show.finished_at).date().isoformat(),
+                    "quiz": show.quiz.title, "title": show.title or "", "place": show.place or "",
+                    "training": show.training.name if show.training_id else "",
+                    "groups": groups, "participants": sum(g["members"] for g in groups),
+                    "correctPct": round(right_all * 100 / asked_all) if asked_all else None})
+    return JsonResponse({"ok": True, "shows": out}, json_dumps_params={"ensure_ascii": False})
