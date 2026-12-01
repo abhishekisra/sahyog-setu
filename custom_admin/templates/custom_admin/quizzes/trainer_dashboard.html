@@ -89,6 +89,7 @@
           <div class="td-card-title">{{ row.training.name }}</div>
           <div class="td-card-quiz">{{ row.training.quiz.title }}</div>
         </div>
+        <a href="{% url 'trainer_weak_topics' row.training.pk %}" class="td-logout">Weak topics report →</a>
       </div>
 
       <div class="td-stats">
