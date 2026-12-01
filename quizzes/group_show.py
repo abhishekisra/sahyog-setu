@@ -29,8 +29,16 @@ CERT_PREFIX = "SS-GQS-"
 
 
 # ---------------------------------------------------------------- access
+def _is_staffish(user):
+    return bool(user.is_staff or user.is_superuser or getattr(user, "user_type", 2) in (1, 3))
+
+
 def _can_host(user):
-    return bool(user.is_authenticated and (user.is_staff or user.is_superuser or getattr(user, "user_type", 2) in (1, 3)))
+    # 2026-12-01 (user chose "Koi bhi logged-in user"): any logged-in participant may run a group show
+    return bool(user.is_authenticated)
+
+
+DAILY_LIMIT = 5   # shows per day for a participant login (trainers/admins unlimited) -- keeps certificate misuse small
 
 
 def _login_redirect(request):
@@ -119,7 +127,7 @@ def _state_payload(show):
 
 
 # ---------------------------------------------------------------- pages
-@login_required(login_url="trainer_login")
+@login_required
 def show_home(request):
     if not _can_host(request.user):
         return _login_redirect(request)
@@ -139,12 +147,17 @@ def show_home(request):
             error = str(e)
     return render(request, "custom_admin/quizzes/group_show_home.html", {
         "quizzes": quizzes, "langs": langs, "trainings": trainings, "shows": mine[:30], "error": error,
-        "form": request.POST if request.method == "POST" else {},
+        "form": request.POST if request.method == "POST" else {"quiz": request.GET.get("quiz", "")},
+        "is_staffish": _is_staffish(request.user),
     })
 
 
 def _create(request):
     p = request.POST
+    if not _is_staffish(request.user):
+        since = timezone.now() - timezone.timedelta(days=1)
+        if GroupQuizShow.objects.filter(host=request.user, created_at__gte=since).count() >= DAILY_LIMIT:
+            raise ValueError(f"You can start up to {DAILY_LIMIT} group shows in a day. Please try again tomorrow.")
     try:
         quiz = Quizzes.objects.get(id=int(p.get("quiz") or 0), status=True)
     except (Quizzes.DoesNotExist, ValueError):
@@ -182,7 +195,7 @@ def _create(request):
     )
 
 
-@login_required(login_url="trainer_login")
+@login_required
 def show_host(request, pk):
     show = _get_show(request, pk)
     if show.finished_at:
@@ -190,12 +203,12 @@ def show_host(request, pk):
     return render(request, "custom_admin/quizzes/group_show_host.html", {"show": show})
 
 
-@login_required(login_url="trainer_login")
+@login_required
 def show_state(request, pk):
     return JsonResponse(_state_payload(_get_show(request, pk)))
 
 
-@login_required(login_url="trainer_login")
+@login_required
 @require_POST
 def show_act(request, pk):
     import json
@@ -278,7 +291,7 @@ def show_act(request, pk):
     return JsonResponse(_state_payload(show))
 
 
-@login_required(login_url="trainer_login")
+@login_required
 def show_result(request, pk):
     show = _get_show(request, pk)
     rows = []
@@ -360,7 +373,7 @@ def _group_jpeg(show, g, scale=2.6, quality=90):
                    lambda: _shoot(html, ".cert", {"width": 1200, "height": 850}, scale, quality))
 
 
-@login_required(login_url="trainer_login")
+@login_required
 def show_certificate(request, pk, g, fmt):
     show = _get_show(request, pk)
     g = int(g) - 1

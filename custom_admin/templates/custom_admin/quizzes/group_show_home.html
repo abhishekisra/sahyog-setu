@@ -39,7 +39,7 @@
 <body>
 <header>
   <b>Sahyog Setu · Group Quiz Show</b>
-  <a href="{% if request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% else %}/admin/quizzes{% endif %}">Back</a>
+  <a href="{% if request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% elif is_staffish %}/admin/quizzes{% else %}/quizzes/{% endif %}">Back</a>
 </header>
 <main>
   <section class="card">
@@ -84,6 +84,7 @@
         <li>A wrong answer, no answer in time, or a Pass sends the same question to the next group for <b>half the points</b>.</li>
         <li>Each group has two helps, once each: <b>50:50</b> (removes two wrong answers) and <b>Pass</b>.</li>
         <li>No points are taken away for a wrong answer.</li>
+        {% if not is_staffish %}<li>You can start up to 5 group shows in a day.</li>{% endif %}
         <li>At the end every group gets a certificate in its own name; the top group's certificate says <b>Winner</b>.</li>
       </ul>
     </section>

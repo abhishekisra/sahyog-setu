@@ -1925,7 +1925,9 @@ def verify_certificate(request, cert_id):
         if show is not None:
             context["attempt"] = {
                 "name": show.groups[g]["name"] + " (group)",
-                "quiz_title": show.quiz.title + " — Group Quiz Show",
+                "quiz_title": show.quiz.title + " — Group Quiz Show, " + (
+                    "conducted by a Sahyog Setu trainer" if getattr(show.host, "user_type", 2) in (1, 3) or show.host.is_staff
+                    else "organised by a registered participant"),
                 "percentage": group_stats(show, g)["pct"],
                 "issued_at": show.finished_at,
             }

@@ -118,6 +118,12 @@
         {% endif %}
         {% endif %}
 
+        {% if not is_pretest %}
+        <div class="sq-group-cta">
+          <a href="/quiz/group/?quiz={{ quiz.id }}" class="sq-group-btn">👥 {% ui "Play as a group" %}</a>
+          <span>{% ui "Teams answer together on one screen. Every team gets a certificate in its own name." %}</span>
+        </div>
+        {% endif %}
         {% if quiz.leaderboard_public %}
         <p class="sq-land-leaderboard"><a href="{% url 'quiz_leaderboard' quiz.id %}">{% ui "View Leaderboard" %}</a></p>
         {% endif %}
@@ -254,6 +260,10 @@
   .sq-btn:active{ transform:translateY(3px); border-bottom-width:1px; }
 
   .sq-land-leaderboard{ margin-bottom:20px; }
+  .sq-group-cta{ margin:14px 0 18px; display:flex; flex-direction:column; align-items:center; gap:6px; text-align:center; }
+  .sq-group-btn{ display:inline-block; padding:10px 22px; border-radius:999px; border:2px solid var(--yellow); color:var(--yellow); font-weight:700; text-decoration:none; }
+  .sq-group-btn:hover{ background:rgba(255,255,255,.06); }
+  .sq-group-cta span{ font-size:13px; opacity:.8; max-width:420px; }
   .sq-land-leaderboard a{ color:var(--yellow); font-weight:600; text-decoration:none; }
   .sq-land-leaderboard a:hover{ text-decoration:underline; }
 
