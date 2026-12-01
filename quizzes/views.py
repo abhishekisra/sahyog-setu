@@ -1941,8 +1941,8 @@ def verify_certificate(request, cert_id):
             context["attempt"] = {
                 "name": show.groups[g]["name"] + " (group)",
                 "quiz_title": show.quiz.title + " — Group Quiz Show, " + (
-                    "conducted by a Sahyog Setu trainer" if getattr(show.host, "user_type", 2) in (1, 3) or show.host.is_staff
-                    else "organised by a registered participant"),
+                    "conducted by a Sahyog Setu trainer" if show.host and (getattr(show.host, "user_type", 2) in (1, 3) or show.host.is_staff)
+                    else "organised by a registered participant" if show.host else "organised by a community group"),
                 "percentage": group_stats(show, g)["pct"],
                 "issued_at": show.finished_at,
             }

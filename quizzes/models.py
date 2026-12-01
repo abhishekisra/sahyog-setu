@@ -449,7 +449,11 @@ class GroupQuizShow(models.Model):
                 "life": "5050"|null, "at": iso time}, ...]
     """
     quiz = models.ForeignKey(Quizzes, on_delete=models.PROTECT, related_name="group_shows")
-    host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="group_shows")
+    # 2026-12-01 (user: "group ka login na bane"): a show can be run without any login -> host is empty and the
+    # browser session that created it owns it (owner_key); ip_hash only enforces the daily limit (no raw IP kept).
+    host = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="group_shows", null=True, blank=True)
+    owner_key = models.CharField(max_length=40, blank=True, default="", db_index=True)
+    ip_hash = models.CharField(max_length=64, blank=True, default="", db_index=True)
     training = models.ForeignKey("Training", on_delete=models.SET_NULL, null=True, blank=True, related_name="group_shows")
     title = models.CharField(max_length=200, blank=True, default="")
     place = models.CharField(max_length=200, blank=True, default="")

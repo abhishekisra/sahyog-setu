@@ -30,7 +30,25 @@ CERT_PREFIX = "SS-GQS-"
 
 # ---------------------------------------------------------------- access
 def _is_staffish(user):
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
     return bool(user.is_staff or user.is_superuser or getattr(user, "user_type", 2) in (1, 3))
+
+
+def _is_admin(user):
+    return bool(getattr(user, "is_authenticated", False) and (user.is_staff or user.is_superuser or getattr(user, "user_type", 2) == 1))
+
+
+def _owned(request):
+    return list(request.session.get("gqs_owned") or [])
+
+
+def _ip_hash(request):
+    import hashlib
+    from django.conf import settings as dj
+    ip = (request.META.get("HTTP_X_REAL_IP") or request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0]
+          or request.META.get("REMOTE_ADDR") or "").strip()
+    return hashlib.sha256((dj.SECRET_KEY[:16] + ip).encode()).hexdigest() if ip else ""
 
 
 def _can_host(user):
@@ -48,7 +66,8 @@ def _login_redirect(request):
 def _get_show(request, pk):
     show = get_object_or_404(GroupQuizShow.objects.select_related("quiz"), pk=pk)
     u = request.user
-    if not (u.is_staff or u.is_superuser or getattr(u, "user_type", 2) == 1 or show.host_id == u.id):
+    ok = _is_admin(u) or (u.is_authenticated and show.host_id == u.id) or (show.owner_key and show.owner_key in _owned(request))
+    if not ok:
         raise Http404
     return show
 
@@ -127,17 +146,19 @@ def _state_payload(show):
 
 
 # ---------------------------------------------------------------- pages
-@login_required
 def show_home(request):
-    if not _can_host(request.user):
-        return _login_redirect(request)
+    # 2026-12-01 (user): no login needed -- the group details are taken here and the show starts
     from .views import available_languages_for
     quizzes = list(Quizzes.objects.filter(status=True, group_enabled=True).order_by("title"))
     langs = {q.id: available_languages_for(q)[0] for q in quizzes}
     trainings = Training.objects.filter(trainer=request.user).select_related("quiz") if getattr(request.user, "user_type", 0) == 3 else []
     mine = GroupQuizShow.objects.select_related("quiz")
-    if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "user_type", 0) == 1):
-        mine = mine.filter(host=request.user)
+    if not _is_admin(request.user):
+        from django.db.models import Q as _Q
+        cond = _Q(owner_key__in=[k for k in _owned(request) if k] or ["-"])
+        if request.user.is_authenticated:
+            cond |= _Q(host=request.user)
+        mine = mine.filter(cond)
     from states.models import District, States
     geo = {"states": [{"id": x.id, "name": x.state} for x in States.objects.order_by("state")],
            "districts": [{"id": d.id, "s": d.state_id, "name": d.name} for d in District.objects.order_by("name")]}
@@ -162,9 +183,12 @@ def show_home(request):
 
 def _create(request):
     p = request.POST
+    iph = _ip_hash(request)
     if not _is_staffish(request.user):
         since = timezone.now() - timezone.timedelta(days=1)
-        if GroupQuizShow.objects.filter(host=request.user, created_at__gte=since).count() >= DAILY_LIMIT:
+        recent = GroupQuizShow.objects.filter(created_at__gte=since)
+        recent = recent.filter(host=request.user) if request.user.is_authenticated else recent.filter(host__isnull=True, ip_hash=iph)
+        if recent.count() >= DAILY_LIMIT:
             raise ValueError(f"You can start up to {DAILY_LIMIT} group shows in a day. Please try again tomorrow.")
     try:
         quiz = Quizzes.objects.get(id=int(p.get("quiz") or 0), status=True, group_enabled=True)
@@ -224,10 +248,16 @@ def _create(request):
     if lang != "en" and lang not in available_languages_for(quiz)[1]:
         lang = "en"
     training = None
-    if p.get("training"):
+    if p.get("training") and request.user.is_authenticated:
         training = Training.objects.filter(id=p.get("training"), trainer=request.user, quiz=quiz).first()
+    import secrets
+    key = secrets.token_hex(16)
+    owned = _owned(request)[-30:] + [key]
+    request.session["gqs_owned"] = owned
+    request.session.modified = True
     return GroupQuizShow.objects.create(
-        quiz=quiz, host=request.user, training=training,
+        quiz=quiz, host=request.user if request.user.is_authenticated else None, training=training,
+        owner_key=key, ip_hash=iph,
         title=" ".join((p.get("title") or "").split())[:200], place=" ".join((p.get("place") or "").split())[:200],
         groups=rows,
         config={"per_group": per_group, "seconds": seconds, "lang": lang},
@@ -235,7 +265,6 @@ def _create(request):
     )
 
 
-@login_required
 def show_host(request, pk):
     show = _get_show(request, pk)
     if show.finished_at:
@@ -243,12 +272,10 @@ def show_host(request, pk):
     return render(request, "custom_admin/quizzes/group_show_host.html", {"show": show})
 
 
-@login_required
 def show_state(request, pk):
     return JsonResponse(_state_payload(_get_show(request, pk)))
 
 
-@login_required
 @require_POST
 def show_act(request, pk):
     import json
@@ -331,7 +358,6 @@ def show_act(request, pk):
     return JsonResponse(_state_payload(show))
 
 
-@login_required
 def show_result(request, pk):
     show = _get_show(request, pk)
     rows = []
@@ -416,7 +442,6 @@ def _group_jpeg(show, g, scale=2.6, quality=90):
                    lambda: _shoot(html, ".cert", {"width": 1200, "height": 850}, scale, quality))
 
 
-@login_required
 def show_certificate(request, pk, g, fmt):
     show = _get_show(request, pk)
     g = int(g) - 1

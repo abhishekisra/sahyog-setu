@@ -47,7 +47,7 @@
 <body>
 <header>
   <b>Sahyog Setu · Group Quiz Show</b>
-  <a href="{% if request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% elif is_staffish %}/admin/quizzes{% else %}/quizzes/{% endif %}">Back</a>
+  <a href="{% if request.user.is_authenticated and request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% elif is_staffish %}/admin/quizzes{% else %}/quizzes/{% endif %}">Back</a>
 </header>
 <main>
   <section class="card">
@@ -93,12 +93,12 @@
         <li>A wrong answer, no answer in time, or a Pass sends the same question to the next group for <b>half the points</b>.</li>
         <li>Each group has two helps, once each: <b>50:50</b> (removes two wrong answers) and <b>Pass</b>.</li>
         <li>No points are taken away for a wrong answer.</li>
-        {% if not is_staffish %}<li>You can start up to 5 group shows in a day.</li>{% endif %}
+        {% if not is_staffish %}<li>No login is needed. Up to 5 group shows can be started in a day.</li>{% endif %}
         <li>At the end every group gets a certificate in its own name; the top group's certificate says <b>Winner</b>.</li>
       </ul>
     </section>
     <section class="card" style="margin-top:20px">
-      <h2 style="display:flex;justify-content:space-between;align-items:center">Earlier shows <a href="{% url 'group_show_analysis' %}" style="font-family:Mukta,sans-serif;font-size:13px;color:var(--green);text-decoration:none">Analysis →</a></h2>
+      <h2 style="display:flex;justify-content:space-between;align-items:center">Earlier shows {% if request.user.is_authenticated %}<a href="{% url 'group_show_analysis' %}" style="font-family:Mukta,sans-serif;font-size:13px;color:var(--green);text-decoration:none">Analysis →</a>{% endif %}</h2>
       {% for s in shows %}
         <div class="show"><span>{{ s.title|default:s.quiz.title }}<br><small>{{ s.quiz.title }} · {{ s.groups|length }} groups · {{ s.created_at|date:"d M Y" }}</small></span>
           {% if s.finished_at %}<a href="{% url 'group_show_result' s.pk %}">Results</a>{% else %}<a href="{% url 'group_show_host' s.pk %}">Continue</a>{% endif %}</div>
