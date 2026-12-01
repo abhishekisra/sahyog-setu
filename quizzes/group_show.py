@@ -559,3 +559,34 @@ def show_analysis(request):
         "states": sorted({r["state"] for r in all_rows if r["state"]}),
         "is_staffish": _is_staffish(request.user), "query": request.GET.urlencode(),
     })
+
+
+# ---------------------------------------------------------------- public summary (2026-12-01, user: "training ki
+# information community capacity building mein dikhe"). Read by the ULF website. Only shows run by a trainer or
+# admin (a participant-run show is not an official training record), no group or person names.
+def public_summary(request):
+    import re as _re
+    shows = finished_shows(None, only_trainer_hosted=True)
+    sessions, groups_total, people_total, places = [], 0, 0, set()
+    for show in shows:
+        gs = [g for g in show.groups or [] if g.get("members")]
+        if not gs:
+            continue
+        asked = right = 0
+        for i in range(len(show.groups)):
+            st = group_stats(show, i)
+            asked += st["asked"]; right += st["right"]
+        dists = sorted({f'{g.get("district")}, {g.get("state")}' for g in gs if g.get("district")})
+        trained = sorted({g.get("trained_on") for g in gs if g.get("trained_on")})
+        people = sum(int(g.get("members") or 0) for g in gs)
+        topic = _re.sub(r"\s*\bquiz\b\s*", " ", show.quiz.title, flags=_re.I).strip()
+        sessions.append({"date": (show.finished_at).date().isoformat(), "training": topic,
+                         "places": dists, "states": sorted({g.get("state") for g in gs if g.get("state")}),
+                         "groups": len(gs), "participants": people,
+                         "score": round(right * 100 / asked) if asked else None,
+                         "trained_from": trained[0] if trained else None, "trained_to": trained[-1] if trained else None})
+        groups_total += len(gs); people_total += people; places.update(dists)
+    return JsonResponse({"ok": True, "sessions": sessions[:50],
+                         "totals": {"sessions": len(sessions), "groups": groups_total, "participants": people_total,
+                                    "districts": len(places)}},
+                        json_dumps_params={"ensure_ascii": False})

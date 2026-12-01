@@ -8,6 +8,7 @@ urlpatterns = [
     # 2026-12-01 Group Quiz Show (groups answer together; certificates in each group's name)
     path('quiz/group/', group_show.show_home, name='group_show_home'),
     path('quiz/group/analysis/', group_show.show_analysis, name='group_show_analysis'),
+    path('quiz/group/public-summary/', group_show.public_summary, name='group_show_public_summary'),
     path('quiz/group/<int:pk>/', group_show.show_host, name='group_show_host'),
     path('quiz/group/<int:pk>/state/', group_show.show_state, name='group_show_state'),
     path('quiz/group/<int:pk>/act/', group_show.show_act, name='group_show_act'),
