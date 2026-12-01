@@ -220,9 +220,15 @@ def trainer_add_training(request):
 
 # ---------------------------------------------------------------- weak-topic report by email
 
+QUIET_MINUTES = 45   # wait this long after the last answer, so one session = one email
+
+
 def send_due_reports(dry_run=False, force_training=None):
-    """Email each trainer the weak-topic report of every training that has new answers since the last email.
-    Run daily from cron. Returns a list of (training id, trainer email, sent?) for the log."""
+    """Email the trainer the weak-topic report of their training only when people have taken part in it
+    (user 2026-12-01: "roj nhi ... jab log participate kare tabhi"). Cron checks every 15 minutes; a report
+    goes out once new answers have come in AND nobody has answered for QUIET_MINUTES (the session is over),
+    so a whole training session gives one email, not one per participant.
+    Returns a list of (training id, trainer email, result, weak count) for the log."""
     from .weak_topics import question_report
     out = []
     qs = Training.objects.select_related("quiz", "trainer").filter(trainer__user_type=3)
@@ -236,6 +242,10 @@ def send_due_reports(dry_run=False, force_training=None):
         total = sum(r["answers"] for r in rep["rows"])
         last = TrainerReportMail.objects.filter(training=tr).first()
         if total == 0 or (last and total <= last.answers_covered and not force_training):
+            continue
+        act = rep.get("last_activity")
+        if not force_training and act and timezone.now() - act < datetime.timedelta(minutes=QUIET_MINUTES):
+            out.append((tr.pk, email, "waiting: session still going on", 0))
             continue
         weak = [r for r in rep["rows"] if r["level"] == "weak"][:8]
         revise = [r for r in rep["rows"] if r["level"] == "ok"][:5]

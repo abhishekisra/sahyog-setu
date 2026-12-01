@@ -1,5 +1,5 @@
 """Email each trainer the weak-topic report of trainings that got new answers (user 2026-12-01).
-Run daily from /etc/cron.d/sahyog-trainer-reports. --dry-run lists what would be sent."""
+Run every 15 minutes from /etc/cron.d/sahyog-trainer-reports; sends only after people took part. --dry-run lists what would be sent."""
 from django.core.management.base import BaseCommand
 
 from quizzes.trainer_accounts import send_due_reports

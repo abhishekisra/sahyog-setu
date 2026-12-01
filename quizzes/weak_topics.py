@@ -15,6 +15,7 @@ import difflib
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
+from django.db.models import Max
 
 from .models import GroupQuizShow, QuestionResponse, Questions, QuizAttempt, Training
 
@@ -55,9 +56,13 @@ def question_report(training):
         else:
             k = str(r["selected_option"]).strip()
             s["wrong"][k] = s["wrong"].get(k, 0) + 1
+    last = QuizAttempt.objects.filter(id__in=ids).aggregate(m=Max("completed_at"))["m"] if ids else None
     groups = 0
-    for show in GroupQuizShow.objects.filter(training=training).only("log"):
+    for show in GroupQuizShow.objects.filter(training=training).only("log", "created_at", "finished_at"):
         groups += 1
+        t = show.finished_at or show.created_at
+        if t and (last is None or t > last):
+            last = t
         for e in (show.log or []):
             if not isinstance(e, dict) or e.get("kind", "main") != "main" or e.get("q") not in stat:
                 continue
@@ -93,7 +98,7 @@ def question_report(training):
         })
     order = {"weak": 0, "ok": 1, "good": 2, "few": 3}
     rows.sort(key=lambda r: (order[r["level"]], r["pct"] if r["pct"] is not None else 101, r["id"]))
-    return {"rows": rows, "people": people, "groups": groups,
+    return {"rows": rows, "people": people, "groups": groups, "last_activity": last,
             "weak": sum(1 for r in rows if r["level"] == "weak")}
 
 
