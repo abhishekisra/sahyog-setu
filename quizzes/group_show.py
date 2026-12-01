@@ -138,6 +138,9 @@ def show_home(request):
     mine = GroupQuizShow.objects.select_related("quiz")
     if not (request.user.is_staff or request.user.is_superuser or getattr(request.user, "user_type", 0) == 1):
         mine = mine.filter(host=request.user)
+    from states.models import District, States
+    geo = {"states": [{"id": x.id, "name": x.state} for x in States.objects.order_by("state")],
+           "districts": [{"id": d.id, "s": d.state_id, "name": d.name} for d in District.objects.order_by("name")]}
     error = ""
     if request.method == "POST":
         try:
@@ -149,6 +152,11 @@ def show_home(request):
         "quizzes": quizzes, "langs": langs, "trainings": trainings, "shows": mine[:30], "error": error,
         "form": request.POST if request.method == "POST" else {"quiz": request.GET.get("quiz", "")},
         "is_staffish": _is_staffish(request.user),
+        "geo": geo,
+        "back_rows": [dict(zip(("name", "members", "state", "district", "village", "trained_on", "trained_by"), t))
+                      for t in zip(*(request.POST.getlist(k) for k in ("g_name", "g_members", "g_state", "g_district",
+                                                                        "g_village", "g_trained_on", "g_trained_by")))]
+        if request.method == "POST" else [],
     })
 
 
@@ -162,13 +170,45 @@ def _create(request):
         quiz = Quizzes.objects.get(id=int(p.get("quiz") or 0), status=True)
     except (Quizzes.DoesNotExist, ValueError):
         raise ValueError("Please choose a quiz.")
-    names = []
-    for line in (p.get("groups") or "").splitlines():
-        line = " ".join(line.split())[:80]
-        if line and line.lower() not in [x.lower() for x in names]:
-            names.append(line)
-    if not 2 <= len(names) <= MAX_GROUPS:
-        raise ValueError(f"Enter between 2 and {MAX_GROUPS} group names, one per line.")
+    # 2026-12-01 (user): every group's details -- name, how many participants, where from, when and from whom
+    # the training was taken. Used for the analysis page and the public training summary.
+    from datetime import date as _date
+    from states.models import District, States
+    rows, seen = [], set()
+    for i, name in enumerate(p.getlist("g_name")):
+        name = " ".join(str(name or "").split())[:80]
+        if not name:
+            continue
+        if name.lower() in seen:
+            raise ValueError(f"The group name '{name}' is entered twice.")
+        seen.add(name.lower())
+        def val(key, n=120):
+            lst = p.getlist(key)
+            return " ".join(str(lst[i] if i < len(lst) else "").split())[:n]
+        try:
+            members = int(val("g_members", 5))
+        except ValueError:
+            members = 0
+        if not 1 <= members <= 200:
+            raise ValueError(f"Enter how many participants are in '{name}' (1 to 200).")
+        st = States.objects.filter(id=val("g_state", 10) or 0).first() if val("g_state", 10).isdigit() else None
+        if not st:
+            raise ValueError(f"Choose the state of '{name}'.")
+        di = District.objects.filter(id=val("g_district", 10) or 0, state=st).first() if val("g_district", 10).isdigit() else None
+        if not di:
+            raise ValueError(f"Choose the district of '{name}'.")
+        try:
+            trained_on = _date.fromisoformat(val("g_trained_on", 10))
+        except ValueError:
+            raise ValueError(f"Enter the training date of '{name}'.")
+        if trained_on > timezone.localdate() or trained_on.year < 2015:
+            raise ValueError(f"The training date of '{name}' is not valid.")
+        rows.append({"name": name, "members": members, "village": val("g_village"), "district": di.name,
+                     "district_id": di.id, "state": st.state, "state_id": st.id,
+                     "trained_on": trained_on.isoformat(), "trained_by": val("g_trained_by")})
+    if not 2 <= len(rows) <= MAX_GROUPS:
+        raise ValueError(f"Add between 2 and {MAX_GROUPS} groups.")
+    names = [r["name"] for r in rows]
     try:
         per_group = max(1, min(int(p.get("per_group") or 5), len(LADDER)))
         seconds = max(10, min(int(p.get("seconds") or 30), 120))
@@ -189,7 +229,7 @@ def _create(request):
     return GroupQuizShow.objects.create(
         quiz=quiz, host=request.user, training=training,
         title=" ".join((p.get("title") or "").split())[:200], place=" ".join((p.get("place") or "").split())[:200],
-        groups=[{"name": n} for n in names],
+        groups=rows,
         config={"per_group": per_group, "seconds": seconds, "lang": lang},
         state={"order": ids[: per_group * len(names)], "turn": 0, "phase": "ask", "used": {}, "hidden": []},
     )
@@ -296,7 +336,10 @@ def show_result(request, pk):
     show = _get_show(request, pk)
     rows = []
     for rank, i, score in ranking(show):
-        rows.append({"rank": rank, "rank_text": _ordinal(rank), "g": i, "name": show.groups[i]["name"], "score": score,
+        gi = show.groups[i]
+        rows.append({"rank": rank, "rank_text": _ordinal(rank), "g": i, "name": gi["name"], "score": score,
+                     "members": gi.get("members"), "place": ", ".join(x for x in (gi.get("village"), gi.get("district"), gi.get("state")) if x),
+                     "trained_on": gi.get("trained_on"), "trained_by": gi.get("trained_by"),
                      **group_stats(show, i), "cert_id": cert_id(show, i)})
     return render(request, "custom_admin/quizzes/group_show_result.html", {"show": show, "rows": rows})
 
@@ -398,3 +441,121 @@ def show_certificate(request, pk, g, fmt):
     resp["Content-Disposition"] = f'attachment; filename="Certificate_{safe}.{ext}"'
     resp["Cache-Control"] = "no-store"
     return resp
+
+
+# ---------------------------------------------------------------- analysis (2026-12-01, user: "sara data analysis ho")
+def _group_rows(shows):
+    """One row per group of every finished show."""
+    out = []
+    for show in shows:
+        rk = {i: r for r, i, s in ranking(show)}
+        sc = show.scores()
+        host_trainer = _is_staffish(show.host)
+        done = (show.finished_at or show.created_at).date()
+        for i, g in enumerate(show.groups or []):
+            st = group_stats(show, i)
+            gap = None
+            if g.get("trained_on"):
+                try:
+                    from datetime import date as _d
+                    gap = (done - _d.fromisoformat(g["trained_on"])).days
+                except ValueError:
+                    gap = None
+            out.append({
+                "show": show.pk, "date": done, "topic": show.quiz.title, "quiz_id": show.quiz_id,
+                "group": g.get("name", ""), "members": int(g.get("members") or 0), "village": g.get("village", ""),
+                "district": g.get("district", ""), "state": g.get("state", ""), "trained_on": g.get("trained_on", ""),
+                "trained_by": g.get("trained_by", ""), "gap": gap, "points": sc[i], "asked": st["asked"],
+                "right": st["right"], "pct": st["pct"], "rank": rk.get(i), "groups_in_show": len(show.groups),
+                "host_type": "Trainer" if host_trainer else "Participant", "cert": cert_id(show, i),
+            })
+    return out
+
+
+def _summarise(rows, key):
+    agg = {}
+    for r in rows:
+        k = key(r) or "Not given"
+        a = agg.setdefault(k, {"label": k, "shows": set(), "groups": 0, "members": 0, "asked": 0, "right": 0})
+        a["shows"].add(r["show"]); a["groups"] += 1; a["members"] += r["members"]
+        a["asked"] += r["asked"]; a["right"] += r["right"]
+    res = []
+    for a in agg.values():
+        a["shows"] = len(a["shows"])
+        a["pct"] = round(a["right"] * 100 / a["asked"]) if a["asked"] else 0
+        res.append(a)
+    return sorted(res, key=lambda a: (-a["members"], a["label"]))
+
+
+def finished_shows(user=None, only_trainer_hosted=False):
+    qs = GroupQuizShow.objects.filter(finished_at__isnull=False).select_related("quiz", "host").order_by("-finished_at")
+    if user is not None and not (user.is_staff or user.is_superuser or getattr(user, "user_type", 2) == 1):
+        qs = qs.filter(host=user)
+    shows = list(qs)
+    if only_trainer_hosted:
+        shows = [s for s in shows if _is_staffish(s.host)]
+    return shows
+
+
+@login_required
+def show_analysis(request):
+    import csv
+    from datetime import date as _d
+    shows = finished_shows(request.user)
+    rows = _group_rows(shows)
+    f = {k: (request.GET.get(k) or "").strip() for k in ("from", "to", "quiz", "state", "host")}
+    def keep(r):
+        if f["from"] and str(r["date"]) < f["from"]:
+            return False
+        if f["to"] and str(r["date"]) > f["to"]:
+            return False
+        if f["quiz"] and str(r["quiz_id"]) != f["quiz"]:
+            return False
+        if f["state"] and r["state"] != f["state"]:
+            return False
+        if f["host"] and r["host_type"] != f["host"]:
+            return False
+        return True
+    rows = [r for r in rows if keep(r)]
+    if request.GET.get("export") == "csv":
+        resp = HttpResponse(content_type="text/csv; charset=utf-8")
+        resp["Content-Disposition"] = f'attachment; filename="group_quiz_groups_{_d.today().isoformat()}.csv"'
+        resp.write("﻿")
+        w = csv.writer(resp)
+        w.writerow(["Date", "Topic", "Group", "Participants", "Village", "District", "State", "Training date",
+                    "Training given by", "Days after training", "Points", "Correct", "Asked", "Score %", "Position",
+                    "Groups in show", "Hosted by", "Certificate No."])
+        for r in rows:
+            w.writerow([r["date"], r["topic"], r["group"], r["members"], r["village"], r["district"], r["state"],
+                        r["trained_on"], r["trained_by"], "" if r["gap"] is None else r["gap"], r["points"], r["right"],
+                        r["asked"], r["pct"], r["rank"], r["groups_in_show"], r["host_type"], r["cert"]])
+        return resp
+    asked = sum(r["asked"] for r in rows)
+    gaps = [r["gap"] for r in rows if r["gap"] is not None]
+    kpi = {
+        "shows": len({r["show"] for r in rows}), "groups": len(rows), "members": sum(r["members"] for r in rows),
+        "states": len({r["state"] for r in rows if r["state"]}), "districts": len({(r["state"], r["district"]) for r in rows if r["district"]}),
+        "pct": round(sum(r["right"] for r in rows) * 100 / asked) if asked else 0,
+        "gap": round(sum(gaps) / len(gaps)) if gaps else None,
+    }
+    def bucket(r):
+        g = r["gap"]
+        if g is None:
+            return "Not given"
+        return "Same week (0–7 days)" if g <= 7 else "Within a month (8–30 days)" if g <= 30 else "1–3 months" if g <= 90 else "More than 3 months"
+    by_gap = _summarise(rows, bucket)
+    order = ["Same week (0–7 days)", "Within a month (8–30 days)", "1–3 months", "More than 3 months", "Not given"]
+    by_gap.sort(key=lambda a: order.index(a["label"]) if a["label"] in order else 9)
+    by_month = sorted(_summarise(rows, lambda r: r["date"].strftime("%Y-%m")), key=lambda a: a["label"])
+    all_rows = _group_rows(shows)
+    return render(request, "custom_admin/quizzes/group_show_analysis.html", {
+        "kpi": kpi, "f": f, "rows": rows[:500],
+        "by_topic": _summarise(rows, lambda r: r["topic"]),
+        "by_state": _summarise(rows, lambda r: r["state"]),
+        "by_district": _summarise(rows, lambda r: f'{r["district"]}, {r["state"]}' if r["district"] else ""),
+        "by_trainer": _summarise(rows, lambda r: r["trained_by"]),
+        "by_gap": by_gap, "by_month": by_month,
+        "quizzes": sorted({(r["quiz_id"], r["topic"]) for r in all_rows}, key=lambda x: x[1]),
+        "states": sorted({r["state"] for r in all_rows if r["state"]}),
+        "is_staffish": _is_staffish(request.user), "query": request.GET.urlencode(),
+    })

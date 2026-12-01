@@ -96,8 +96,11 @@
                         <li class="{% if '/quiz-analytics/participants' in request.path %}active{% endif %}">
                             <a href="/quiz-analytics/participants/">Participants</a>
                         </li>
-                        <li class="{% if request.path|slice:':12' == '/quiz/group/' %}active{% endif %}">
+                        <li class="{% if request.path == '/quiz/group/' %}active{% endif %}">
                             <a href="/quiz/group/">Group Quiz Show</a>
+                        </li>
+                        <li class="{% if request.path == '/quiz/group/analysis/' %}active{% endif %}">
+                            <a href="/quiz/group/analysis/">Group Quiz Analysis</a>
                         </li>
                     </ul>
                 </li>

@@ -43,12 +43,14 @@
   <div class="win"><small>Winner</small><b>{{ top.name }}</b><small>{{ top.score }} points</small></div>
   {% endif %}{% endwith %}
   <table>
-    <thead><tr><th>Position</th><th>Group</th><th class="num">Points</th><th class="num">Correct</th><th class="num">Bonus</th><th>Certificate</th></tr></thead>
+    <thead><tr><th>Position</th><th>Group</th><th>From</th><th>Training</th><th class="num">Points</th><th class="num">Correct</th><th class="num">Bonus</th><th>Certificate</th></tr></thead>
     <tbody>
     {% for r in rows %}
       <tr>
         <td>{{ r.rank_text }}</td>
-        <td><b>{{ r.name }}</b></td>
+        <td><b>{{ r.name }}</b>{% if r.members %}<br><small style="color:var(--faint)">{{ r.members }} participants</small>{% endif %}</td>
+        <td>{{ r.place|default:"—" }}</td>
+        <td>{% if r.trained_on %}{{ r.trained_on }}{% if r.trained_by %}<br><small style="color:var(--faint)">{{ r.trained_by }}</small>{% endif %}{% else %}—{% endif %}</td>
         <td class="num">{{ r.score }}</td>
         <td class="num">{{ r.right }} / {{ r.asked }}</td>
         <td class="num">{{ r.bonus }}</td>

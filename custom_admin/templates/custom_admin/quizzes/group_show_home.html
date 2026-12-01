@@ -34,6 +34,14 @@
   .show small{color:var(--faint)}
   .show a{color:var(--green);font-weight:600;text-decoration:none;white-space:nowrap}
   .empty{color:var(--faint);font-size:14px}
+  .grow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:#fcfbf7}
+  .grow .gh{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:6px}
+  .grow .gh button{background:none;border:0;color:var(--red);font:inherit;font-size:13px;cursor:pointer}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  @media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+  .grow label{margin:8px 0 4px;font-size:12px}
+  .addg{background:none;border:1px dashed var(--gold);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -63,8 +71,9 @@
       <input id="title" name="title" maxlength="200" value="{{ form.title|default:'' }}">
       <label for="place">Place <span class="hint">(printed on the certificates, e.g. village and district)</span></label>
       <input id="place" name="place" maxlength="200" value="{{ form.place|default:'' }}">
-      <label for="groups">Group names <span class="hint">(2 to 8, one per line — certificates are issued in these names)</span></label>
-      <textarea id="groups" name="groups" required placeholder="Lakshmi SHG&#10;Durga SHG&#10;Saraswati SHG">{{ form.groups|default:'' }}</textarea>
+      <label>Groups <span class="hint">(2 to 8 — certificates are issued in these names)</span></label>
+      <div id="grows"></div>
+      <button type="button" class="addg" id="addg">+ Add group</button>
       <div class="row">
         <div><label for="per_group">Questions per group</label>
           <select id="per_group" name="per_group">{% for n in "3456789" %}<option {% if n == "5" %}selected{% endif %}>{{ n }}</option>{% endfor %}<option>10</option></select></div>
@@ -89,7 +98,7 @@
       </ul>
     </section>
     <section class="card" style="margin-top:20px">
-      <h2>Earlier shows</h2>
+      <h2 style="display:flex;justify-content:space-between;align-items:center">Earlier shows <a href="{% url 'group_show_analysis' %}" style="font-family:Mukta,sans-serif;font-size:13px;color:var(--green);text-decoration:none">Analysis →</a></h2>
       {% for s in shows %}
         <div class="show"><span>{{ s.title|default:s.quiz.title }}<br><small>{{ s.quiz.title }} · {{ s.groups|length }} groups · {{ s.created_at|date:"d M Y" }}</small></span>
           {% if s.finished_at %}<a href="{% url 'group_show_result' s.pk %}">Results</a>{% else %}<a href="{% url 'group_show_host' s.pk %}">Continue</a>{% endif %}</div>
@@ -98,6 +107,8 @@
   </aside>
 </main>
 {{ langs|json_script:"gs-langs" }}
+{{ geo|json_script:"gs-geo" }}
+{{ back_rows|json_script:"gs-back" }}
 <script>
 (function(){
   var L = JSON.parse(document.getElementById('gs-langs').textContent), quiz = document.getElementById('quiz'),
@@ -110,6 +121,50 @@
     if (tr) Array.prototype.forEach.call(tr.options, function(o){ if (o.value) o.hidden = o.getAttribute('data-quiz') !== quiz.value; });
   }
   quiz.addEventListener('change', fill); fill();
+
+  // group rows (2026-12-01): name, participants, village, state, district, training date, trained by
+  var G = JSON.parse(document.getElementById('gs-geo').textContent), box = document.getElementById('grows');
+  var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  function opt(v, t){ var o = document.createElement('option'); o.value = v; o.textContent = t; return o; }
+  function addRow(pre){
+    var n = box.children.length; if (n >= 8) return;
+    var d = document.createElement('div'); d.className = 'grow';
+    d.innerHTML = '<div class="gh"><span>Group ' + (n + 1) + '</span><button type="button" class="rm">Remove</button></div>' +
+      '<div class="grid2"><div><label>Group name</label><input name="g_name" required maxlength="80" placeholder="e.g. Lakshmi SHG"></div>' +
+      '<div><label>Participants in this group</label><input name="g_members" type="number" min="1" max="200" required></div></div>' +
+      '<div class="grid3"><div><label>State</label><select name="g_state" required></select></div>' +
+      '<div><label>District</label><select name="g_district" required><option value="">Choose the state first</option></select></div>' +
+      '<div><label>Village / ward</label><input name="g_village" maxlength="120"></div></div>' +
+      '<div class="grid2"><div><label>Training date</label><input name="g_trained_on" type="date" required max="' + today + '"></div>' +
+      '<div><label>Training given by <span class="hint">(organisation or trainer)</span></label><input name="g_trained_by" maxlength="120" placeholder="e.g. Uplift Live Foundation"></div></div>';
+    var st = d.querySelector('[name=g_state]'), di = d.querySelector('[name=g_district]');
+    st.appendChild(opt('', 'Choose the state'));
+    G.states.forEach(function(x){ st.appendChild(opt(x.id, x.name)); });
+    st.addEventListener('change', function(){
+      di.innerHTML = ''; di.appendChild(opt('', 'Choose the district'));
+      G.districts.forEach(function(x){ if (String(x.s) === st.value) di.appendChild(opt(x.id, x.name)); });
+    });
+    var prev = box.lastElementChild;           // copy place/date/trainer from the group above to save typing
+    if (prev) {
+      st.value = prev.querySelector('[name=g_state]').value; st.dispatchEvent(new Event('change'));
+      di.value = prev.querySelector('[name=g_district]').value;
+      ['g_village', 'g_trained_on', 'g_trained_by'].forEach(function(k){ d.querySelector('[name=' + k + ']').value = prev.querySelector('[name=' + k + ']').value; });
+    }
+    if (pre && pre.name !== undefined) {
+      d.querySelector('[name=g_name]').value = pre.name || ''; d.querySelector('[name=g_members]').value = pre.members || '';
+      st.value = pre.state || ''; st.dispatchEvent(new Event('change')); di.value = pre.district || '';
+      d.querySelector('[name=g_village]').value = pre.village || ''; d.querySelector('[name=g_trained_on]').value = pre.trained_on || '';
+      d.querySelector('[name=g_trained_by]').value = pre.trained_by || '';
+    }
+    d.querySelector('.rm').onclick = function(){ if (box.children.length > 2) { d.remove(); renum(); } };
+    box.appendChild(d); renum();
+  }
+  function renum(){ Array.prototype.forEach.call(box.children, function(r, i){ r.querySelector('.gh span').textContent = 'Group ' + (i + 1); });
+    document.getElementById('addg').style.display = box.children.length >= 8 ? 'none' : ''; }
+  document.getElementById('addg').onclick = function(){ addRow(); };
+  var BACK = JSON.parse(document.getElementById('gs-back').textContent) || [];
+  if (BACK.length) BACK.forEach(function(r){ addRow(r); }); else { addRow(); addRow(); }
+  while (box.children.length < 2) addRow();
 })();
 </script>
 </body>

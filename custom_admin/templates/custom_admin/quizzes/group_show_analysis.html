@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Group Quiz Analysis — Sahyog Setu</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{ --bg:#f7f5ef; --card:#fff; --ink:#17281f; --soft:rgba(23,40,31,.65); --faint:rgba(23,40,31,.45);
+         --gold:#c9a227; --gold-hi:#ffd75e; --line:rgba(20,48,31,.12); --green:#1a8a4f; --bar:#d9b23a; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  header b{font-family:'Fraunces',serif;font-size:17px}
+  header nav{display:flex;gap:8px;flex-wrap:wrap}
+  header a{font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:99px}
+  main{max-width:1180px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-family:'Fraunces',serif;font-size:24px;margin:0 0 4px}
+  h2{font-family:'Fraunces',serif;font-size:17px;margin:0 0 10px}
+  .lead{color:var(--soft);margin:0 0 16px;font-size:14px}
+  form.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+  form.filters label{display:block;font-size:12px;color:var(--faint);margin-bottom:3px}
+  form.filters input,form.filters select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .btn{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:10px;padding:8px 16px;cursor:pointer;background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;text-decoration:none;display:inline-block}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--soft);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}
+  @media(max-width:1000px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .kpi b{display:block;font-family:'Fraunces',serif;font-size:26px}
+  .kpi span{font-size:12px;color:var(--soft)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint)}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bar{position:relative;height:8px;background:#efeadb;border-radius:99px;min-width:60px}
+  .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:99px}
+  .empty{color:var(--faint);font-size:14px;padding:20px 0}
+  .note{color:var(--faint);font-size:12px;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <b>Sahyog Setu · Group Quiz Analysis</b>
+  <nav><a href="{% url 'group_show_home' %}">Group Quiz Show</a><a href="?{{ query }}{% if query %}&{% endif %}export=csv">Download Excel (CSV)</a></nav>
+</header>
+<main>
+  <h1>Group quiz analysis</h1>
+  <p class="lead">{% if is_staffish and request.user.user_type != 3 %}All finished group shows.{% else %}Group shows you have run.{% endif %} Each row is one group.</p>
+  <form class="filters" method="get">
+    <div><label>From</label><input type="date" name="from" value="{{ f.from }}"></div>
+    <div><label>To</label><input type="date" name="to" value="{{ f.to }}"></div>
+    <div><label>Topic</label><select name="quiz"><option value="">All topics</option>{% for id, t in quizzes %}<option value="{{ id }}" {% if f.quiz == id|stringformat:'s' %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+    <div><label>State</label><select name="state"><option value="">All states</option>{% for s in states %}<option {% if f.state == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div><label>Hosted by</label><select name="host"><option value="">Anyone</option><option {% if f.host == 'Trainer' %}selected{% endif %}>Trainer</option><option {% if f.host == 'Participant' %}selected{% endif %}>Participant</option></select></div>
+    <button class="btn" type="submit">Apply</button>
+    <a class="btn ghost" href="{% url 'group_show_analysis' %}">Clear</a>
+  </form>
+
+  <div class="kpis">
+    <div class="kpi"><b>{{ kpi.shows }}</b><span>Shows</span></div>
+    <div class="kpi"><b>{{ kpi.groups }}</b><span>Groups</span></div>
+    <div class="kpi"><b>{{ kpi.members }}</b><span>Participants</span></div>
+    <div class="kpi"><b>{{ kpi.states }}</b><span>States</span></div>
+    <div class="kpi"><b>{{ kpi.districts }}</b><span>Districts</span></div>
+    <div class="kpi"><b>{{ kpi.pct }}%</b><span>Average score</span></div>
+    <div class="kpi"><b>{% if kpi.gap is not None %}{{ kpi.gap }}{% else %}—{% endif %}</b><span>Avg. days after training</span></div>
+  </div>
+
+  {% if not rows %}<div class="card"><p class="empty">No finished group shows match these filters yet.</p></div>{% else %}
+  <div class="grid">
+    <div class="card"><h2>By topic</h2>
+      <table><thead><tr><th>Topic</th><th class="n">Shows</th><th class="n">Groups</th><th class="n">Participants</th><th class="n">Score</th><th></th></tr></thead><tbody>
+      {% for a in by_topic %}<tr><td>{{ a.label }}</td><td class="n">{{ a.shows }}</td><td class="n">{{ a.groups }}</td><td class="n">{{ a.members }}</td><td class="n">{{ a.pct }}%</td><td><div class="bar"><i style="width:{{ a.pct }}%"></i></div></td></tr>{% endfor %}
+      </tbody></table></div>
+    <div class="card"><h2>By state</h2>
+      <table><thead><tr><th>State</th><th class="n">Groups</th><th class="n">Participants</th><th class="n">Score</th><th></th></tr></thead><tbody>
+      {% for a in by_state %}<tr><td>{{ a.label }}</td><td class="n">{{ a.groups }}</td><td class="n">{{ a.members }}</td><td class="n">{{ a.pct }}%</td><td><div class="bar"><i style="width:{{ a.pct }}%"></i></div></td></tr>{% endfor %}
+      </tbody></table></div>
+    <div class="card"><h2>By district</h2>
+      <table><thead><tr><th>District</th><th class="n">Groups</th><th class="n">Participants</th><th class="n">Score</th></tr></thead><tbody>
+      {% for a in by_district %}<tr><td>{{ a.label }}</td><td class="n">{{ a.groups }}</td><td class="n">{{ a.members }}</td><td class="n">{{ a.pct }}%</td></tr>{% endfor %}
+      </tbody></table></div>
+    <div class="card"><h2>Time between training and quiz</h2>
+      <table><thead><tr><th>Gap</th><th class="n">Groups</th><th class="n">Participants</th><th class="n">Score</th><th></th></tr></thead><tbody>
+      {% for a in by_gap %}<tr><td>{{ a.label }}</td><td class="n">{{ a.groups }}</td><td class="n">{{ a.members }}</td><td class="n">{{ a.pct }}%</td><td><div class="bar"><i style="width:{{ a.pct }}%"></i></div></td></tr>{% endfor %}
+      </tbody></table>
+      <p class="note">Shows whether groups remember the training after some time.</p></div>
+    <div class="card"><h2>Training given by</h2>
+      <table><thead><tr><th>Organisation / trainer</th><th class="n">Groups</th><th class="n">Participants</th><th class="n">Score</th></tr></thead><tbody>
+      {% for a in by_trainer %}<tr><td>{{ a.label }}</td><td class="n">{{ a.groups }}</td><td class="n">{{ a.members }}</td><td class="n">{{ a.pct }}%</td></tr>{% endfor %}
+      </tbody></table></div>
+    <div class="card"><h2>By month</h2>
+      <table><thead><tr><th>Month</th><th class="n">Shows</th><th class="n">Groups</th><th class="n">Participants</th><th class="n">Score</th></tr></thead><tbody>
+      {% for a in by_month %}<tr><td>{{ a.label }}</td><td class="n">{{ a.shows }}</td><td class="n">{{ a.groups }}</td><td class="n">{{ a.members }}</td><td class="n">{{ a.pct }}%</td></tr>{% endfor %}
+      </tbody></table></div>
+  </div>
+
+  <div class="card"><h2>All groups</h2>
+    <table><thead><tr><th>Date</th><th>Topic</th><th>Group</th><th class="n">People</th><th>Place</th><th>Training</th><th class="n">Days after</th><th class="n">Points</th><th class="n">Score</th><th class="n">Position</th><th>Hosted by</th><th></th></tr></thead><tbody>
+    {% for r in rows %}<tr>
+      <td>{{ r.date|date:"d M Y" }}</td><td>{{ r.topic }}</td><td><b>{{ r.group }}</b></td><td class="n">{{ r.members }}</td>
+      <td>{{ r.village }}{% if r.village and r.district %}, {% endif %}{{ r.district }}{% if r.state %}, {{ r.state }}{% endif %}</td>
+      <td>{{ r.trained_on|default:"—" }}{% if r.trained_by %}<br><small style="color:var(--faint)">{{ r.trained_by }}</small>{% endif %}</td>
+      <td class="n">{% if r.gap is not None %}{{ r.gap }}{% else %}—{% endif %}</td>
+      <td class="n">{{ r.points }}</td><td class="n">{{ r.pct }}%</td><td class="n">{{ r.rank }} / {{ r.groups_in_show }}</td><td>{{ r.host_type }}</td>
+      <td><a href="{% url 'group_show_result' r.show %}" style="color:var(--green);font-weight:600;text-decoration:none">Show</a></td>
+    </tr>{% endfor %}
+    </tbody></table>
+    {% if rows|length >= 500 %}<p class="note">The first 500 groups are shown. Download the Excel file for all.</p>{% endif %}
+  </div>
+  <p class="note">Score = correct answers out of the questions asked to that group (bonus answers not included). Older shows made before group details were collected show "Not given".</p>
+  {% endif %}
+</main>
+</body>
+</html>
