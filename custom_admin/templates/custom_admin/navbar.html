@@ -96,6 +96,9 @@
                         <li class="{% if '/quiz-analytics/participants' in request.path %}active{% endif %}">
                             <a href="/quiz-analytics/participants/">Participants</a>
                         </li>
+                        <li class="{% if request.path|slice:':12' == '/quiz/group/' %}active{% endif %}">
+                            <a href="/quiz/group/">Group Quiz Show</a>
+                        </li>
                     </ul>
                 </li>
                 <li class="nav-item"><a href="/admin/partners" class="nav-link "><span class="pcoded-micon"><i class="feather icon-users"></i></span><span class="pcoded-mtext">Manage Partners</span></a></li>

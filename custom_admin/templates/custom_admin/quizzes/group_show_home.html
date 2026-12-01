@@ -39,7 +39,7 @@
 <body>
 <header>
   <b>Sahyog Setu · Group Quiz Show</b>
-  <a href="{% if request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% else %}/admin/{% endif %}">Back</a>
+  <a href="{% if request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% else %}/admin/quizzes{% endif %}">Back</a>
 </header>
 <main>
   <section class="card">
