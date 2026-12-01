@@ -67,6 +67,7 @@
 <div class="top">
   <div class="brand">{{ show.title|default:show.quiz.title }}<small>{{ show.quiz.title }}{% if show.place %} · {{ show.place }}{% endif %}</small></div>
   <div class="tools">
+    <button class="tbtn" id="auto" type="button" aria-pressed="false">Auto read: off</button>
     <button class="tbtn" id="fs" type="button">Full screen</button>
     <button class="tbtn" id="end" type="button">End show</button>
   </div>
@@ -87,7 +88,8 @@
         <button class="act" id="lnone" type="button">No answer</button>
       </div>
       <div>
-        <span class="keys">Keys: A / B / C / D to answer · Space to start the timer · N for next</span>
+        <span class="keys">Keys: A / B / C / D to answer · R to read aloud · Space to start the timer · N for next</span>
+        <button class="act" id="say" type="button">🔊 Read aloud</button>
         <button class="act" id="go" type="button">Start timer</button>
         <button class="act primary" id="next" type="button">Next question</button>
       </div>
@@ -107,6 +109,33 @@
   var $ = function(id){ return document.getElementById(id); };
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function fmt(n){ return Number(n || 0).toLocaleString('en-IN'); }
+
+  // 2026-12-01 (user): read the question aloud. Uses the browser's own voice (Web Speech API) -- nothing is sent
+  // to any outside service. Hindi needs a Hindi voice on the laptop; if there is none the browser uses its default.
+  var TTS = window.speechSynthesis || null, autoRead = false;
+  try { autoRead = localStorage.getItem('gqs_auto_read') === '1'; } catch (e) {}
+  function voiceFor(code){
+    if (!TTS) return null;
+    var want = (code === 'en' ? 'en-IN' : code + '-IN').toLowerCase(), base = (code || 'en').toLowerCase(), vs = TTS.getVoices();
+    return vs.filter(function(v){ return v.lang.toLowerCase().replace('_', '-') === want; })[0] ||
+           vs.filter(function(v){ return v.lang.toLowerCase().indexOf(base) === 0; })[0] || null;
+  }
+  function speak(text){
+    if (!TTS || !text) return;
+    TTS.cancel();
+    var u = new SpeechSynthesisUtterance(text), code = (S && S.lang) || 'en', v = voiceFor(code);
+    u.lang = v ? v.lang : (code === 'en' ? 'en-IN' : code + '-IN');
+    if (v) u.voice = v;
+    u.rate = 0.92;
+    TTS.speak(u);
+  }
+  function readQuestion(){
+    if (!S || !S.question) return;
+    var hi = (S.lang || 'en') === 'hi', parts = [S.question.text];
+    S.question.options.forEach(function(o){ if (!o.hidden) parts.push((hi ? 'विकल्प ' : 'Option ') + 'ABCD'[o.n - 1] + '. ' + o.text); });
+    speak(parts.map(function(t){ t = String(t).trim(); return /[.?!।]$/.test(t) ? t : t + '.'; }).join(' '));
+  }
+  function stopSpeech(){ if (TTS) TTS.cancel(); }
 
   function stopTimer(){ if (tick) { clearInterval(tick); tick = null; } }
   function drawTimer(){
@@ -153,6 +182,7 @@
     $('next').disabled = !rv;
     $('next').textContent = S.turn + 1 >= S.total ? 'See results' : 'Next question';
     $('go').disabled = !!rv || !!tick;
+    if (TTS) $('say').disabled = false;
     $('teams').innerHTML = S.groups.map(function(t, i){
       return '<div class="team' + (i === g && !rv ? ' now' : '') + '"><span>' + esc(t.name) + '</span><b>' + fmt(S.scores[i]) + '</b></div>';
     }).join('');
@@ -168,7 +198,9 @@
       stopTimer(); left = s.seconds || 30; drawTimer();
     }
     if (s.phase === 'reveal') stopTimer();
+    var newQ = prevTurn !== s.turn || (prevPhase === 'ask' && s.phase === 'bonus');
     render();
+    if (autoRead && newQ && (s.phase === 'ask' || s.phase === 'bonus')) readQuestion();
   }
 
   function act(body){
@@ -183,12 +215,18 @@
 
   document.addEventListener('click', function(e){
     var b = e.target.closest('.opt'); if (!b || b.disabled) return;
-    stopTimer(); act({action: 'answer', choice: +b.getAttribute('data-n')});
+    stopTimer(); stopSpeech(); act({action: 'answer', choice: +b.getAttribute('data-n')});
   });
   $('l5050').onclick = function(){ act({action: '5050'}); };
   $('lpass').onclick = function(){ stopTimer(); act({action: 'pass'}); };
   $('lnone').onclick = function(){ stopTimer(); act({action: S && S.phase === 'bonus' ? 'skip_bonus' : 'timeout'}); };
   $('go').onclick = startTimer;
+  $('say').onclick = readQuestion;
+  function drawAuto(){ $('auto').textContent = 'Auto read: ' + (autoRead ? 'on' : 'off'); $('auto').setAttribute('aria-pressed', autoRead ? 'true' : 'false'); }
+  $('auto').onclick = function(){ autoRead = !autoRead; try { localStorage.setItem('gqs_auto_read', autoRead ? '1' : '0'); } catch (e) {} drawAuto(); if (autoRead) readQuestion(); };
+  drawAuto();
+  if (!TTS) { $('say').disabled = true; $('auto').disabled = true; $('say').title = 'This browser cannot read aloud.'; }
+  else if (TTS.onvoiceschanged !== undefined) TTS.onvoiceschanged = function(){};
   $('next').onclick = function(){ act({action: 'next'}); };
   $('end').onclick = function(){ if (confirm('End the show now and see the results?')) act({action: 'finish'}); };
   $('fs').onclick = function(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function(){}); else document.exitFullscreen(); };
@@ -198,6 +236,7 @@
     if (i >= 0) { var b = document.querySelector('.opt[data-n="' + (i + 1) + '"]'); if (b && !b.disabled) b.click(); }
     else if (k === ' ') { e.preventDefault(); startTimer(); }
     else if (k === 'N' && !$('next').disabled) $('next').click();
+    else if (k === 'R' && !$('say').disabled) readQuestion();
   });
   fetch(BASE + 'state/', {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(s){ load(s, true); })
     .catch(function(){ $('err').textContent = 'Could not load the show. Reload the page.'; });

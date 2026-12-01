@@ -96,6 +96,7 @@ def _state_payload(show):
         "phase": st["phase"],
         "finished": bool(show.finished_at),
         "ladder": [_points(r) for r in range(1, cfg["per_group"] + 1)],
+        "lang": cfg.get("lang", "en"),
     }
     if st["phase"] == "done" or show.finished_at:
         data["ranking"] = [{"rank": r, "g": i, "score": s} for r, i, s in ranking(show)]
