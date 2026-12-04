@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views
+from . import trainer_quizzes, views
 from . import group_show
 from . import weak_topics
 from . import trainer_accounts
@@ -45,10 +45,21 @@ urlpatterns = [
     path('trainer/training/<int:pk>/weak-topics/', weak_topics.training_weak_topics, name='trainer_weak_topics'),
     # 2026-12-04 quiz sessions: trainer QR/code -> participants join without login -> live screen + instant report
     path('trainer/session/new/', sessions.session_new, name='quiz_session_new'),
+    path('trainer/profile/', sessions.trainer_profile, name='trainer_profile'),
+    path('trainer/kit/', sessions.trainer_kit, name='trainer_kit'),
+    path('trainer/quizzes/', trainer_quizzes.my_quizzes, name='trainer_quizzes'),
+    path('trainer/quizzes/new/', trainer_quizzes.new_quiz, name='trainer_quiz_new'),
+    path('trainer/quizzes/template.csv', trainer_quizzes.sample_csv, name='trainer_quiz_sample'),
+    path('trainer/quizzes/<int:pk>/delete/', trainer_quizzes.delete_quiz, name='trainer_quiz_delete'),
+    path('trainer/quizzes/decide/', trainer_quizzes.quiz_decide, name='trainer_quiz_decide'),
+    path('trainer/session/<int:pk>/poster/', sessions.session_poster, name='quiz_session_poster'),
     path('trainer/session/<int:pk>/', sessions.session_live, name='quiz_session_live'),
     path('trainer/session/<int:pk>/live/', sessions.session_live_json, name='quiz_session_live_json'),
     path('trainer/session/<int:pk>/qr.png', sessions.session_qr, name='quiz_session_qr'),
     path('trainer/session/<int:pk>/close/', sessions.session_close, name='quiz_session_close'),
+    path('trainer/session/<int:pk>/report/', sessions.session_report_page, name='quiz_session_report'),
+    path('quiz/session-report/<int:pk>/<str:token>/', sessions.session_report_public, name='quiz_session_report_public'),
+    path('quiz/session/fo-feed/', sessions.session_fo_feed, name='quiz_session_fo_feed'),
     path('quiz/join/', sessions.session_enter, name='quiz_session_enter'),
     path('quiz/join/<str:code>/', sessions.session_join, name='quiz_session_join'),
     path('trainer/signup/', trainer_accounts.trainer_signup, name='trainer_signup'),
@@ -64,6 +75,9 @@ urlpatterns = [
     # slug routes last -- quiz/<slug>/ is a single path segment, so it can't
     # structurally collide with the multi-segment routes above (quiz/<id>/take/,
     # quiz/certificate/<pk>/, etc), but keeping it last is the clearest order.
+    path('quiz/<slug:slug>/go/', sessions.quiz_go, name='quiz_go'),
+    path('quiz/<slug:slug>/go/qr.png', sessions.quiz_go_qr, name='quiz_go_qr'),
+    path('quiz/<slug:slug>/poster/', sessions.quiz_go_poster, name='quiz_go_poster'),
     path('quiz/<slug:slug>/qr/', views.quiz_qr_code, name='quiz_qr'),
     path('quiz/<slug:slug>/', views.QuizLandingView.as_view(), name='quiz_landing'),
 ]

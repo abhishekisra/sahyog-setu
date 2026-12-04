@@ -51,7 +51,8 @@
 <header>
   <b>Quiz session · {{ s.training.name }}</b>
   <span style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="hbtn" onclick="window.print()">Print QR</button>
+    <a class="hbtn" href="{% url 'quiz_session_report' s.pk %}" style="background:#25d366;color:#fff;border-color:#25d366;font-weight:700">Report · PDF · WhatsApp</a>
+    <a class="hbtn" href="{% url 'quiz_session_poster' s.pk %}" target="_blank">Print QR poster</a>
     <a class="hbtn" href="{% url 'trainer_weak_topics' s.training_id %}">Full training report</a>
     <form method="post" action="{% url 'quiz_session_close' s.pk %}" style="margin:0">{% csrf_token %}
       {% if s.is_open %}<button class="hbtn" onclick="return confirm('Close this session? Nobody new can join.')">Close session</button>

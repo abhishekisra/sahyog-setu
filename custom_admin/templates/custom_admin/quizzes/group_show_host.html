@@ -42,7 +42,7 @@
   .bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
   .life{display:flex;gap:10px}
   .act{background:transparent;color:var(--ink);border:1px solid var(--gold);border-radius:12px;padding:10px 18px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
-  .act.primary{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0}
+  .act.primary{background:#d9b23a;color:#10231a;border:0}
   .act[disabled]{opacity:.35;cursor:default}
   .result{margin-top:14px;border-radius:14px;padding:14px 18px;font-size:clamp(16px,1.6vw,22px);display:none}
   .result.on{display:block}
@@ -61,6 +61,22 @@
   .final .team{font-size:22px}
   .err{color:#ffb4ab;font-size:14px;min-height:20px}
   .keys{color:var(--soft);font-size:12px}
+  /* 2026-12-04 phone host: run the show from a phone (big A/B/C/D, scores as a strip, no ladder) */
+  @media(max-width:640px){
+    .top{padding:10px 12px;flex-wrap:wrap}.tools{flex-wrap:wrap}.tbtn{padding:6px 10px;font-size:12px}
+    .stage{padding:4px 12px 14px;gap:12px;display:flex;flex-direction:column}
+    .side{order:-1}.side h3,.ladder,.keys{display:none}
+    .side{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+    .side .team{flex:0 0 auto;margin:0;padding:6px 10px;font-size:13px;gap:8px}.side .team b{font-size:15px}
+    .turn{margin-bottom:8px}.who{font-size:17px}
+    .q{font-size:20px;min-height:0;padding:16px;border-radius:16px}
+    .opts{grid-template-columns:1fr;gap:10px;margin-top:12px}
+    .opt{font-size:18px;min-height:62px;padding:12px 14px}
+    .opt i{width:2.1em;height:2.1em;font-size:20px}
+    .bar{position:sticky;bottom:0;background:var(--stage);padding:10px 0 4px;margin-top:10px}
+    .act{padding:12px 14px;font-size:15px;flex:1}
+    .life{flex:1}
+  }
 </style>
 </head>
 <body>

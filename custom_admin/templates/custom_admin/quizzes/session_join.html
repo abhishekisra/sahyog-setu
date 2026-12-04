@@ -11,7 +11,7 @@
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
   .top{background:linear-gradient(160deg,#1b4332,#2d6a4f);color:#fff;padding:22px 18px 46px;text-align:center}
-  .seal{display:inline-flex;width:40px;height:40px;border-radius:12px;background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;font-family:'Fraunces',serif;font-weight:800;font-size:18px;align-items:center;justify-content:center}
+  .seal{display:inline-flex;width:40px;height:40px;border-radius:12px;background:#d9b23a;color:#10231a;font-family:'Fraunces',serif;font-weight:800;font-size:18px;align-items:center;justify-content:center}
   .top h1{font-family:'Fraunces',serif;font-size:23px;margin:10px 0 4px;line-height:1.25}
   .top p{margin:0;color:rgba(255,255,255,.85);font-size:14.5px}
   .card{max-width:480px;margin:-30px auto 30px;background:#fff;border-radius:20px;border:1px solid var(--line);padding:20px 18px;box-shadow:0 10px 30px rgba(20,48,31,.08)}
@@ -27,24 +27,47 @@
   .pills input:focus-visible+span{outline:2px solid var(--gold)}
   .consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--soft);margin-top:16px;font-weight:400}
   .consent input{width:22px;height:22px;margin-top:1px;flex:none}
-  .btn{display:block;width:100%;margin-top:18px;background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:19px;cursor:pointer}
+  .btn{display:block;width:100%;margin-top:18px;background:#d9b23a;color:#10231a;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:19px;cursor:pointer}
   .err{background:#fdecea;color:var(--red);border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:6px}
   .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
   .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;font-size:12.5px}
   .code{text-transform:uppercase;letter-spacing:3px;text-align:center;font-family:'Fraunces',serif;font-weight:700}
   .note{font-size:12.5px;color:var(--faint);text-align:center;margin-top:12px}
+  .me-card{text-align:center;padding:6px 0 4px}
+  .me-hi{font-size:14px;color:var(--soft)}
+  .me-name{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin:2px 0 14px}
+  .me-name span{font-family:'Mukta';font-size:15px;color:var(--faint);font-weight:400}
+  .me-new{display:block;margin-top:14px;font-size:14.5px;color:var(--green);font-weight:700}
+  .code.locked{display:flex;align-items:center;justify-content:center;gap:8px;background:#f1efe6;color:var(--ink);cursor:default;padding:14px;border-radius:12px;border:1.5px solid var(--line);font-size:26px}
+  .ses-info{font-size:14.5px;color:var(--soft);text-align:center;margin:10px 0 4px}
+  .ses-info b{color:var(--ink)}
+  a.btn{text-align:center;text-decoration:none}
+  .ses-pick{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:var(--ink)}
+  .ses-pick small{color:var(--faint);font-size:13px}
+  .ses-code{font-family:'Fraunces',serif;font-weight:700;color:var(--green);white-space:nowrap}
+  .ses-none{font-size:15px;color:var(--soft);text-align:center;margin:6px 0}
 </style>
 </head>
 <body>
 {% if enter %}
-<div class="top"><div class="seal">स</div><h1>{% ui "Join the quiz" %}</h1><p>{% ui "Type the code your trainer shows." %}</p></div>
+<div class="top"><div class="seal">स</div><h1>{% ui "Join the quiz" %}</h1><p>{% if open_sessions|length > 1 %}{% ui "Tap your training." %}{% elif open_sessions %}{% ui "Your training is ready. Press Join." %}{% endif %}</p></div>
 <div class="card">
   {% if error %}<div class="err">{{ error }}</div>{% endif %}
-  <form method="get" action="{% url 'quiz_session_enter' %}">
-    <label for="code">{% ui "Session code" %}</label>
-    <input type="text" id="code" name="code" class="code" maxlength="12" required placeholder="SHG-4821" value="{{ code|default:'' }}" autocomplete="off" autocapitalize="characters">
-    <button class="btn" type="submit">{% ui "Next →" %}</button>
-  </form>
+  {% if open_sessions|length == 1 %}{% with x=open_sessions.0 %}
+    <label>{% ui "Session code" %}</label>
+    <div class="code locked">{{ x.code }} <span aria-hidden="true">🔒</span></div>
+    <div class="ses-info"><b>{{ x.quiz }}</b><br>{% if x.place %}{{ x.place }} · {% endif %}{% if x.trainer %}{% ui "Trainer" %}: {{ x.trainer }}{% endif %}</div>
+    <a class="btn" href="{% url 'quiz_session_join' x.code %}?lang={{ lang }}">{% ui "Join →" %}</a>
+  {% endwith %}
+  {% elif open_sessions %}
+    {% for x in open_sessions %}
+    <a class="ses-pick" href="{% url 'quiz_session_join' x.code %}?lang={{ lang }}">
+      <span><b>{{ x.quiz }}</b><br><small>{% if x.place %}{{ x.place }} · {% endif %}{% if x.trainer %}{{ x.trainer }} · {% endif %}{{ x.at }}</small></span>
+      <span class="ses-code">{{ x.code }}</span></a>
+    {% endfor %}
+  {% else %}
+    <p class="ses-none">{% ui "No quiz session is open right now. Please ask your trainer to start the session, then scan the QR code." %}</p>
+  {% endif %}
 </div>
 {% else %}
 <div class="top">
@@ -56,6 +79,15 @@
 <div class="card">
   {% if error %}<div class="err">{{ error }}</div>{% endif %}
   {% if not closed and not blocked %}
+  {% if me %}
+  <div class="me-card">
+    <div class="me-hi">{% ui "Welcome back" %}</div>
+    <div class="me-name">{{ me.name }}{% if me.last4 %} <span>· …{{ me.last4 }}</span>{% endif %}</div>
+    <form method="post">{% csrf_token %}<input type="hidden" name="continue" value="1"><input type="hidden" name="lang" value="{{ lang }}">
+      <button class="btn" type="submit">{% ui "Continue as" %} {{ me.name }} →</button></form>
+    <a class="me-new" href="?new=1&amp;lang={{ lang }}">{% ui "Someone else? Fill in new details" %}</a>
+  </div>
+  {% else %}
   <form method="post" autocomplete="on" id="jf">{% csrf_token %}
     <label for="name">{% ui "Your full name" %} <span class="hint">({% ui "printed on the certificate" %})</span></label>
     <input type="text" id="name" name="name" maxlength="120" required autocomplete="name" value="{{ form.name|default:'' }}">
@@ -78,6 +110,7 @@
     <label class="consent"><input type="checkbox" name="consent" value="1" required> <span>{% ui "I agree that my name and answers are used for this training's report. My mobile number is not shown to anyone." %}</span></label>
     <button class="btn" type="submit" id="go">{% ui "Start the quiz →" %}</button>
   </form>
+  {% endif %}
   {% endif %}
 </div>
 <p class="note">Sahyog Setu · Uplift Live Foundation</p>

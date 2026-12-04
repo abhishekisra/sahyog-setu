@@ -118,7 +118,9 @@
         </script>
             {% else %}
             <div class="sq-land-cta">
-              <a href="{{ login_url }}" class="sq-btn">{% ui "Login to Start Quiz →" %}</a>
+              {% if is_pretest %}<a href="{{ login_url }}" class="sq-btn">{% ui "Login to Start Quiz →" %}</a>
+              {% else %}<a href="{% url 'quiz_go' quiz.slug %}?lang={{ lang }}" class="sq-btn">{% ui "Start without login →" %}</a>
+              <a href="{{ login_url }}" class="sq-login-alt">{% ui "or log in" %}</a>{% endif %}
             </div>
             {% endif %}
           </div>
@@ -136,6 +138,8 @@
           </div>
           {% endif %}
         </div>
+        {% if not is_pretest %}<div class="sq-qrbox"><img src="{% url 'quiz_go_qr' quiz.slug %}" alt="QR code" width="120" height="120" loading="lazy">
+          <div><b>{% ui "Scan to take this quiz" %}</b><br><a href="{% url 'quiz_go_poster' quiz.slug %}" target="_blank">{% ui "Print QR poster" %}</a></div></div>{% endif %}
         <p class="sq-join-code">{% ui "Have a code from your trainer?" %} <a href="/quiz/join/?lang={{ lang }}">{% ui "Join here" %}</a></p>
         {% endif %}
         {% if quiz.leaderboard_public %}
@@ -243,7 +247,7 @@
   .sq-lang-pill:hover{ filter:brightness(0.97); }
   .sq-lang-pill.active{
     color:#10231a; font-weight:700; border-color:#8a6d16;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    background:#d9b23a;
     box-shadow:0 4px 12px rgba(201,162,39,.3);
   }
   .sq-chip .n{ font-family:'Fraunces'; font-size:25px; color:var(--yellow); line-height:1; }
@@ -265,7 +269,7 @@
   .sq-btn{
     font-family:'Mukta'; font-weight:700; font-size:18px; cursor:pointer; border:none; text-decoration:none;
     color:#10231a; padding:17px 34px; border-radius:16px; display:inline-block;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    background:#d9b23a;
     border-bottom:4px solid #8a6d16;
     box-shadow:0 14px 30px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.4);
     transition:transform .12s ease, filter .2s;
@@ -302,7 +306,7 @@
     border-radius:18px; padding:18px 18px 16px; }
   .sq-choice--group{ background:linear-gradient(165deg,#f3f8f4,#fff); border-color:rgba(26,138,79,.28); }
   .sq-choice__icon{ width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold)); color:#10231a; margin-bottom:10px; }
+    background:#d9b23a; color:#10231a; margin-bottom:10px; }
   .sq-choice--group .sq-choice__icon{ background:linear-gradient(180deg,#2f9e63,#1b6b43); color:#fff; }
   .sq-choice__title{ font-family:'Fraunces'; font-size:19px; font-weight:700; margin:0 0 4px; color:var(--ink); }
   .sq-choice__text{ font-size:14px; color:var(--ink-soft); line-height:1.5; margin:0 0 12px; }
@@ -318,5 +322,18 @@
   .sq-btn--group{ margin-top:auto; background:linear-gradient(180deg,#2f9e63,#1b6b43) !important; color:#fff !important; }
   .sq-join-code{ text-align:center; font-size:14px; color:var(--ink-soft); margin:-4px 0 16px; }
   .sq-join-code a{ color:#1a8a4f; font-weight:700; }
+  .sq-login-alt{ display:block; text-align:center; margin-top:8px; font-size:13.5px; color:var(--ink-soft); }
+  .sq-qrbox{ display:flex; align-items:center; justify-content:center; gap:14px; margin:0 0 14px; font-size:14px; color:var(--ink-soft); }
+  .sq-qrbox img{ border:1px solid rgba(20,48,31,.12); border-radius:10px; padding:4px; background:#fff; }
+  .sq-qrbox a{ color:#1a8a4f; font-weight:700; }
+
+  /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
+  .sq-btn,.tl-btn,.sqz-go,.sqz-go-done,.sqb-btn,.ssh-cta{border-bottom-width:0!important;box-shadow:none!important;transform:none!important}
+  .sq-btn:not(.sq-skip),.tl-btn,.sqz-go:not(.sqz-go-done){background:#d9b23a!important}
+  .sq-btn.sq-skip{border-bottom-width:1px!important}
+  .sq-opt{border-bottom-width:1px!important;box-shadow:none!important}
+  .sq-lang-pill{box-shadow:none!important;transform:none!important}.sq-lang-pill.active{background:#d9b23a!important}
+  .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
+  .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
 </style>
 {% endblock %}

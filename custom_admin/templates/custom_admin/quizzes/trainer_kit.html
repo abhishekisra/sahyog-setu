@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% if mode == 'quizposter' %}QR poster — {{ quiz.title }}{% elif mode == 'poster' %}QR poster — {{ s.code }}{% elif mode == 'cards' %}Answer cards A B C D{% elif mode == 'guide' %}Trainer guide{% else %}Trainer kit{% endif %} — Sahyog Setu</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{--ink:#17281f;--soft:#4b5a51;--faint:#7b867f;--line:#dfe3dc;--gold:#c9a227;--gold-hi:#ffd75e;--green:#1b4332}
+  *{box-sizing:border-box}
+  body{margin:0;background:#eef0eb;font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  .bar{max-width:900px;margin:14px auto 0;padding:0 12px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+  .bar a,.bar button{font:inherit;font-size:14px;font-weight:700;border-radius:99px;padding:9px 16px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer;text-decoration:none}
+  .bar .pr{background:#d9b23a;color:#10231a;border:0}
+  .sheet{max-width:900px;margin:12px auto 30px;background:#fff;border-radius:6px;padding:36px 44px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+  /* poster */
+  .poster{text-align:center}
+  .poster .k1{font-family:'Fraunces',serif;font-size:20px;color:var(--soft)}
+  .poster h1{font-family:'Fraunces',serif;font-size:36px;margin:6px 0 4px}
+  .poster .qr{width:330px;margin:16px auto;border:6px solid var(--green);border-radius:18px;padding:8px}
+  .poster .qr img{width:100%;display:block}
+  .poster .code{font-family:'Fraunces',serif;font-size:54px;font-weight:700;letter-spacing:3px;color:var(--green)}
+  .poster .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;text-align:left}
+  .poster .steps div{border:2px solid var(--line);border-radius:14px;padding:12px;font-size:16px}
+  .poster .steps b{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#10231a;align-items:center;justify-content:center;margin-bottom:6px;font-size:16px}
+  .poster .hi{display:block;color:var(--soft);font-size:15px;margin-top:3px}
+  /* cards */
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .card{height:128mm;display:flex;align-items:center;justify-content:center;border:1px dashed #aaa;font-family:'Fraunces',serif;font-size:300px;font-weight:700;color:#fff}
+  .ca{background:#1f6fb2}.cb{background:#c9a227}.cc{background:#1a8a4f}.cd{background:#b5179e}
+  /* guide + home */
+  h1.g{font-family:'Fraunces',serif;font-size:26px;margin:0 0 4px}
+  h2{font-family:'Fraunces',serif;font-size:17px;margin:18px 0 6px}
+  ol,ul{margin:0;padding-left:22px;font-size:15px;line-height:1.65}
+  .muted{color:var(--faint);font-size:13.5px}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+  .tile{border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink);display:block}
+  .tile b{font-family:'Fraunces',serif;font-size:17px;display:block;margin-bottom:4px}
+  .tile span{font-size:13.5px;color:var(--soft)}
+  @media(max-width:700px){.tiles,.poster .steps{grid-template-columns:1fr}.sheet{padding:20px}.card{font-size:180px;height:90mm}}
+  @media print{body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;max-width:none;padding:0;border-radius:0}@page{size:A4;margin:10mm}
+    .card{height:136mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.poster .qr{border-color:var(--green);-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="{% if mode == 'quizposter' %}{% url 'quiz_landing' quiz.slug %}{% elif mode == 'poster' %}{% url 'quiz_session_live' s.pk %}{% elif mode == 'home' %}{% url 'trainer_dashboard' %}{% else %}{% url 'trainer_kit' %}{% endif %}">← Back</a>
+  {% if mode != 'home' %}<button class="pr" onclick="window.print()">Print / Save as PDF</button>{% endif %}
+</div>
+
+{% if mode == 'poster' %}
+<div class="sheet poster">
+  <div class="k1">Sahyog Setu · Quiz</div>
+  <h1>{{ s.quiz.title }}</h1>
+  <div class="muted">{% if s.village %}{{ s.village }}, {% endif %}{{ s.district.name }}</div>
+  <div class="qr"><img src="{% url 'quiz_session_qr' s.pk %}" alt="QR code"></div>
+  <div>Or open <b>sahyogsetu.in/quiz/join</b> and type the code<span class="hi">या sahyogsetu.in/quiz/join खोलें और यह कोड लिखें</span></div>
+  <div class="code">{{ s.code }}</div>
+  <div class="steps">
+    <div><b>1</b><br>Scan the QR code with your phone camera<span class="hi">फ़ोन के कैमरे से QR कोड स्कैन करें</span></div>
+    <div><b>2</b><br>Write your name and mobile number<span class="hi">अपना नाम और मोबाइल नंबर लिखें</span></div>
+    <div><b>3</b><br>Answer the questions and get your certificate<span class="hi">सवालों के जवाब दें और प्रमाणपत्र पाएँ</span></div>
+  </div>
+  <p class="muted" style="margin-top:18px">No login and no OTP needed · लॉगिन या OTP की ज़रूरत नहीं</p>
+</div>
+
+{% elif mode == 'quizposter' %}
+<div class="sheet poster">
+  <div class="k1">Sahyog Setu · Quiz</div>
+  <h1>{{ quiz.title }}</h1>
+  <div class="qr"><img src="{% url 'quiz_go_qr' quiz.slug %}" alt="QR code"></div>
+  <div class="steps">
+    <div><b>1</b><br>Scan the QR code with your phone camera<span class="hi">फ़ोन के कैमरे से QR कोड स्कैन करें</span></div>
+    <div><b>2</b><br>Write your name and other details<span class="hi">अपना नाम और बाकी जानकारी लिखें</span></div>
+    <div><b>3</b><br>Answer the questions and get your certificate<span class="hi">सवालों के जवाब दें और प्रमाणपत्र पाएँ</span></div>
+  </div>
+  <p class="muted" style="margin-top:18px">No login and no OTP needed · लॉगिन या OTP की ज़रूरत नहीं · sahyogsetu.in</p>
+</div>
+{% elif mode == 'cards' %}
+<div class="sheet"><div class="cards"><div class="card ca">A</div><div class="card cb">B</div><div class="card cc">C</div><div class="card cd">D</div></div></div>
+<p class="muted" style="text-align:center">Print one sheet for each group. Cut along the dashed lines. In the Group Quiz Show, the group raises the card of its answer.</p>
+
+{% elif mode == 'guide' %}
+<div class="sheet">
+  <h1 class="g">How to run a quiz in your training</h1>
+  <p class="muted">Sahyog Setu · one-page trainer guide</p>
+  <h2>Before the session</h2>
+  <ol>
+    <li>Log in at <b>sahyogsetu.in/trainer</b>. Fill in your full name once.</li>
+    <li>Check the network at the place. If it is weak, ask people to keep mobile data on; answers are saved on the phone and sent later.</li>
+    <li>Print the QR poster (or show it on your phone) and, for groups, the A B C D cards.</li>
+  </ol>
+  <h2>Choose the right mode</h2>
+  <ul>
+    <li><b>Most people have a smartphone:</b> "Start a quiz session". Everyone answers on their own phone.</li>
+    <li><b>Few phones:</b> "Group Quiz Show". Groups answer together on your phone or laptop and raise the A B C D card.</li>
+  </ul>
+  <h2>During the session</h2>
+  <ol>
+    <li>Teach the topic first. Start the quiz in the last 15 minutes.</li>
+    <li>Show the QR code. People without a scanner open <b>sahyogsetu.in/quiz/join</b> and type the code.</li>
+    <li>Help people who are new to phones: let a family member or neighbour type the name for them.</li>
+    <li>Watch the live screen. When most people have finished, read "What to do now".</li>
+  </ol>
+  <h2>Before people leave (5 minutes)</h2>
+  <ol>
+    <li>Explain again the 2 or 3 topics marked <b>Teach again</b>, using the right answer shown.</li>
+    <li>Tell people their certificate is on their phone (after passing).</li>
+  </ol>
+  <h2>After the session</h2>
+  <ol>
+    <li>Open <b>Report · PDF · WhatsApp</b> on the live screen and send the report to your coordinator.</li>
+    <li>If you use FieldOps (upliftdata.cloud), write the session code in the Session Report so the result is attached.</li>
+    <li>Close the session.</li>
+  </ol>
+  <p class="muted" style="margin-top:18px">Names and answers are used only for the training report. Mobile numbers are never shown.</p>
+</div>
+
+{% else %}
+<div class="sheet">
+  <h1 class="g">Trainer kit</h1>
+  <p class="muted">Everything to print before a training.</p>
+  <div class="tiles">
+    <a class="tile" href="{% url 'quiz_session_new' %}"><b>QR poster</b><span>Start a quiz session; the live screen has "Print QR poster" with your session code.</span></a>
+    <a class="tile" href="?print=cards"><b>A B C D cards</b><span>Four big answer cards for the Group Quiz Show. One sheet per group.</span></a>
+    <a class="tile" href="?print=guide"><b>One-page guide</b><span>How to run the quiz in a training, step by step.</span></a>
+  </div>
+</div>
+{% endif %}
+</body>
+</html>

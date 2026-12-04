@@ -76,14 +76,20 @@
     <div class="card2 text-center muted">No answers in this period yet.</div>
   {% else %}
   <div class="kpis">
-    <div class="kpi"><b>{{ o.people }}</b><span>People took part{% if o.group_people %} ({{ o.group_people }} in groups){% endif %}</span></div>
-    <div class="kpi"><b>{{ o.answers }}</b><span>Answers studied</span></div>
+    <div class="kpi"><b>{{ o.aware }}</b><span>Awareness: people took part{% if o.group_people %} ({{ o.group_people }} in groups){% endif %}</span></div>
+    <div class="kpi"><b>{{ o.trained75 }}</b><span>Trained: scored 75% or more</span></div>
     <div class="kpi"><b>{{ o.pct }}%</b><span>Answers correct</span></div>
     <div class="kpi"><b>{% if o.pass_pct is not None %}{{ o.pass_pct }}%{% else %}–{% endif %}</b><span>Passed (individual quiz)</span></div>
     <div class="kpi"><b>{{ o.topic_count }}</b><span>Topics covered</span></div>
     <div class="kpi"><b style="color:#b3261e">{{ o.weak_count }}</b><span>Topics to teach again</span></div>
   </div>
 
+  {% if o.alerts %}
+  <div class="card2" style="border-color:#f1b0a8;background:#fff6f5">
+    <h6 style="color:#b3261e">Needs attention</h6>
+    <ul class="mb-0" style="font-size:13.5px;padding-left:18px">{% for a in o.alerts %}<li style="margin:4px 0">{{ a }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
   <div class="card2">
     <h6>What to teach next</h6>
     <p class="sub">Topics where knowledge is lowest. Teach again below {{ weak_below }}% correct; revise briefly below {{ revise_below }}%.</p>
@@ -149,6 +155,28 @@
     <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="qiMoreBtn" onclick="document.querySelectorAll('.qi-more').forEach(function(r){r.hidden=!r.hidden});this.textContent=this.textContent.indexOf('Show')===0?'Hide strong topics':'Show strong topics and topics with few answers'">Show strong topics and topics with few answers</button>
   </div>
 
+  <div class="two">
+    <div class="card2">
+      <h6>Questions to check</h6>
+      <p class="sub">More people picked one wrong answer than the right one. The wording may mislead, or the point is not taught clearly.</p>
+      {% if o.question_checks %}
+      <table><thead><tr><th>Question</th><th>Right</th><th>Most chosen wrong</th></tr></thead><tbody>
+        {% for q in o.question_checks %}<tr><td>{{ q.text|truncatechars:120 }}<br><span class="muted">{{ q.quiz }} · {{ q.topic }} · {{ q.n }} answers · right: “{{ q.right }}”</span></td>
+          <td><b style="color:#b3261e">{{ q.pct }}%</b></td><td>“{{ q.top_wrong }}” <span class="muted">({{ q.top_wrong_pct }}%)</span></td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<p class="muted mb-0">No confusing question found.</p>{% endif %}
+    </div>
+    <div class="card2">
+      <h6>Topics that need more questions</h6>
+      <p class="sub">Fewer than 3 questions, so the topic % is not reliable. Add 2 to 4 questions in Edit Quiz.</p>
+      {% if o.thin_topics %}
+      <table><thead><tr><th>Quiz</th><th>Topic</th><th>Questions</th></tr></thead><tbody>
+        {% for t in o.thin_topics %}<tr><td>{{ t.quiz }}</td><td>{{ t.topic }}</td><td><a href="{% url 'adminEditQuiz' t.quiz_id %}">{{ t.questions }} · add</a></td></tr>{% endfor %}
+      </tbody></table>
+      {% else %}<p class="muted mb-0">Every topic has 3 or more questions.</p>{% endif %}
+    </div>
+  </div>
+
   <div class="card2">
     <h6>Who is behind</h6>
     <p class="sub">Correct % by group of people. Use it to decide where and for whom the next sessions should be.</p>
@@ -181,7 +209,7 @@
       <div class="trn">
         <div style="display:flex;justify-content:space-between;gap:8px"><b>{{ x.training.name }}</b>
           <span class="chip {% if x.pct >= x.base_pct %}c-good{% else %}c-revise{% endif %}">{{ x.pct }}% vs {{ x.base_pct }}% avg</span></div>
-        <div class="muted">{{ x.training.quiz.title }} · Trainer: {{ x.training.trainer.get_full_name|default:x.training.trainer.username }} · {{ x.people }} people{% if x.pass_pct is not None %} · {{ x.pass_pct }}% passed{% endif %}</div>
+        <div class="muted">{{ x.training.quiz.title }} · Trainer: {{ x.trainer_label }} · {{ x.people }} people{% if x.pass_pct is not None %} · {{ x.pass_pct }}% passed{% endif %}</div>
         {% if x.strong %}<div class="tagrow mt-1">{% for t in x.strong %}<span class="chip c-good">{{ t.topic }} {{ t.pct }}%</span>{% endfor %}</div>{% endif %}
         {% if x.behind %}<div class="tagrow">{% for t in x.behind %}<span class="chip c-weak">{{ t.topic }} {{ t.pct }}%</span>{% endfor %}</div>{% endif %}
         <ul>{% for tip in x.tips %}<li>{{ tip }}</li>{% endfor %}</ul>

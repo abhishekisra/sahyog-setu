@@ -24,7 +24,7 @@
   }
   .tl-seal{
     width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold)); color:#10231a; font-weight:800;
+    background:#d9b23a; color:#10231a; font-weight:800;
     font-family:'Fraunces',serif; font-size:19px; margin:0 auto 14px;
   }
   .tl-title{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; text-align:center; margin:0 0 4px; }
@@ -39,7 +39,7 @@
   .tl-btn{
     width:100%; padding:12px; border:none; border-radius:12px; cursor:pointer;
     font-family:'Mukta',sans-serif; font-weight:700; font-size:15px; color:#10231a;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    background:#d9b23a;
     border-bottom:3px solid #8a6d16; margin-top:4px;
   }
   .tl-btn:active{ transform:translateY(2px); border-bottom-width:1px; }
@@ -47,6 +47,14 @@
     background:rgba(192,57,43,.08); border:1px solid rgba(192,57,43,.3); color:var(--red);
     padding:10px 13px; border-radius:10px; font-size:13px; margin-bottom:16px;
   }
+
+  /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
+  .sq-btn,.tl-btn,.sqz-go,.sqz-go-done,.sqb-btn,.ssh-cta{border-bottom-width:0!important;box-shadow:none!important;transform:none!important}
+  .sq-btn:not(.sq-skip),.tl-btn,.sqz-go:not(.sqz-go-done){background:#d9b23a!important}
+  .sq-btn.sq-skip{border-bottom-width:1px!important}
+  .sq-opt{border-bottom-width:1px!important;box-shadow:none!important}
+  .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
+  .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
 </style>
 </head>
 <body>

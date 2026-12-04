@@ -557,3 +557,41 @@ class SessionParticipant(models.Model):
 
     class Meta:
         unique_together = [("session", "mobile_hash")]
+
+
+class QuizGuest(models.Model):
+    """2026-12-04 (user: "har quiz ka QR ho, scan karo quiz do"): a person who scanned a quiz's own QR code and
+    took it without login. Same privacy rule as SessionParticipant: only a salted mobile hash + last 4 digits;
+    the light account has no password and no mobile."""
+    quiz = models.ForeignKey(Quizzes, on_delete=models.CASCADE, related_name="guests")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    name = models.CharField(max_length=120)
+    mobile_hash = models.CharField(max_length=64)
+    mobile_last4 = models.CharField(max_length=4, blank=True, default="")
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("quiz", "mobile_hash")]
+
+
+class QuizSubmission(models.Model):
+    """2026-12-04 (user: "trainer ko quiz upload ka link do, bina approval ke live nahi"): a quiz made by a
+    trainer. The quiz stays switched off (status=False) until the CEO approves it from the email buttons."""
+    STATUS = (("draft", "Draft"), ("pending", "Waiting for approval"), ("approved", "Approved"), ("rejected", "Rejected"))
+    quiz = models.OneToOneField(Quizzes, on_delete=models.CASCADE, related_name="submission")
+    submitted_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="quiz_submissions")
+    status = models.CharField(max_length=10, choices=STATUS, default="draft", db_index=True)
+    note = models.CharField(max_length=500, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    submitted_at = models.DateTimeField(null=True, blank=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+
+class GuestIdentity(models.Model):
+    """2026-12-04 (user: "ek baar profile create ki to baar baar nahi puchna, ek hi account se sabhi quiz"):
+    one light account per mobile number for everybody who joins without login (QR or session code).
+    Only a salted hash of the mobile is kept, plus the last 4 digits."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="guest_identity")
+    mobile_hash = models.CharField(max_length=64, unique=True)
+    mobile_last4 = models.CharField(max_length=4, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)

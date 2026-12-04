@@ -92,6 +92,9 @@ def session_new(request):
     if not _can_start(request.user):
         messages.error(request, "Please log in as a trainer to start a quiz session.")
         return redirect(f"{reverse('trainer_login')}?next={reverse('quiz_session_new')}")
+    if getattr(request.user, "user_type", 0) == 3 and not (getattr(request.user, "name", "") or "").strip():
+        messages.error(request, "Please add your full name first. It is shown to participants and on reports.")
+        return redirect("trainer_dashboard")
     quizzes = list(Quizzes.objects.filter(status=True).order_by("title"))
     mine = list(Training.objects.filter(trainer=request.user).select_related("quiz").order_by("-created_at"))
     error = ""
@@ -279,8 +282,67 @@ def session_enter(request):
         lg = request.GET.get("lang") or "hi"
         return render(request, "custom_admin/quizzes/session_join.html", {"enter": True, "lang": lg, "code": code,
                       "error": _t("This code was not found. Please check it with your trainer.", lg)})
-    return render(request, "custom_admin/quizzes/session_join.html", {"enter": True, "lang": request.GET.get("lang") or "hi"})
+    # 2026-12-04 (user: "session code auto fill, change nahi ho sakta"): no typing -- the open sessions are offered;
+    # one open session = its code filled in and locked, several = tap the right one.
+    from zoneinfo import ZoneInfo
+    now = timezone.now()
+    open_ = []
+    for x in (QuizSession.objects.filter(closed=False, closes_at__gt=now, created_at__gte=now - timedelta(hours=12))
+              .select_related("quiz", "district", "training__trainer").order_by("-created_at")[:20]):
+        t = x.training.trainer
+        open_.append({"code": x.code, "quiz": x.quiz.title,
+                      "place": ", ".join(v for v in (x.village, x.district.name if x.district_id else "") if v),
+                      "trainer": (getattr(t, "name", "") or t.get_full_name() or "").strip(),
+                      "at": timezone.localtime(x.created_at, ZoneInfo("Asia/Kolkata")).strftime("%H:%M")})
+    return render(request, "custom_admin/quizzes/session_join.html",
+                  {"enter": True, "open_sessions": open_, "lang": request.GET.get("lang") or "hi"})
 
+
+
+# ---------------------------------------------------------------- one guest account per mobile (2026-12-04)
+def _is_guest(u):
+    return u.is_authenticated and (u.username.startswith(("qs-", "qg-")) or hasattr(u, "guest_identity"))
+
+
+def _guest_hash(mobile):
+    return hmac.new(settings.SECRET_KEY.encode(), f"guest:{mobile}".encode(), hashlib.sha256).hexdigest()
+
+
+def _guest_for(mobile, name, gender, age, state, district, prefix):
+    """The one light account for this mobile: reused for every quiz and session; created the first time."""
+    from .models import GuestIdentity
+    mh = _guest_hash(mobile)
+    gi = GuestIdentity.objects.filter(mobile_hash=mh).select_related("user").first()
+    if gi:
+        u, changed = gi.user, []
+        for f, v in (("gender", gender), ("age", age), ("state", state), ("district", district)):
+            if v and not getattr(u, f + ("_id" if f in ("state", "district") else ""), None):
+                setattr(u, f, v); changed.append(f)
+        if changed:
+            u.save(update_fields=changed)
+        return u, mh
+    U = get_user_model()
+    try:
+        with transaction.atomic():
+            u = U(username=f"{prefix}{secrets.token_hex(5)}", user_type=2, first_name=name[:150], name=name,
+                  gender=gender, age=age, state=state, district=district, consent_accepted_at=timezone.now())
+            u.set_unusable_password()
+            u.save()
+            GuestIdentity.objects.create(user=u, mobile_hash=mh, mobile_last4=mobile[-4:])
+    except IntegrityError:
+        u = GuestIdentity.objects.get(mobile_hash=mh).user
+    return u, mh
+
+
+def _me(u):
+    gi = getattr(u, "guest_identity", None)
+    return {"name": u.name or u.first_name, "last4": gi.mobile_last4 if gi else ""}
+
+
+def _guest_key(u):
+    """Per-user key for participant rows when the guest is already logged in (no mobile typed)."""
+    gi = getattr(u, "guest_identity", None)
+    return gi.mobile_hash if gi else hmac.new(settings.SECRET_KEY.encode(), f"user:{u.id}".encode(), hashlib.sha256).hexdigest()
 
 def session_join(request, code):
     s = QuizSession.objects.select_related("quiz", "training", "training__trainer", "district", "state").filter(
@@ -304,6 +366,26 @@ def session_join(request, code):
                           "or a private tab, or log out first.", ctx["lang"])
         ctx["blocked"] = True
         return render(request, "custom_admin/quizzes/session_join.html", ctx)
+    if request.GET.get("new") == "1" and _is_guest(u):
+        from django.contrib.auth import logout
+        logout(request)
+        u = request.user
+    if _is_guest(u) and request.method != "POST":
+        ctx["me"] = _me(u)
+        return render(request, "custom_admin/quizzes/session_join.html", ctx)
+    if _is_guest(u) and request.POST.get("continue") == "1":
+        # profile already given once on this phone: one tap, no form
+        part = SessionParticipant.objects.filter(session=s, user=u).first()
+        if not part:
+            if s.participants.count() >= MAX_PEOPLE:
+                ctx["error"] = _t("This session is full. Please ask your trainer.", ctx["lang"])
+                return render(request, "custom_admin/quizzes/session_join.html", ctx)
+            gi = getattr(u, "guest_identity", None)
+            part, _ = SessionParticipant.objects.get_or_create(session=s, mobile_hash=_guest_key(u),
+                      defaults={"user": u, "name": u.name or u.first_name, "mobile_last4": gi.mobile_last4 if gi else ""})
+        from .views import _source_session_key
+        request.session[_source_session_key(s.quiz_id)] = "session"
+        return redirect(reverse("quiz_take", kwargs={"quiz_id": s.quiz_id}) + f"?lang={show_lang}&training={s.training_id}")
     if request.method != "POST":
         return render(request, "custom_admin/quizzes/session_join.html", ctx)
 
@@ -330,36 +412,234 @@ def session_join(request, code):
         ctx["error"] = _t(err, ctx["lang"])
         return render(request, "custom_admin/quizzes/session_join.html", ctx)
 
-    mh = _mobile_hash(s.id, mobile)
-    part = SessionParticipant.objects.filter(session=s, mobile_hash=mh).select_related("user").first()
+    part = None
+    if s.participants.count() >= MAX_PEOPLE:
+        ctx["error"] = _t("This session is full. Please ask your trainer.", ctx["lang"])
+        return render(request, "custom_admin/quizzes/session_join.html", ctx)
+    rk = f"qsjoin:{s.id}:{_ip_hash(request)}"
+    n = cache.get(rk, 0)
+    if n >= 120:
+        ctx["error"] = _t("Too many people joined from this network in a short time. Please wait a few minutes.", ctx["lang"])
+        return render(request, "custom_admin/quizzes/session_join.html", ctx)
+    cache.set(rk, n + 1, 600)
+    user, mh = _guest_for(mobile, name, gender, age, s.state, s.district, GUEST_PREFIX)
+    part = SessionParticipant.objects.filter(session=s, user=user).first()
     if not part:
-        if s.participants.count() >= MAX_PEOPLE:
-            ctx["error"] = _t("This session is full. Please ask your trainer.", ctx["lang"])
-            return render(request, "custom_admin/quizzes/session_join.html", ctx)
-        rk = f"qsjoin:{s.id}:{_ip_hash(request)}"
-        n = cache.get(rk, 0)
-        if n >= 120:
-            ctx["error"] = _t("Too many people joined from this network in a short time. Please wait a few minutes.", ctx["lang"])
-            return render(request, "custom_admin/quizzes/session_join.html", ctx)
-        cache.set(rk, n + 1, 600)
-        U = get_user_model()
-        try:
-            with transaction.atomic():
-                user = U(username=f"{GUEST_PREFIX}{s.id}-{secrets.token_hex(4)}", user_type=2, first_name=name[:150],
-                         name=name, gender=gender, age=age, state=s.state, district=s.district,
-                         consent_accepted_at=timezone.now())
-                user.set_unusable_password()
-                user.save()
-                part = SessionParticipant.objects.create(session=s, user=user, name=name, mobile_hash=mh,
-                                                         mobile_last4=mobile[-4:])
-        except IntegrityError:
-            part = SessionParticipant.objects.filter(session=s, mobile_hash=mh).select_related("user").first()
-            if not part:
-                ctx["error"] = _t("Please press Start again.", ctx["lang"])
-                return render(request, "custom_admin/quizzes/session_join.html", ctx)
+        part, _ = SessionParticipant.objects.get_or_create(session=s, mobile_hash=mh,
+                  defaults={"user": user, "name": user.name or name, "mobile_last4": mobile[-4:]})
     user = part.user
     if not (request.user.is_authenticated and request.user.id == user.id):
         login(request, user, backend="accounts.EmailBackEnd.EmailBackEnd")
     from .views import _source_session_key
     request.session[_source_session_key(s.quiz_id)] = "session"
     return redirect(reverse("quiz_take", kwargs={"quiz_id": s.quiz_id}) + f"?lang={lang}&training={s.training_id}")
+
+
+@require_POST
+def trainer_profile(request):
+    """Trainer completes their own profile (user 2026-12-04: reports showed 'trainer_87...' instead of a name)."""
+    u = request.user
+    if not (u.is_authenticated and getattr(u, "user_type", 0) == 3):
+        return redirect("trainer_login")
+    name = " ".join((request.POST.get("name") or "").split())[:120]
+    org = " ".join((request.POST.get("organisation") or "").split())[:200]
+    if len(name) < 3:
+        messages.error(request, "Please write your full name.")
+        return redirect("trainer_dashboard")
+    u.name = name
+    u.first_name = name[:150]
+    u.last_name = ""
+    if org:
+        u.ngo_shg_name = org
+    u.save(update_fields=["name", "first_name", "last_name", "ngo_shg_name"])
+    messages.success(request, "Your profile is saved.")
+    return redirect("trainer_dashboard")
+
+
+# ---------------------------------------------------------------- session report (PDF / WhatsApp), 2026-12-04
+def _report_token(s):
+    return hmac.new(settings.SECRET_KEY.encode(), f"qsreport:{s.id}:{s.code}".encode(), hashlib.sha256).hexdigest()[:20]
+
+
+def _report_ctx(request, s):
+    from django.db.models import Count as _C
+    rep = session_report(s)
+    gender = dict(s.participants.values("user__gender").annotate(n=_C("id")).values_list("user__gender", "n"))
+    t = s.training.trainer
+    from zoneinfo import ZoneInfo
+    return {"s": s, "rep": rep, "joined": s.participants.count(),
+            "women": gender.get("female", 0), "men": gender.get("male", 0),
+            "trainer": (getattr(t, "name", "") or t.get_full_name() or "").strip(),
+            "org": getattr(t, "ngo_shg_name", "") or "",
+            "date": timezone.localtime(s.created_at, ZoneInfo("Asia/Kolkata")),
+            "share_url": request.build_absolute_uri(reverse("quiz_session_report_public",
+                                                            kwargs={"pk": s.pk, "token": _report_token(s)}))}
+
+
+def session_report_page(request, pk):
+    s = get_object_or_404(QuizSession.objects.select_related("quiz", "training", "training__trainer", "district", "state"), pk=pk)
+    if not _owner_ok(request.user, s):
+        return redirect("trainer_login")
+    return render(request, "custom_admin/quizzes/session_report.html", {**_report_ctx(request, s), "owner": True})
+
+
+def session_report_public(request, pk, token):
+    """Read-only link for WhatsApp: counts and topics only, no names or numbers."""
+    s = get_object_or_404(QuizSession.objects.select_related("quiz", "training", "training__trainer", "district", "state"), pk=pk)
+    if not hmac.compare_digest(token, _report_token(s)):
+        return HttpResponse("This report link is not valid.", status=404)
+    resp = render(request, "custom_admin/quizzes/session_report.html", {**_report_ctx(request, s), "owner": False})
+    resp["X-Robots-Tag"] = "noindex"
+    return resp
+
+
+# ---------------------------------------------------------------- printable trainer kit, 2026-12-04
+def session_poster(request, pk):
+    s = get_object_or_404(QuizSession.objects.select_related("quiz", "district"), pk=pk)
+    if not _owner_ok(request.user, s):
+        return redirect("trainer_login")
+    return render(request, "custom_admin/quizzes/trainer_kit.html", {"mode": "poster", "s": s})
+
+
+def trainer_kit(request):
+    if not _can_start(request.user):
+        return redirect(f"{reverse('trainer_login')}?next={reverse('trainer_kit')}")
+    mode = request.GET.get("print") if request.GET.get("print") in ("cards", "guide") else "home"
+    return render(request, "custom_admin/quizzes/trainer_kit.html", {"mode": mode})
+
+
+# ---------------------------------------------------------------- every quiz's own QR: scan -> quiz, no login (2026-12-04)
+def quiz_go(request, slug):
+    from states.models import District, States
+    from .models import QuizGuest
+    quiz = get_object_or_404(Quizzes, slug=slug)
+    langs = _languages(quiz)
+    lang_codes = {l["code"] for l in langs}
+    show_lang = request.POST.get("lang") or request.GET.get("lang") or "hi"
+    show_lang = show_lang if show_lang in lang_codes else "en"
+    ctx = {"quiz": quiz, "langs": langs, "lang": show_lang, "form": {"lang": show_lang}, "geo": _geo(),
+           "landing": reverse("quiz_landing", kwargs={"slug": quiz.slug})}
+    if not quiz.status or not quiz.is_live:
+        ctx["error"] = _t("This quiz is not available right now.", show_lang)
+        ctx["closed"] = True
+        return render(request, "custom_admin/quizzes/quiz_go.html", ctx)
+    u = request.user
+    if request.GET.get("new") == "1" and _is_guest(u):
+        from django.contrib.auth import logout
+        logout(request)
+        u = request.user
+    if _is_guest(u) and request.method != "POST":
+        ctx["me"] = _me(u)
+        return render(request, "custom_admin/quizzes/quiz_go.html", ctx)
+    if u.is_authenticated and (not _is_guest(u) or request.POST.get("continue") == "1"):
+        # a Sahyog Setu account (or the profile given once before) on this phone: no form again
+        if _is_guest(u):
+            gi = getattr(u, "guest_identity", None)
+            QuizGuest.objects.get_or_create(quiz=quiz, mobile_hash=_guest_key(u),
+                defaults={"user": u, "name": u.name or u.first_name, "mobile_last4": gi.mobile_last4 if gi else ""})
+            from .views import _source_session_key
+            request.session[_source_session_key(quiz.id)] = "qr"
+        return redirect(reverse("quiz_take", kwargs={"quiz_id": quiz.id}) + f"?lang={show_lang}")
+    if request.method != "POST":
+        return render(request, "custom_admin/quizzes/quiz_go.html", ctx)
+    p = request.POST
+    name = " ".join((p.get("name") or "").split())[:120]
+    mobile = re.sub(r"\D", "", p.get("mobile") or "")[-10:]
+    gender = p.get("gender") if p.get("gender") in ("female", "male", "other") else None
+    try:
+        age = int(p.get("age") or 0) or None
+    except ValueError:
+        age = None
+    st = States.objects.filter(id=p.get("state")).first() if (p.get("state") or "").isdigit() else None
+    di = District.objects.filter(id=p.get("district"), state=st).first() if st and (p.get("district") or "").isdigit() else None
+    ctx["form"] = {"name": name, "mobile": mobile, "gender": gender or "", "age": age or "", "lang": show_lang,
+                   "state": st.id if st else "", "district": di.id if di else ""}
+    err = ""
+    if len(name) < 2:
+        err = "Please write your full name. It is printed on your certificate."
+    elif not re.fullmatch(r"[6-9]\d{9}", mobile):
+        err = "Please enter a 10-digit mobile number."
+    elif not st:
+        err = "Please choose your state."
+    elif age is not None and not 8 <= age <= 100:
+        err = "Please enter your age in years (8 to 100), or leave it empty."
+    elif not p.get("consent"):
+        err = "Please tick the box to agree, then press Start."
+    if err:
+        ctx["error"] = _t(err, show_lang)
+        return render(request, "custom_admin/quizzes/quiz_go.html", ctx)
+    rk = f"qgo:{_ip_hash(request)}"
+    n = cache.get(rk, 0)
+    if n >= 60:
+        ctx["error"] = _t("Too many people joined from this network in a short time. Please wait a few minutes.", show_lang)
+        return render(request, "custom_admin/quizzes/quiz_go.html", ctx)
+    cache.set(rk, n + 1, 600)
+    user, mh = _guest_for(mobile, name, gender, age, st, di, "qg-")
+    g = QuizGuest.objects.filter(quiz=quiz, user=user).first() or QuizGuest.objects.get_or_create(
+        quiz=quiz, mobile_hash=mh, defaults={"user": user, "name": user.name or name, "mobile_last4": mobile[-4:]})[0]
+    if not (request.user.is_authenticated and request.user.id == g.user_id):
+        login(request, g.user, backend="accounts.EmailBackEnd.EmailBackEnd")
+    from .views import _source_session_key
+    request.session[_source_session_key(quiz.id)] = "qr"
+    return redirect(reverse("quiz_take", kwargs={"quiz_id": quiz.id}) + f"?lang={show_lang}")
+
+
+def quiz_go_qr(request, slug):
+    """PNG QR of the quiz's no-login link (printable)."""
+    quiz = get_object_or_404(Quizzes, slug=slug)
+    from reportlab.graphics.barcode.qr import QrCodeWidget
+    from PIL import Image, ImageDraw
+    w = QrCodeWidget(request.build_absolute_uri(reverse("quiz_go", kwargs={"slug": quiz.slug})))
+    w.qr.make()
+    m, n = w.qr.modules, w.qr.moduleCount
+    scale, border = 12, 3
+    size = (n + border * 2) * scale
+    img = Image.new("RGB", (size, size), "white")
+    d = ImageDraw.Draw(img)
+    for r in range(n):
+        for c in range(n):
+            if m[r][c]:
+                x, y = (c + border) * scale, (r + border) * scale
+                d.rectangle([x, y, x + scale - 1, y + scale - 1], fill="black")
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    resp = HttpResponse(buf.getvalue(), content_type="image/png")
+    resp["Content-Disposition"] = f'inline; filename="quiz-{quiz.slug}-qr.png"'
+    resp["Cache-Control"] = "public, max-age=86400"
+    return resp
+
+
+def quiz_go_poster(request, slug):
+    quiz = get_object_or_404(Quizzes, slug=slug)
+    return render(request, "custom_admin/quizzes/trainer_kit.html", {"mode": "quizposter", "quiz": quiz})
+
+
+# ---------------------------------------------------------------- FieldOps link (2026-12-04)
+def session_fo_feed(request):
+    """One quiz session by code for upliftdata.cloud (Session Report attaches it). Server-to-server, shared key
+    SAHYOG_FO_FEED_KEY in X-Feed-Key. Counts and topic results only: no names, mobiles or IP data."""
+    import os
+    from django.http import Http404
+    key = os.environ.get("SAHYOG_FO_FEED_KEY", "")
+    if not key or not hmac.compare_digest(request.headers.get("X-Feed-Key", ""), key):
+        raise Http404
+    code = (request.GET.get("code") or "").strip().upper()[:12]
+    s = QuizSession.objects.select_related("quiz", "training", "training__trainer", "district", "state").filter(code=code).first()
+    if not s:
+        return JsonResponse({"ok": True, "session": None})
+    rep = session_report(s)
+    from django.db.models import Count as _C
+    gender = dict(s.participants.values("user__gender").annotate(n=_C("id")).values_list("user__gender", "n"))
+    t = s.training.trainer
+    from zoneinfo import ZoneInfo
+    return JsonResponse({"ok": True, "session": {
+        "code": s.code, "date": timezone.localtime(s.created_at, ZoneInfo("Asia/Kolkata")).date().isoformat(),
+        "quiz": s.quiz.title, "training": s.training.name,
+        "trainer": (getattr(t, "name", "") or t.get_full_name() or "").strip(),
+        "place": ", ".join(x for x in (s.village, s.district.name if s.district_id else "") if x),
+        "joined": s.participants.count(), "women": gender.get("female", 0), "men": gender.get("male", 0),
+        "finished": rep["people"] if rep else 0, "correctPct": rep["pct"] if rep else None,
+        "passPct": rep["pass_pct"] if rep else None,
+        "trained75": (_attempts(s).filter(completed_at__isnull=False, percentage__gte=75).count() if rep else 0),
+        "topics": [{"topic": x["topic"], "pct": x["pct"], "label": x["label"]} for x in (rep["topics"] if rep else [])][:12],
+    }}, json_dumps_params={"ensure_ascii": False})

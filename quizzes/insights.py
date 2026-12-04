@@ -15,6 +15,9 @@ Read-only. Nothing here writes to the database.
 """
 from collections import defaultdict
 
+from django.db.models import Count
+from django.utils import timezone
+
 from .models import GroupQuizShow, QuestionResponse, Questions, QuizAttempt, Quizzes, Training
 
 WEAK_BELOW = 60      # correct % below this -> "Teach again"
@@ -23,6 +26,9 @@ MIN_ANSWERS = 5      # fewer answers than this -> "Too few answers" (not judged)
 GAP_POINTS = 10      # a training is "behind" / "ahead" on a topic when it differs from the average by this much
 
 LEVEL_LABEL = {"weak": "Teach again", "revise": "Revise briefly", "good": "Strong", "few": "Too few answers"}
+
+
+TRAINED_PCT = 75     # user 2026-12-04: 75%+ score = trained; everyone who took part = awareness
 
 
 def level_of(n, pct):
@@ -327,11 +333,15 @@ def overview(quiz_id=None, date_from=None, date_to=None):
     for tr in tq:
         r = trainer_360(tr, base_topics=topics if quiz_id else None)
         if r["answers"]:
-            trainings.append({"training": tr, **r})
+            t = tr.trainer
+            trainings.append({"training": tr, "trainer_label": (getattr(t, "name", "") or t.get_full_name() or t.username).strip(), **r})
     res = {
         "people": len(attempts) + show_people, "attempts": len(attempts), "group_people": show_people,
         "shows": len(shows), "answers": n, "pct": _pct(ok, n),
         "pass_pct": _pct(sum(1 for a in attempts if a["passed"]), len(attempts)),
+        # 2026-12-04 counting rule (user): everyone = awareness; 75%+ score = trained
+        "aware": len(attempts) + show_people,
+        "trained75": sum(1 for a in attempts if (a["percentage"] or 0) >= TRAINED_PCT),
         "topics": topics, "teach_next": [t for t in judged if t["level"] in ("weak", "revise")][:8],
         "strong": [t for t in judged if t["level"] == "good"][:6],
         "weak_count": sum(1 for t in judged if t["level"] == "weak"),
@@ -351,7 +361,55 @@ def overview(quiz_id=None, date_from=None, date_to=None):
         "quizzes": list(Quizzes.objects.order_by("title").values("id", "title")),
     }
     res["proposal_points"] = proposal_points(res)
+    res["question_checks"] = question_checks(topics)
+    res["thin_topics"] = thin_topics(quiz_id)
+    res["alerts"] = alerts(res)
     return res
+
+
+def question_checks(topics):
+    """Questions that look confusing (user 2026-12-04): enough answers, low correct %, and one wrong option
+    chosen as often as (or more than) the right one. Either the wording misleads or the teaching does."""
+    out = []
+    for t in topics:
+        for q in t["questions"]:
+            if q["n"] < 10 or q["pct"] is None or q["pct"] >= 40 or not q.get("top_wrong"):
+                continue
+            right_n = round(q["pct"] * q["n"] / 100)
+            if q["top_wrong_n"] > right_n:
+                out.append({"quiz": t["quiz"], "topic": t["topic"], "id": q["id"], "text": q["text"], "n": q["n"],
+                            "pct": q["pct"], "top_wrong": q["top_wrong"], "top_wrong_pct": round(q["top_wrong_n"] * 100 / q["n"]),
+                            "right": q["right"]})
+    out.sort(key=lambda x: x["pct"])
+    return out
+
+
+def thin_topics(quiz_id=None):
+    """Topics with fewer than 3 questions in the quiz: their % is not reliable; add questions."""
+    from django.db.models import Count as _C
+    qs = Questions.objects.all()
+    if quiz_id:
+        qs = qs.filter(quiz_id=quiz_id)
+    rows = qs.values("quiz_id", "quiz__title", "topic").annotate(n=_C("id")).order_by("quiz__title", "topic")
+    return [{"quiz": r["quiz__title"], "quiz_id": r["quiz_id"], "topic": r["topic"] or "Other", "questions": r["n"]}
+            for r in rows if r["n"] < 3]
+
+
+def alerts(o):
+    """Things the CEO/CDO should know at once."""
+    out = []
+    for r in o["effect"]:
+        if r["diff"] <= -GAP_POINTS and r["n_t"] >= 20:
+            out.append(f"Training effect: people from a training scored {r['trained']}% on \"{r['topic']}\" against "
+                       f"{r['direct']}% for people who studied on their own. Check how this topic is taught.")
+    for x in o["trainings"]:
+        if x["pct"] is not None and x["base_pct"] is not None and x["people"] >= 10 and x["pct"] <= x["base_pct"] - 15:
+            out.append(f"{x['training'].name}: {x['pct']}% correct against {x['base_pct']}% for all participants "
+                       f"({x['people']} people). Talk to the trainer, {x['trainer_label']}.")
+    if o["question_checks"]:
+        out.append(f"{len(o['question_checks'])} question(s) may be confusing: more people pick one wrong answer than the right one. "
+                   "Review the wording in Edit Quiz.")
+    return out
 
 
 def proposal_points(o):
@@ -364,6 +422,9 @@ def proposal_points(o):
     st = ", ".join(r["label"] for r in states[:3])
     pts.append(f"{o['people']:,} people answered {o['answers']:,} knowledge questions on Sahyog Setu"
                + (f" (mainly {st})" if st else "") + f"; on average {o['pct']}% of answers were correct.")
+    if o.get("attempts"):
+        pts.append(f"Awareness: {o['aware']:,} people. Trained (scored 75% or more): {o['trained75']:,} "
+                   f"({round(o['trained75'] * 100 / o['attempts'])}% of individual participants).")
     for t in o["teach_next"][:4]:
         w = t["worst"]
         line = f"{t['quiz']}: only {t['pct']}% of answers on \"{t['topic']}\" were correct ({t['n']:,} answers)."
@@ -389,6 +450,68 @@ def proposal_points(o):
     return pts
 
 
+def trainer_scorecard(date_from=None, date_to=None):
+    """Monthly trainer scorecard for CEO/CDO (user 2026-12-04). One row per trainer who had participants in the
+    period: trainings, sessions, people, % correct against the same quizzes' average, pass %, weak topics."""
+    from .models import QuizSession
+    if date_from is None:
+        t = timezone.localdate()
+        date_from = t.replace(day=1)
+    ev, attempts, shows, show_people = _events(date_from=date_from, date_to=date_to)
+    # quiz-wide average per question (all participants, all time) is the fair comparison line
+    base_ev, _, _, _ = _events()
+    base = {}
+    for e in base_ev:
+        b = base.setdefault(e["q"], [0, 0]); b[0] += e["ok"]; b[1] += 1
+    from accounts.models import User
+    by = {}
+    for e in ev:
+        if not e["trainer"]:
+            continue
+        r = by.setdefault(e["trainer"], {"n": 0, "ok": 0, "exp": 0.0, "trainings": set(), "q": {}})
+        r["n"] += 1; r["ok"] += e["ok"]; r["trainings"].add(e["training"])
+        b = base.get(e["q"])
+        r["exp"] += (b[0] / b[1]) if b and b[1] else 0
+        qq = r["q"].setdefault(e["q"], [0, 0]); qq[0] += e["ok"]; qq[1] += 1
+    people = {}
+    for a in attempts:
+        if a["training__trainer_id"]:
+            p = people.setdefault(a["training__trainer_id"], [0, 0]); p[0] += 1; p[1] += bool(a["passed"])
+    for sh in shows:
+        if sh.training_id:
+            p = people.setdefault(sh.training.trainer_id, [0, 0])
+            p[0] += sum(int(g.get("members") or 0) for g in (sh.groups or []) if isinstance(g, dict))
+    sess = dict(QuizSession.objects.filter(created_at__date__gte=date_from, **({"created_at__date__lte": date_to} if date_to else {}))
+                .values_list("training__trainer_id").annotate(n=Count("id")).values_list("training__trainer_id", "n"))
+    qmap = _questions({q for r in by.values() for q in r["q"]})
+    users = {u.id: u for u in User.objects.filter(id__in=set(by) | set(sess))}
+    rows = []
+    for tid in set(by) | set(sess):
+        u = users.get(tid)
+        if not u:
+            continue
+        r = by.get(tid, {"n": 0, "ok": 0, "exp": 0, "trainings": set(), "q": {}})
+        pct = round(r["ok"] * 100 / r["n"]) if r["n"] else None
+        exp = round(r["exp"] * 100 / r["n"]) if r["n"] else None
+        tq = {}
+        for q, (ok, n) in r["q"].items():
+            tp = (getattr(qmap.get(q), "topic", "") or "").strip() or "Other"
+            x = tq.setdefault(tp, [0, 0]); x[0] += ok; x[1] += n
+        weak = sorted([(t, round(ok * 100 / n)) for t, (ok, n) in tq.items() if n >= MIN_ANSWERS and ok * 100 / n < WEAK_BELOW],
+                      key=lambda x: x[1])
+        pp = people.get(tid, [0, 0])
+        gap = (pct - exp) if pct is not None and exp is not None else None
+        rows.append({"trainer": (u.name or u.get_full_name() or u.username).strip(), "org": u.ngo_shg_name or "",
+                     "trainings": len([x for x in r["trainings"] if x]), "sessions": sess.get(tid, 0), "people": pp[0],
+                     "answers": r["n"], "pct": pct, "expected": exp, "gap": gap,
+                     "pass_pct": round(pp[1] * 100 / pp[0]) if pp[0] else None,
+                     "weak_topics": [f"{t} ({v}%)" for t, v in weak[:3]],
+                     "flag": ("Below the usual result" if gap is not None and gap <= -GAP_POINTS and r["n"] >= 30 else
+                              "Better than usual" if gap is not None and gap >= GAP_POINTS and r["n"] >= 30 else "")})
+    rows.sort(key=lambda x: (-(x["people"] or 0), x["trainer"]))
+    return {"from": str(date_from), "to": str(date_to or timezone.localdate()), "rows": rows}
+
+
 def mis_summary():
     """Compact JSON for the ULF MIS (CEO + CDO report). Topic names and counts only, no personal data."""
     o = overview()
@@ -398,6 +521,7 @@ def mis_summary():
                 "action": r.get("action", "")}
     return {
         "people": o["people"], "answers": o["answers"], "pct": o["pct"], "pass_pct": o["pass_pct"],
+        "aware": o["aware"], "trained75": o["trained75"],
         "shows": o["shows"], "topic_count": o["topic_count"], "weak_count": o["weak_count"],
         "teach_next": [t(r) for r in o["teach_next"]], "strong": [t(r) for r in o["strong"]],
         "quizzes": [{"quiz": c["quiz"], "people": c["people"], "pct": c["pct"], "status": LEVEL_LABEL[c["level"]],
@@ -405,9 +529,22 @@ def mis_summary():
         "segments": [{"name": n, "rows": [{"label": str(r["label"]), "answers": r["n"], "pct": r["pct"]} for r in rows]}
                      for n, rows in o["segments"]],
         "trainings": [{"name": x["training"].name, "quiz": x["training"].quiz.title, "people": x["people"],
+                       "trainer": x["trainer_label"],
                        "pct": x["pct"], "avg": x["base_pct"], "tips": x["tips"]} for x in o["trainings"]],
         "proposal_points": o["proposal_points"],
+        "alerts": o["alerts"],
+        "question_checks": o["question_checks"][:10],
+        "thin_topics": o["thin_topics"],
+        "scorecard": trainer_scorecard(),
+        "scorecard_last_month": _last_month_scorecard(),
     }
+
+
+def _last_month_scorecard():
+    t = timezone.localdate().replace(day=1)
+    from datetime import timedelta as _td
+    end = t - _td(days=1)
+    return trainer_scorecard(end.replace(day=1), end)
 
 
 # ---------------------------------------------------------------- views

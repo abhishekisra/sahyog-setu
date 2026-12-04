@@ -862,6 +862,10 @@ QUIZ_UI_STRINGS = {
     "seconds_left": {"en": " seconds left", "hi": " सेकंड शेष", "ta": " வினாடிகள் மீதம்", "te": " సెకన్లు మిగిలాయి", "gu": " સેકન્ડ બાકી"},
     "streak_pop": {"en": "🔥 Streak ×", "hi": "🔥 स्ट्रीक ×", "ta": "🔥 தொடர் ×", "te": "🔥 వరుస ×", "gu": "🔥 સતત ×"},
     "mute_sound": {"en": "Mute sound", "hi": "ध्वनि म्यूट करें", "ta": "ஒலியை நிறுத்து", "te": "ధ్వని ఆపండి", "gu": "અવાજ બંધ કરો"},
+    # 2026-12-04 weak network: keep the answer on the phone and send it when the network returns
+    "save_continue": {"en": "Save and go to next", "hi": "सेव करके आगे बढ़ें", "gu": "સેવ કરીને આગળ વધો", "ta": "சேமித்து அடுத்ததுக்குச் செல்லவும்", "te": "సేవ్ చేసి తదుపరికి వెళ్ళండి"},
+    "saved_offline": {"en": "Saved on this phone. It will be sent when the network returns.", "hi": "इस फ़ोन में सेव हो गया। नेटवर्क आने पर भेज दिया जाएगा।", "gu": "આ ફોનમાં સેવ થયું. નેટવર્ક આવતાં મોકલી દેવાશે.", "ta": "இந்தக் கைபேசியில் சேமிக்கப்பட்டது. இணைப்பு வந்ததும் அனுப்பப்படும்.", "te": "ఈ ఫోన్‌లో సేవ్ అయింది. నెట్‌వర్క్ వచ్చాక పంపబడుతుంది."},
+    "sending_saved": {"en": "Sending your saved answers…", "hi": "सेव किए गए उत्तर भेजे जा रहे हैं…", "gu": "સેવ કરેલા જવાબો મોકલાઈ રહ્યા છે…", "ta": "சேமித்த பதில்கள் அனுப்பப்படுகின்றன…", "te": "సేవ్ చేసిన జవాబులు పంపబడుతున్నాయి…"},
     "unmute_sound": {"en": "Unmute sound", "hi": "ध्वनि चालू करें", "ta": "ஒலியை இயக்கு", "te": "ధ్వని ఆన్ చేయండి", "gu": "અવાજ ચાલુ કરો"},
 }
 
@@ -1158,8 +1162,8 @@ def quiz_qr_code(request, slug):
     from PIL import Image, ImageDraw
 
     quiz = get_object_or_404(Quizzes, slug=slug)
-    landing_path = reverse("quiz_landing", kwargs={"slug": quiz.slug})
-    target_url = request.build_absolute_uri(landing_path) + "?src=qr"
+    # 2026-12-04 (user: "scan karo quiz do"): the QR opens the no-login start page (name + details first)
+    target_url = request.build_absolute_uri(reverse("quiz_go", kwargs={"slug": quiz.slug}))
 
     widget = QrCodeWidget(target_url)
     widget.qr.make()

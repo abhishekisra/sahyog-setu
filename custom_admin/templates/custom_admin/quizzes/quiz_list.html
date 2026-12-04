@@ -192,7 +192,7 @@
   .sqz-tag{
     position:absolute; top:12px; left:12px; font-size:12px; font-weight:700; letter-spacing:.5px;
     color:#10231a; padding:5px 11px; border-radius:99px;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold)); box-shadow:var(--shadow-sm);
+    background:#d9b23a; box-shadow:var(--shadow-sm);
   }
   .sqz-dur{
     position:absolute; top:12px; right:12px; font-size:12px; font-weight:600; color:var(--ink);
@@ -221,7 +221,7 @@
     display:flex; align-items:center; justify-content:center; gap:8px;
     font-family:'Mukta'; font-weight:700; font-size:16px; color:#10231a; text-decoration:none;
     padding:14px; border-radius:14px; cursor:pointer; letter-spacing:.3px;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    background:#d9b23a;
     border-bottom:4px solid #8a6d16;
     box-shadow:0 12px 26px rgba(201,162,39,.32), inset 0 1px 0 rgba(255,255,255,.4);
     transition:transform .12s ease, box-shadow .12s ease, filter .2s;
@@ -280,5 +280,13 @@
   }
   @media (max-width:480px){ .sqb-btn{flex:1 1 100%} }
   @media (prefers-reduced-motion:reduce){ .sqb-sticker{animation:none} .sqb-btn{transition:none} }
+
+  /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
+  .sq-btn,.tl-btn,.sqz-go,.sqz-go-done,.sqb-btn,.ssh-cta{border-bottom-width:0!important;box-shadow:none!important;transform:none!important}
+  .sq-btn:not(.sq-skip),.tl-btn,.sqz-go:not(.sqz-go-done){background:#d9b23a!important}
+  .sq-btn.sq-skip{border-bottom-width:1px!important}
+  .sq-opt{border-bottom-width:1px!important;box-shadow:none!important}
+  .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
+  .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
 </style>
 {% endblock %}

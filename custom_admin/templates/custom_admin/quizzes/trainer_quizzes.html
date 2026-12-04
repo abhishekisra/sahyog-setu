@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{% if mode == 'decide' %}Approve a trainer quiz{% elif mode == 'new' %}Make a quiz{% else %}My quizzes{% endif %} — Sahyog Setu</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{--bg:#f7f5ef;--ink:#17281f;--soft:rgba(23,40,31,.65);--faint:rgba(23,40,31,.45);--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(20,48,31,.12);--green:#1a8a4f;--red:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  header b{font-family:'Fraunces',serif;font-size:17px}
+  header a{font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 14px;border-radius:99px}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  h1{font-family:'Fraunces',serif;font-size:23px;margin:0 0 4px}
+  h2{font-family:'Fraunces',serif;font-size:17px;margin:0 0 10px}
+  .sub{color:var(--soft);font-size:14px;margin:0 0 12px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+  .hint{font-weight:400;color:var(--faint)}
+  input,select,textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:600px){.g2{grid-template-columns:1fr}}
+  .btn{display:inline-block;background:#d9b23a;color:#10231a;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
+  .btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}
+  .lnk{color:var(--green);font-weight:700}
+  .err{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+  .err ul{margin:0;padding-left:18px}
+  .ok{background:#e2f4ea;color:#14663b;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+  .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
+  .st-pending{background:#fdf3d8;color:#7a5d0c}.st-approved{background:#e2f4ea;color:#14663b}.st-rejected{background:#fde8e6;color:#9b2c1f}.st-draft{background:#eef0ee;color:#4b5a51}
+  .muted{color:var(--faint);font-size:13px}
+  .qrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fcfbf7}
+  .qrow .g4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  @media(max-width:600px){.qrow .g4{grid-template-columns:1fr}}
+  .qrow .meta{display:grid;grid-template-columns:120px 1fr 1fr;gap:8px;margin-top:8px}
+  @media(max-width:600px){.qrow .meta{grid-template-columns:1fr}}
+  .qrow b{font-size:13px;color:var(--soft)}
+  ol.qs{padding-left:20px;font-size:14px}ol.qs li{margin:8px 0}
+  .right{color:#14663b;font-weight:700}
+  .tabs{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}
+  .tabs span{font-size:13px;background:#f1efe6;border-radius:99px;padding:5px 12px}
+</style>
+</head>
+<body>
+<header><b>Sahyog Setu · {% if mode == 'decide' %}Trainer quiz approval{% else %}Trainer quizzes{% endif %}</b>
+  {% if mode != 'decide' %}<a href="{% if mode == 'new' %}{% url 'trainer_quizzes' %}{% else %}{% url 'trainer_dashboard' %}{% endif %}">Back</a>{% endif %}</header>
+<div class="wrap">
+{% if messages %}{% for m in messages %}<div class="{% if m.tags == 'error' %}err{% else %}ok{% endif %}">{{ m }}</div>{% endfor %}{% endif %}
+
+{% if mode == 'list' %}
+  <div class="card">
+    <h1>My quizzes</h1>
+    <p class="sub">Make a quiz for your own training. It goes live only after Uplift approves it; until then nobody can take it.</p>
+    <a class="btn" href="{% url 'trainer_quiz_new' %}">+ Make a new quiz</a>
+  </div>
+  <div class="card">
+    {% for r in rows %}
+    <div class="row">
+      <div><b>{{ r.s.quiz.title }}</b><br><span class="muted">{{ r.n }} questions · sent {{ r.s.created_at|date:"d M Y" }}{% if r.s.note %} · Note: {{ r.s.note }}{% endif %}</span></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
+        <span class="st st-{{ r.s.status }}">{{ r.s.get_status_display }}</span>
+        {% if r.s.status == 'approved' %}
+          <a class="lnk" href="{% url 'quiz_session_new' %}">Start session</a>
+          <a class="lnk" href="{% url 'quiz_go_poster' r.s.quiz.slug %}" target="_blank">QR poster</a>
+        {% else %}
+          <form method="post" action="{% url 'trainer_quiz_delete' r.s.pk %}" style="margin:0">{% csrf_token %}<button class="lnk" style="background:none;border:0;color:var(--red);cursor:pointer;font:inherit" onclick="return confirm('Delete this quiz?')">Delete</button></form>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}<p class="muted">You have not made a quiz yet.</p>{% endfor %}
+  </div>
+
+{% elif mode == 'new' %}
+  <div class="card">
+    <h1>Make a quiz</h1>
+    <p class="sub">Upload a file, type the questions below, or both. At least 10 questions, 4 options each, one right answer. Write in formal English; Uplift adds other languages later.</p>
+    <div class="tabs"><span>1. Title</span><span>2. Questions</span><span>3. Send for approval</span></div>
+  </div>
+  {% if errors %}<div class="err"><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+  <form method="post" enctype="multipart/form-data" id="qf">{% csrf_token %}
+  <div class="card">
+    <h2>1. About the quiz</h2>
+    <label for="title">Quiz title</label><input id="title" name="title" required maxlength="200" value="{{ f.title|default:'' }}" placeholder="e.g. Kitchen Garden Basics">
+    <label for="description">Short description <span class="hint">(optional)</span></label><textarea id="description" name="description" rows="2" maxlength="2000">{{ f.description|default:'' }}</textarea>
+    <div class="g2">
+      <div><label for="per_attempt">Questions per attempt</label><input id="per_attempt" name="per_attempt" type="number" min="5" max="50" value="{{ f.per_attempt|default:'10' }}"></div>
+      <div><label for="minutes">Time (minutes)</label><input id="minutes" name="minutes" type="number" min="2" max="60" value="{{ f.minutes|default:'10' }}"></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>2. Questions</h2>
+    <label for="file">Upload a file <span class="hint">(.csv or .xlsx · <a class="lnk" href="{% url 'trainer_quiz_sample' %}">download the template</a>)</span></label>
+    <input id="file" name="file" type="file" accept=".csv,.xlsx">
+    <p class="muted" style="margin-top:14px">Or type questions here. Right answer: A, B, C or D. Topic: a short heading shared by 3 or more questions, e.g. "Savings".</p>
+    <div id="qlist"></div>
+    <button type="button" class="btn" style="background:#fff;border:1px solid var(--line);margin-top:10px" id="addq">+ Add a question</button>
+  </div>
+  <div class="card">
+    <h2>3. Send for approval</h2>
+    <label style="display:flex;gap:8px;font-weight:400"><input type="checkbox" name="confirm" value="1" style="width:auto"> I have checked that the questions and right answers are correct, in formal English, and do not copy someone else's material.</label>
+    <button class="btn" type="submit" style="margin-top:14px">Send for approval →</button>
+    <p class="muted" style="margin-top:8px">The quiz stays switched off until approved. You get an email when it is decided.</p>
+  </div>
+  </form>
+  <template id="qtpl"><div class="qrow">
+    <b>Question <span class="qn"></span></b>
+    <textarea name="q_text" rows="2" placeholder="Question"></textarea>
+    <div class="g4"><input name="q_o1" placeholder="A"><input name="q_o2" placeholder="B"><input name="q_o3" placeholder="C"><input name="q_o4" placeholder="D"></div>
+    <div class="meta"><select name="q_ok"><option value="">Right answer</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      <input name="q_topic" placeholder="Topic" list="tplist" maxlength="80"><input name="q_ex" placeholder="Why this is right (optional)"></div>
+  </div></template>
+  <datalist id="tplist"></datalist>
+  <script>
+  (function(){
+    var L = document.getElementById('qlist'), T = document.getElementById('qtpl'), D = document.getElementById('tplist');
+    function add(){ var n = T.content.cloneNode(true); n.querySelector('.qn').textContent = L.children.length + 1; L.appendChild(n); }
+    document.getElementById('addq').onclick = add;
+    for (var i = 0; i < 3; i++) add();
+    L.addEventListener('change', function(){ var s = {}; L.querySelectorAll('[name=q_topic]').forEach(function(x){ if (x.value.trim()) s[x.value.trim()] = 1; });
+      D.innerHTML = Object.keys(s).map(function(k){ var o = document.createElement('option'); o.value = k; return o.outerHTML; }).join(''); });
+  })();
+  </script>
+
+{% else %}
+  <div class="card">
+    {% if msg %}<p>{{ msg }}</p>
+    {% elif done %}<div class="ok">Done: the quiz "{{ sub.quiz.title }}" is {{ sub.get_status_display|lower }}.{% if sub.status == 'approved' %} It is live now.{% endif %} The trainer is informed by email.</div>
+    {% else %}
+    <h1>{% if action == 'approve' %}Approve{% else %}Reject{% endif %}: {{ sub.quiz.title }}</h1>
+    <p class="sub">By {{ sub.submitted_by.name|default:sub.submitted_by.username }}{% if sub.submitted_by.ngo_shg_name %} ({{ sub.submitted_by.ngo_shg_name }}){% endif %} · {{ questions|length }} questions · {{ sub.quiz.questions_per_attempt }} per attempt · {{ sub.quiz.quiz_time }} minutes</p>
+    {% if sub.quiz.description %}<p>{{ sub.quiz.description }}</p>{% endif %}
+    <form method="post">{% csrf_token %}<input type="hidden" name="t" value="{{ t }}">
+      <label for="note">Note to the trainer <span class="hint">(optional)</span></label><input id="note" name="note" maxlength="500">
+      <button class="btn {% if action == 'approve' %}green{% else %}red{% endif %}" style="margin-top:12px">{% if action == 'approve' %}Approve and make it live{% else %}Reject{% endif %}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if questions and not done and not msg %}
+  <div class="card"><h2>All questions</h2>
+    <ol class="qs">{% for q in questions %}<li>{{ q.question }}{% if q.topic %} <span class="muted">· {{ q.topic }}</span>{% endif %}<br>
+      <span class="muted">A. {{ q.option_1 }} · B. {{ q.option_2 }} · C. {{ q.option_3 }} · D. {{ q.option_4 }}</span><br>
+      <span class="right">Right: {% if q.correct_option == 1 %}A{% elif q.correct_option == 2 %}B{% elif q.correct_option == 3 %}C{% else %}D{% endif %}</span>{% if q.explanation %} <span class="muted">— {{ q.explanation }}</span>{% endif %}</li>{% endfor %}</ol>
+  </div>
+  {% endif %}
+{% endif %}
+</div>
+</body>
+</html>

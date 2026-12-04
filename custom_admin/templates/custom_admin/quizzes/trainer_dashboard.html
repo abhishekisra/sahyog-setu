@@ -20,7 +20,7 @@
   .td-brand{ display:flex; align-items:center; gap:10px; }
   .td-seal{
     width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold)); color:#10231a; font-weight:800;
+    background:#d9b23a; color:#10231a; font-weight:800;
     font-family:'Fraunces',serif; font-size:16px;
   }
   .td-brand b{ font-family:'Fraunces',serif; font-size:16px; }
@@ -68,7 +68,7 @@
       <b>Sahyog Setu</b>
     </div>
     <div style="display:flex;align-items:center;gap:14px;">
-      <a href="{% url 'group_show_home' %}" class="td-logout" style="background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0;font-weight:700">Group Quiz Show</a>
+      <a href="{% url 'group_show_home' %}" class="td-logout" style="background:#d9b23a;color:#10231a;border:0;font-weight:700">Group Quiz Show</a>
       <span class="td-who">{{ trainer_name }}</span>
       <a href="{% url 'trainer_logout' %}" class="td-logout">Log Out</a>
     </div>
@@ -81,12 +81,24 @@
     {% if messages %}{% for m in messages %}<div class="td-card" style="padding:12px 16px;{% if m.tags == 'error' %}border-color:#e3a59c;color:#9b2c1f{% else %}border-color:#a9d8bd;color:#14663b{% endif %}">{{ m }}</div>{% endfor %}{% endif %}
     {% if no_email %}<div class="td-card" style="padding:12px 16px;border-color:#e8d39a">Your account has no email address, so training reports cannot be emailed to you. Please ask Sahyog Setu to add your email.</div>{% endif %}
 
+    {% if not request.user.name or not request.user.ngo_shg_name or not request.user.first_name %}
+    <form class="td-card" method="post" action="{% url 'trainer_profile' %}" style="border-color:#e8d39a;background:#fffdf4;display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end">{% csrf_token %}
+      <div style="grid-column:1/-1;font-weight:700">Complete your profile. Your name is shown to participants and on every report.</div>
+      <label style="font-size:12.5px;color:var(--ink-soft)">Full name<br><input name="name" required maxlength="120" value="{{ request.user.name|default:'' }}" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);font:inherit"></label>
+      <label style="font-size:12.5px;color:var(--ink-soft)">Organisation<br><input name="organisation" maxlength="200" value="{{ request.user.ngo_shg_name|default:'' }}" placeholder="e.g. Uplift Live Foundation" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);font:inherit"></label>
+      <button class="td-logout" style="background:#d9b23a;color:#10231a;border:0;font-weight:700;cursor:pointer;padding:10px 16px">Save</button>
+    </form>
+    {% endif %}
     <div class="td-card" style="background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
       <div><div style="font-family:Fraunces,serif;font-size:19px;font-weight:700">Run a quiz in your training</div>
         <div style="font-size:14px;color:rgba(255,255,255,.85);max-width:520px">Show a QR code. Participants join from their own phone with no login, and you see who finished and the topic-wise result live.</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <a href="{% url 'quiz_session_new' %}" class="td-logout" style="background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0;font-weight:800;font-size:15px;padding:11px 18px">Start a quiz session →</a>
+        <a href="{% url 'quiz_session_new' %}" class="td-logout" style="background:#d9b23a;color:#10231a;border:0;font-weight:800;font-size:15px;padding:11px 18px">Start a quiz session →</a>
         <a href="{% url 'group_show_home' %}" class="td-logout" style="color:#fff;border-color:rgba(255,255,255,.4);padding:11px 16px">Few phones? Group Quiz Show</a>
+      </div>
+      <div style="flex-basis:100%;display:flex;gap:16px;flex-wrap:wrap;font-size:14px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px">
+        <a href="{% url 'trainer_quizzes' %}" style="color:#ffd75e;font-weight:700">+ Make your own quiz (goes live after approval)</a>
+        <a href="{% url 'trainer_kit' %}" style="color:#fff">Trainer kit: QR poster, A B C D cards, guide</a>
       </div>
     </div>
 
@@ -99,7 +111,7 @@
         <label style="font-size:12.5px;color:var(--ink-soft)">Training name<br><input name="name" required maxlength="150" placeholder="e.g. Candle Making Workshop" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);font:inherit"></label>
         <label style="font-size:12.5px;color:var(--ink-soft)">Place<br><input name="place" required maxlength="80" placeholder="Village / block, district" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);font:inherit"></label>
         <label style="font-size:12.5px;color:var(--ink-soft)">Date<br><input name="date" type="date" required value="{{ today }}" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--line);font:inherit"></label>
-        <button type="submit" class="td-logout" style="background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0;font-weight:700;cursor:pointer;padding:10px 14px">Add training</button>
+        <button type="submit" class="td-logout" style="background:#d9b23a;color:#10231a;border:0;font-weight:700;cursor:pointer;padding:10px 14px">Add training</button>
       </form>
     </details>
 

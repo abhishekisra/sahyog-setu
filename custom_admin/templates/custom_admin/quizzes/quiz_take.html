@@ -57,6 +57,7 @@
           <div class="sq-neterr" id="sqNetErr" hidden>
             <span>{% ui "Answer could not be saved — check your network." %}</span>
             <button type="button" id="sqRetryBtn">{% ui "Retry" %}</button>
+            <button type="button" id="sqSaveBtn"></button>
           </div>
         </div>
       </div>
@@ -294,14 +295,14 @@
   .sq-neterr button{
     font-family:'Mukta'; font-weight:700; font-size:14px; cursor:pointer; color:#122019;
     padding:8px 16px; border-radius:10px; border:none;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    background:#d9b23a;
   }
 
   .sq-qfoot{ display:flex; gap:10px; padding:0 18px 6px; }
   .sq-btn{
     font-family:'Mukta'; font-weight:700; font-size:17px; cursor:pointer; border:none;
     color:#10231a; padding:15px 22px; border-radius:16px; flex:1;
-    background:linear-gradient(180deg,var(--gold-hi),var(--gold));
+    background:#d9b23a;
     border-bottom:4px solid #8a6d16;
     box-shadow:0 14px 30px rgba(201,162,39,.35), inset 0 1px 0 rgba(255,255,255,.4);
     transition:transform .12s ease, filter .2s;
@@ -342,6 +343,16 @@
     .sq-qfoot{ padding:0 26px 6px; }
   }
   @media (prefers-reduced-motion:reduce){ .sq-page *{animation:none!important; transition:none!important;} }
+  #sqSaveBtn{margin-left:6px}
+  .sq-opt.sq-saved{outline:3px dashed #c9a227;outline-offset:2px}
+
+  /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
+  .sq-btn,.tl-btn,.sqz-go,.sqz-go-done,.sqb-btn,.ssh-cta{border-bottom-width:0!important;box-shadow:none!important;transform:none!important}
+  .sq-btn:not(.sq-skip),.tl-btn,.sqz-go:not(.sqz-go-done){background:#d9b23a!important}
+  .sq-btn.sq-skip{border-bottom-width:1px!important}
+  .sq-opt{border-bottom-width:1px!important;box-shadow:none!important}
+  .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
+  .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
 </style>
 
 <script>
@@ -612,6 +623,11 @@
       pending = false;
       $('sqNetErr').hidden = false;
       $('sqRetryBtn').onclick = function(){ $('sqNetErr').hidden = true; choose(i); };
+      // 2026-12-04 weak network: keep the answer on the phone, move on, send it later (no reveal for it)
+      var sb = $('sqSaveBtn'); sb.textContent = data.strings.save_continue;
+      sb.onclick = function(){ $('sqNetErr').hidden = true; sqQueueAdd(q.id, String(i+1)); answered = true;
+        btns[i].classList.add('sq-saved');
+        $('sqExplain').className = 'sq-explain sq-on'; $('sqExplain').textContent = data.strings.saved_offline; showNext(); };
     });
   }
 
@@ -716,10 +732,34 @@
   }
   $('sqNextBtn').addEventListener('click', nextQ);
 
+  // ---------- 2026-12-04 weak-network queue (answers kept on this phone, sent when the network returns) ----------
+  var SQ_QKEY = 'sq_pending_' + data.attemptId;
+  function sqQueue(){ try { return JSON.parse(localStorage.getItem(SQ_QKEY) || '[]'); } catch(e){ return []; } }
+  function sqQueueSet(a){ try { if (a.length) localStorage.setItem(SQ_QKEY, JSON.stringify(a)); else localStorage.removeItem(SQ_QKEY); } catch(e){} }
+  function sqQueueAdd(qid, opt){ var a = sqQueue().filter(function(x){ return x.q !== qid; }); a.push({q: qid, o: opt}); sqQueueSet(a); }
+  var sqFlushing = null;
+  function sqFlush(){
+    if (sqFlushing) return sqFlushing;
+    var a = sqQueue(); if (!a.length) return Promise.resolve(true);
+    sqFlushing = a.reduce(function(p, x){
+      return p.then(function(){ return submitAnswer(x.q, x.o).then(function(){ return true; }, function(err){ return !!(err && err.terminal); })
+        .then(function(done){ if (done) sqQueueSet(sqQueue().filter(function(y){ return y.q !== x.q; })); }); });
+    }, Promise.resolve()).then(function(){ sqFlushing = null; return !sqQueue().length; });
+    return sqFlushing;
+  }
+  setInterval(function(){ if (navigator.onLine !== false && !pending) sqFlush(); }, 15000);
+  window.addEventListener('online', function(){ sqFlush(); });
+  sqFlush();
+
   function finish(){
     clearInterval(timer);
     var form = $('sqSubmitForm');
-    form.submit();
+    if (!sqQueue().length) { form.submit(); return; }
+    showSubmitStatus(); var t = $('sqSubmitStatusText'); if (t) t.textContent = data.strings.sending_saved;
+    var tries = 0;
+    (function go(){ sqFlush().then(function(ok){
+      if (ok || ++tries >= 4) { form.submit(); return; }   // after ~1 minute submit anyway; unsent = unanswered
+      setTimeout(go, 15000); }); })();
   }
 
   // ---------- celebration fx ----------

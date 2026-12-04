@@ -1,0 +1,117 @@
+{% load ui %}<!DOCTYPE html>
+<html lang="{{ lang|default:'en' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ quiz.title }} — Sahyog Setu</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{--bg:#f7f5ef;--ink:#17281f;--soft:rgba(23,40,31,.65);--faint:rgba(23,40,31,.45);--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(20,48,31,.14);--green:#1a8a4f;--red:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  .top{background:linear-gradient(160deg,#1b4332,#2d6a4f);color:#fff;padding:22px 18px 46px;text-align:center}
+  .seal{display:inline-flex;width:40px;height:40px;border-radius:12px;background:#d9b23a;color:#10231a;font-family:'Fraunces',serif;font-weight:800;font-size:18px;align-items:center;justify-content:center}
+  .top h1{font-family:'Fraunces',serif;font-size:23px;margin:10px 0 4px;line-height:1.25}
+  .top p{margin:0;color:rgba(255,255,255,.85);font-size:14.5px}
+  .card{max-width:480px;margin:-30px auto 30px;background:#fff;border-radius:20px;border:1px solid var(--line);padding:20px 18px;box-shadow:0 10px 30px rgba(20,48,31,.08)}
+  label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
+  .hint{font-weight:400;color:var(--faint);font-size:12.5px}
+  input[type=text],input[type=tel],input[type=number]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus{outline:2px solid var(--gold-hi);border-color:var(--gold)}
+  .pills{display:flex;gap:8px;flex-wrap:wrap}
+  .pills label{margin:0;font-weight:600;font-size:15px}
+  .pills input{position:absolute;opacity:0;width:1px;height:1px}
+  .pills span{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;background:#fff}
+  .pills input:checked+span{background:#1b4332;color:#fff;border-color:#1b4332}
+  .pills input:focus-visible+span{outline:2px solid var(--gold)}
+  .consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--soft);margin-top:16px;font-weight:400}
+  .consent input{width:22px;height:22px;margin-top:1px;flex:none}
+  .btn{display:block;width:100%;margin-top:18px;background:#d9b23a;color:#10231a;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:19px;cursor:pointer}
+  .err{background:#fdecea;color:var(--red);border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:6px}
+  .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;font-size:12.5px}
+  .sel{width:100%;font:inherit;font-size:17px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  .code{text-transform:uppercase;letter-spacing:3px;text-align:center;font-family:'Fraunces',serif;font-weight:700}
+  .note{font-size:12.5px;color:var(--faint);text-align:center;margin-top:12px}
+  .me-card{text-align:center;padding:6px 0 4px}
+  .me-hi{font-size:14px;color:var(--soft)}
+  .me-name{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin:2px 0 14px}
+  .me-name span{font-family:'Mukta';font-size:15px;color:var(--faint);font-weight:400}
+  .me-new{display:block;margin-top:14px;font-size:14.5px;color:var(--green);font-weight:700}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="seal">स</div>
+  <h1>{{ quiz.title }}</h1>
+  <div class="meta"><span>{{ quiz.questions_per_attempt }} {% ui "Questions" %}</span><span>{% ui "No login needed" %}</span><span>{% ui "Certificate on passing" %}</span></div>
+</div>
+<div class="card">
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+  {% if not closed and not blocked %}
+  {% if me %}
+  <div class="me-card">
+    <div class="me-hi">{% ui "Welcome back" %}</div>
+    <div class="me-name">{{ me.name }}{% if me.last4 %} <span>· …{{ me.last4 }}</span>{% endif %}</div>
+    <form method="post">{% csrf_token %}<input type="hidden" name="continue" value="1"><input type="hidden" name="lang" value="{{ lang }}">
+      <button class="btn" type="submit">{% ui "Continue as" %} {{ me.name }} →</button></form>
+    <a class="me-new" href="?new=1&amp;lang={{ lang }}">{% ui "Someone else? Fill in new details" %}</a>
+  </div>
+  {% else %}
+  <form method="post" autocomplete="on" id="jf">{% csrf_token %}
+    <label for="name">{% ui "Your full name" %} <span class="hint">({% ui "printed on the certificate" %})</span></label>
+    <input type="text" id="name" name="name" maxlength="120" required autocomplete="name" value="{{ form.name|default:'' }}">
+    <label for="mobile">{% ui "Mobile number" %}</label>
+    <input type="tel" id="mobile" name="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required autocomplete="tel-national" value="{{ form.mobile|default:'' }}">
+    <label for="g_state">{% ui "State" %}</label>
+    <select id="g_state" name="state" required class="sel"></select>
+    <label for="g_district">{% ui "District" %} <span class="hint">({% ui "optional" %})</span></label>
+    <select id="g_district" name="district" class="sel"><option value="">—</option></select>
+    <label>{% ui "Gender" %} <span class="hint">({% ui "optional" %})</span></label>
+    <div class="pills">
+      <label><input type="radio" name="gender" value="female" {% if form.gender == 'female' %}checked{% endif %}><span>{% ui "Female" %}</span></label>
+      <label><input type="radio" name="gender" value="male" {% if form.gender == 'male' %}checked{% endif %}><span>{% ui "Male" %}</span></label>
+      <label><input type="radio" name="gender" value="other" {% if form.gender == 'other' %}checked{% endif %}><span>{% ui "Other" %}</span></label>
+    </div>
+    <label for="age">{% ui "Age" %} <span class="hint">({% ui "optional" %})</span></label>
+    <input type="number" id="age" name="age" min="8" max="100" inputmode="numeric" value="{{ form.age|default:'' }}" style="max-width:140px">
+    {% if langs|length > 1 %}
+    <label>{% ui "Language" %}</label>
+    <div class="pills">
+      {% for l in langs %}<label><input type="radio" name="lang" value="{{ l.code }}" {% if form.lang == l.code %}checked{% endif %}><span>{{ l.native_name }}</span></label>{% endfor %}
+    </div>
+    {% else %}<input type="hidden" name="lang" value="{{ form.lang }}">{% endif %}
+    <label class="consent"><input type="checkbox" name="consent" value="1" required> <span>{% ui "I agree that my name and answers are used for this training's report. My mobile number is not shown to anyone." %}</span></label>
+    <button class="btn" type="submit" id="go">{% ui "Start the quiz →" %}</button>
+  </form>
+  {% endif %}
+  {% endif %}
+  <p class="note" style="margin-top:14px">{% ui "Already have a Sahyog Setu account?" %} <a href="{{ landing }}">{% ui "Log in" %}</a></p>
+</div>
+<p class="note">Sahyog Setu · Uplift Live Foundation</p>
+{{ geo|json_script:"go-geo" }}
+<script>
+(function(){
+  var G = JSON.parse(document.getElementById('go-geo').textContent), st = document.getElementById('g_state'), di = document.getElementById('g_district');
+  if (!st) return;
+  function opt(v, t){ var o = document.createElement('option'); o.value = v; o.textContent = t; return o; }
+  st.appendChild(opt('', '—')); G.states.forEach(function(x){ st.appendChild(opt(x.id, x.name)); });
+  function fd(){ di.innerHTML = ''; di.appendChild(opt('', '—')); G.districts.forEach(function(x){ if (String(x.s) === st.value) di.appendChild(opt(x.id, x.name)); }); }
+  st.addEventListener('change', fd);
+  var pre = {s: "{{ form.state|default:'' }}", d: "{{ form.district|default:'' }}"};
+  try { if (!pre.s) pre = JSON.parse(localStorage.getItem('go_place') || '{}'); } catch(e) {}
+  if (pre.s) { st.value = pre.s; fd(); di.value = pre.d || ''; }
+  document.getElementById('jf').addEventListener('submit', function(){ try { localStorage.setItem('go_place', JSON.stringify({s: st.value, d: di.value})); } catch(e) {} });
+})();
+</script>
+<script>
+(function(){
+  var f = document.getElementById('jf'); if (!f) return;
+  var m = document.getElementById('mobile');
+  m.addEventListener('input', function(){ m.value = m.value.replace(/\D/g, '').slice(-10); });
+  f.addEventListener('submit', function(){ var b = document.getElementById('go'); setTimeout(function(){ b.disabled = true; b.style.opacity = .6; }, 10); });
+})();
+</script>
+</body>
+</html>

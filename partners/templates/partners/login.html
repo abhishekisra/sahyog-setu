@@ -50,7 +50,15 @@
       background:linear-gradient(180deg,var(--gold-hi),var(--gold));
       border-bottom:4px solid #8a6d16;
     }
-  </style>
+  
+  /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
+  .sq-btn,.tl-btn,.sqz-go,.sqz-go-done,.sqb-btn,.ssh-cta{border-bottom-width:0!important;box-shadow:none!important;transform:none!important}
+  .sq-btn:not(.sq-skip),.tl-btn,.sqz-go:not(.sqz-go-done){background:#d9b23a!important}
+  .sq-btn.sq-skip{border-bottom-width:1px!important}
+  .sq-opt{border-bottom-width:1px!important;box-shadow:none!important}
+  .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
+  .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
+</style>
 </head>
 <body>
   <div class="panel">
