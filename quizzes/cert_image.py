@@ -367,7 +367,9 @@ def render_certificate_image(attempt):
     # bhi laga sake") instead of the fixed top-left/top-right spots this used
     # to hardcode; defaults (14/11 and 86/11) match those old fixed spots
     # exactly, so an unedited quiz's certificate doesn't move.
-    _paste_contain(bg, quiz.logo_1.path if quiz.logo_1 else None,
+    # 2026-12-04 (user): the Uplift website's wide logo (no tagline) in place of the old round logo
+    from .cert_v2 import ULF_WIDE
+    _paste_contain(bg, ULF_WIDE if os.path.exists(ULF_WIDE) else (quiz.logo_1.path if quiz.logo_1 else None),
                     CANVAS_W * (quiz.logo1_x_pct / 100.0), CANVAS_H * (quiz.logo1_y_pct / 100.0), 300, 130)
     _paste_contain(bg, quiz.logo_2.path if quiz.logo_2 else None,
                     CANVAS_W * (quiz.logo2_x_pct / 100.0), CANVAS_H * (quiz.logo2_y_pct / 100.0), 300, 130)

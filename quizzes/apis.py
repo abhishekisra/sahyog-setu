@@ -203,7 +203,11 @@ def generateCertificate(request):
 
     logo_size = 80
 
-    if quiz.logo_1 and os.path.exists(quiz.logo_1.path):
+    # 2026-12-04 (user): Uplift website's wide logo (no tagline) instead of the old round logo
+    from .cert_v2 import ULF_WIDE
+    if os.path.exists(ULF_WIDE):
+        p.drawImage(ImageReader(ULF_WIDE), 70, height-125, width=logo_size * 3.6 * 0.6, height=logo_size * 0.6, mask="auto")
+    elif quiz.logo_1 and os.path.exists(quiz.logo_1.path):
         logo = ImageReader(quiz.logo_1.path)
         p.drawImage(logo, 90, height-140, width=logo_size, height=logo_size, mask="auto")
 

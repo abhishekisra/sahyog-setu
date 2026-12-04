@@ -22,6 +22,7 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   .cert .c{ left:0; right:0; text-align:center; }
 
   .cert .logo{ width:22mm; height:22mm; object-fit:contain; }
+  .cert .ulfwide{ display:block; height:12mm; width:auto; margin:0 auto 0.4mm; }
   .cert .org .n{ font-family:var(--serif); font-weight:600; font-size:6mm; letter-spacing:.2em; color:var(--g1); line-height:1.1; }
   .cert .org .s{ font-size:2.4mm; letter-spacing:.2em; color:#4f5d56; margin-top:1.8mm; font-weight:600; text-transform:uppercase; }
   .cert .org .r{ font-family:var(--serif); font-style:italic; font-size:3.4mm; color:#5d6b64; margin-top:1mm; }
@@ -62,10 +63,9 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
 
   {% if c_logo_left %}<img class="abs wm" style="left:93.5mm; top:52mm" src="{{ c_logo_left }}" alt="">{% endif %}
 
-  {% if c_logo_left %}<img class="abs logo" style="left:33mm; top:19mm" src="{{ c_logo_left }}" alt="Uplift Live Foundation">{% endif %}
   {% if c_logo_right %}<img class="abs logo" style="right:33mm; top:19mm" src="{{ c_logo_right }}" alt="Sahyog Setu">{% endif %}
-  <div class="abs c org" style="top:20mm">
-    <div class="n">UPLIFT LIVE FOUNDATION</div>
+  <div class="abs c org" style="top:12.5mm">
+    {% if c_ulf_wide %}<img class="ulfwide" src="{{ c_ulf_wide }}" alt="Uplift Live Foundation">{% else %}<div class="n">UPLIFT LIVE FOUNDATION</div>{% endif %}
     <div class="s">ISO 9001:2015 Certified Organisation</div>
     <div class="r">A Registered Public Charitable Trust</div>
     <div class="a">78, 3rd Floor, Street No. 3, Jharoda Majra, Near Burari Police Station, Sant Nagar, Burari, North Delhi, Delhi &ndash; 110084</div>

@@ -26,6 +26,23 @@ VERIFY_BASE = "https://sahyogsetu.in/certificate/verify/"
 BROWSERS_PATH = "/opt/ms-playwright"
 
 
+# 2026-12-04 (user: "certificate aur baaki jagah bhi Uplift ka website wala logo aur same text"): the wide
+# website logo (emblem | UPLIFT LIVE / FOUNDATION, no tagline) heads every certificate; the emblem is the
+# faint watermark. Files copied from the website (ulf-site static/uploads/brand, -nt versions), resized.
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets")
+ULF_WIDE = os.path.join(ASSETS, "ulf-logo-wide-green-nt.png")
+ULF_EMBLEM = os.path.join(ASSETS, "ulf-emblem.png")
+ULF_WIDE_WHITE = os.path.join(ASSETS, "ulf-logo-wide-white-nt.png")
+
+
+def path_data_uri(path):
+    try:
+        with open(path, "rb") as fh:
+            return "data:image/png;base64," + base64.b64encode(fh.read()).decode()
+    except OSError:
+        return ""
+
+
 def _file_data_uri(field_file):
     if not field_file:
         return ""
@@ -89,7 +106,8 @@ def certificate_context(attempt, display_name):
         "c_id": cert_id,
         "c_verify_text": "sahyogsetu.in/certificate/verify/" + cert_id,
         "c_qr": _qr_data_uri(verify_url) if cert_id else "",
-        "c_logo_left": _file_data_uri(quiz.logo_1),
+        "c_logo_left": path_data_uri(ULF_EMBLEM),
+        "c_ulf_wide": path_data_uri(ULF_WIDE),
         "c_logo_right": _file_data_uri(quiz.logo_2),
         "c_sig1": _file_data_uri(quiz.authority1_sign_image),
         "c_sig2": _file_data_uri(quiz.authority2_sign_image),
@@ -196,6 +214,7 @@ def render_story_jpeg(attempt, display_name, quiz_url, quality=90):
     ctx = certificate_context(attempt, display_name)
     ctx["s_cert_img"] = "data:image/jpeg;base64," + base64.b64encode(cert_jpeg).decode()
     ctx["s_qr"] = _qr_data_uri(quiz_url)
+    ctx["s_ulf_white"] = path_data_uri(ULF_WIDE_WHITE)
     html = render_to_string("custom_admin/quizzes/_cert_story.html", ctx)
     return _cached(attempt.id, f"story-q{quality}", html, "jpg",
                    lambda: _shoot(html, ".story", {"width": 1080, "height": 1920}, 1, quality,

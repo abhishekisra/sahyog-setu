@@ -399,7 +399,7 @@ def _position(rank, n_groups):
 
 
 def certificate_context_group(show, g):
-    from .cert_v2 import VERIFY_BASE, _file_data_uri, _qr_data_uri, _role
+    from .cert_v2 import ULF_EMBLEM, ULF_WIDE, VERIFY_BASE, _file_data_uri, _qr_data_uri, _role, path_data_uri
     quiz = show.quiz
     rank = next(r for r, i, s in ranking(show) if i == g)
     position, grade = _position(rank, len(show.groups))
@@ -424,7 +424,8 @@ def certificate_context_group(show, g):
         "c_id": cid,
         "c_verify_text": "sahyogsetu.in/certificate/verify/" + cid,
         "c_qr": _qr_data_uri(VERIFY_BASE + cid + "/"),
-        "c_logo_left": _file_data_uri(quiz.logo_1),
+        "c_logo_left": path_data_uri(ULF_EMBLEM),
+        "c_ulf_wide": path_data_uri(ULF_WIDE),
         "c_logo_right": _file_data_uri(quiz.logo_2),
         "c_sig1": _file_data_uri(quiz.authority1_sign_image),
         "c_sig2": _file_data_uri(quiz.authority2_sign_image),

@@ -24,6 +24,7 @@
   .top{ position:absolute; top:120px; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:28px; }
   .top img{ width:118px; height:118px; object-fit:contain; border-radius:50%; background:#fff; padding:6px; box-shadow:0 8px 24px rgba(0,0,0,.35); }
   .brand{ font-family:'Cinzel',serif; font-weight:700; letter-spacing:.22em; font-size:34px; color:#fff; line-height:1.15; }
+  .top .brand img.ulfw{ display:block; width:auto; height:64px; margin:12px auto 0; border-radius:0; background:none; padding:0; box-shadow:none; }
   .brand small{ display:block; font-family:'Montserrat',sans-serif; font-weight:600; letter-spacing:.38em; font-size:15px; color:var(--gold-hi); margin-top:8px; }
 
   .kicker{ position:absolute; top:300px; left:0; right:0; font-family:'Cinzel',serif; font-weight:700; letter-spacing:.32em; font-size:30px; color:var(--gold-hi); }
@@ -65,9 +66,8 @@
   <div class="line"></div><div class="line2"></div>
 
   <div class="top">
-    {% if c_logo_left %}<img src="{{ c_logo_left }}" alt="">{% endif %}
-    <div class="brand">SAHYOG SETU<small>UPLIFT LIVE FOUNDATION</small></div>
-    {% if c_logo_right %}<img src="{{ c_logo_right }}" alt="">{% endif %}
+    <div class="brand">SAHYOG SETU{% if s_ulf_white %}<img class="ulfw" src="{{ s_ulf_white }}" alt="Uplift Live Foundation">{% else %}<small>UPLIFT LIVE FOUNDATION</small>{% endif %}</div>
+    {% if c_logo_right and not s_ulf_white %}<img src="{{ c_logo_right }}" alt="">{% endif %}
   </div>
 
   <div class="kicker">CERTIFICATE EARNED</div>
