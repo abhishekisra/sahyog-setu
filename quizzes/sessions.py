@@ -1,0 +1,365 @@
+"""Quiz sessions for every trainer (user 2026-12-04: "quiz session har trainer use kar sake").
+
+Trainer: "Start a quiz session" -> one screen with a QR code and a short code -> participants join from their
+own phone without login (name + mobile only) -> the trainer sees who joined and who finished, live, and the
+topic-wise result with improvement points as soon as answers come in.
+
+Every attempt made through a session is tied to the session's Training (so the trainer report, the email
+report and Insights 360 all count it). The participant gets a separate light account for this session only
+(no password, no mobile on the account) -- it can never clash with or open a real Sahyog Setu login. Only a
+salted hash and the last 4 digits of the mobile are stored.
+"""
+import hashlib
+import hmac
+import random
+import re
+import secrets
+from datetime import timedelta
+from io import BytesIO
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import get_user_model, login
+from django.core.cache import cache
+from django.db import IntegrityError, transaction
+from django.db.models import Count
+from django.http import HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from .models import QuestionResponse, QuizAttempt, Quizzes, QuizSession, SessionParticipant, Training
+
+SESSION_HOURS = 12
+MAX_PEOPLE = 300
+GUEST_PREFIX = "qs-"
+
+
+# ---------------------------------------------------------------- helpers
+def _can_start(user):
+    return user.is_authenticated and (getattr(user, "user_type", 0) in (1, 3) or user.is_staff or user.is_superuser)
+
+
+def _owner_ok(user, s):
+    return user.is_authenticated and (s.started_by_id == user.id or user.is_staff or user.is_superuser
+                                      or getattr(user, "user_type", 0) == 1)
+
+
+def _ip_hash(request):
+    ip = (request.META.get("HTTP_X_REAL_IP") or request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0]
+          or request.META.get("REMOTE_ADDR") or "").strip()
+    return hashlib.sha256((settings.SECRET_KEY[:16] + ip).encode()).hexdigest()[:32] if ip else "noip"
+
+
+def _mobile_hash(session_id, mobile):
+    return hmac.new(settings.SECRET_KEY.encode(), f"{session_id}:{mobile}".encode(), hashlib.sha256).hexdigest()
+
+
+def _new_code(quiz):
+    letters = re.sub(r"[^A-Z]", "", (quiz.title or "").upper())
+    words = [w for w in re.split(r"\W+", (quiz.title or "").upper()) if w and w not in ("AND", "THE", "OF", "FOR", "QUIZ")]
+    pre = (words[0][:3] if words else letters[:3]) or "SS"
+    for _ in range(30):
+        code = f"{pre}-{random.randint(1000, 9999)}"
+        if not QuizSession.objects.filter(code=code).exists():
+            return code
+    return f"{pre}-{secrets.token_hex(3).upper()}"
+
+
+def _join_url(request, s):
+    return request.build_absolute_uri(reverse("quiz_session_join", kwargs={"code": s.code}))
+
+
+def _languages(quiz):
+    from .views import available_languages_for
+    return available_languages_for(quiz)[0]
+
+
+def _t(msg, lang):
+    from languages.templatetags.ui import ui_text
+    return ui_text(msg, lang or "en")
+
+
+def _geo():
+    from states.models import District, States
+    return {"states": [{"id": x.id, "name": x.state} for x in States.objects.order_by("state")],
+            "districts": [{"id": d.id, "s": d.state_id, "name": d.name} for d in District.objects.order_by("name")]}
+
+
+# ---------------------------------------------------------------- trainer: start
+def session_new(request):
+    if not _can_start(request.user):
+        messages.error(request, "Please log in as a trainer to start a quiz session.")
+        return redirect(f"{reverse('trainer_login')}?next={reverse('quiz_session_new')}")
+    quizzes = list(Quizzes.objects.filter(status=True).order_by("title"))
+    mine = list(Training.objects.filter(trainer=request.user).select_related("quiz").order_by("-created_at"))
+    error = ""
+    form = request.POST if request.method == "POST" else {"quiz": request.GET.get("quiz", ""),
+                                                            "training": request.GET.get("training", "")}
+    if request.method == "POST":
+        try:
+            s = _create_session(request, quizzes)
+            return redirect("quiz_session_live", pk=s.pk)
+        except ValueError as e:
+            error = str(e)
+    recent = (QuizSession.objects.filter(started_by=request.user).select_related("quiz", "training")
+              .annotate(n=Count("participants")).order_by("-created_at")[:10])
+    return render(request, "custom_admin/quizzes/session_new.html", {
+        "quizzes": quizzes, "mine": mine, "error": error, "form": form, "geo": _geo(), "recent": recent,
+        "langs": {q.id: [{"code": l["code"], "name": l["name"], "native": l["native_name"]} for l in _languages(q)] for q in quizzes},
+        "is_trainer": getattr(request.user, "user_type", 0) == 3,
+    })
+
+
+def _create_session(request, quizzes):
+    from states.models import District, States
+    p = request.POST
+    try:
+        quiz = next(q for q in quizzes if str(q.id) == p.get("quiz"))
+    except StopIteration:
+        raise ValueError("Please choose the quiz.")
+    if not quiz.is_live:
+        raise ValueError("This quiz is not open right now. Please choose another quiz.")
+    st = States.objects.filter(id=p.get("state") or 0).first() if (p.get("state") or "").isdigit() else None
+    if not st:
+        raise ValueError("Please choose the state.")
+    di = District.objects.filter(id=p.get("district") or 0, state=st).first() if (p.get("district") or "").isdigit() else None
+    if not di:
+        raise ValueError("Please choose the district.")
+    village = " ".join((p.get("village") or "").split())[:120]
+    tr_val = p.get("training") or "new"
+    if tr_val != "new":
+        training = Training.objects.filter(id=int(tr_val) if tr_val.isdigit() else 0, quiz=quiz).first()
+        if not training or not (training.trainer_id == request.user.id or request.user.is_staff
+                                or getattr(request.user, "user_type", 0) == 1):
+            raise ValueError("Please choose one of your trainings for this quiz, or 'New training'.")
+    else:
+        name = " ".join((p.get("training_name") or "").split())[:200]
+        if not name:
+            from zoneinfo import ZoneInfo
+            name = f"{quiz.title} — {village or di.name}, {timezone.localtime(timezone.now(), ZoneInfo('Asia/Kolkata')).strftime('%d %b %Y')}"
+        training = Training.objects.create(quiz=quiz, trainer=request.user, name=name)
+    langs = {l["code"] for l in _languages(quiz)}
+    lang = p.get("lang") if p.get("lang") in langs else "en"
+    return QuizSession.objects.create(
+        quiz=quiz, training=training, started_by=request.user, code=_new_code(quiz), lang=lang,
+        state=st, district=di, village=village, closes_at=timezone.now() + timedelta(hours=SESSION_HOURS))
+
+
+# ---------------------------------------------------------------- trainer: live screen
+def session_live(request, pk):
+    s = get_object_or_404(QuizSession.objects.select_related("quiz", "training", "district", "state"), pk=pk)
+    if not _owner_ok(request.user, s):
+        messages.error(request, "Please log in as the trainer of this session.")
+        return redirect("trainer_login")
+    return render(request, "custom_admin/quizzes/session_live.html", {
+        "s": s, "join_url": _join_url(request, s), "question_count": s.quiz.questions_per_attempt,
+    })
+
+
+def session_qr(request, pk):
+    s = get_object_or_404(QuizSession, pk=pk)
+    if not _owner_ok(request.user, s):
+        return HttpResponse(status=403)
+    from reportlab.graphics.barcode.qr import QrCodeWidget
+    from PIL import Image, ImageDraw
+    w = QrCodeWidget(_join_url(request, s))
+    w.qr.make()
+    m, n = w.qr.modules, w.qr.moduleCount
+    scale, border = 12, 3
+    size = (n + border * 2) * scale
+    img = Image.new("RGB", (size, size), "white")
+    d = ImageDraw.Draw(img)
+    for r in range(n):
+        for c in range(n):
+            if m[r][c]:
+                x, y = (c + border) * scale, (r + border) * scale
+                d.rectangle([x, y, x + scale - 1, y + scale - 1], fill="black")
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    resp = HttpResponse(buf.getvalue(), content_type="image/png")
+    resp["Cache-Control"] = "private, max-age=3600"
+    return resp
+
+
+def _attempts(s):
+    users = list(s.participants.values_list("user_id", flat=True))
+    return QuizAttempt.objects.filter(user_id__in=users or [0], quiz=s.quiz, training=s.training, is_demo=False)
+
+
+def session_report(s):
+    """Topic-wise result of this session's finished attempts against all participants of the quiz."""
+    from . import insights as I
+    done_ids = list(_attempts(s).filter(completed_at__isnull=False).values_list("id", flat=True))
+    if not done_ids:
+        return None
+    ev, attempts, _, _ = I._events(attempt_ids=done_ids)
+    qmap = I._questions({e["q"] for e in ev})
+    topics = I.topic_table(ev, qmap)
+    bev, _, _, _ = I._events(quiz_id=s.quiz_id)
+    base_rows = I.topic_table(bev, I._questions({e["q"] for e in bev}))
+    base = {t["topic"]: t["pct"] for t in base_rows}
+    bn, bo = sum(t["n"] for t in base_rows), sum(t["ok"] for t in base_rows)
+    for t in topics:
+        t["avg"] = base.get(t["topic"])
+        t["action"] = I.action_line(t)
+    n = len(ev)
+    ok = sum(e["ok"] for e in ev)
+    pct = I._pct(ok, n)
+    passed = sum(1 for a in attempts if a["passed"])
+    tips = []
+    weak = [t for t in topics if t["level"] == "weak"]
+    for t in weak[:3]:
+        tips.append(f"Explain \"{t['topic']}\" again before the group leaves: only {t['pct']}% right."
+                    + (f" Many chose \"{t['worst']['top_wrong']}\"; the right answer is \"{t['worst']['right']}\"."
+                       if t["worst"].get("top_wrong") else ""))
+    rv = [t for t in topics if t["level"] == "revise"]
+    if rv:
+        tips.append("Quick recap (2 minutes each): " + ", ".join(t["topic"] for t in rv[:4]) + ".")
+    if not weak and not rv and topics:
+        tips.append("All topics are well understood. Congratulate the group and move to the next module.")
+    return {"people": len(attempts), "answers": n, "pct": pct, "base_pct": I._pct(bo, bn),
+            "passed": passed, "pass_pct": I._pct(passed, len(attempts)),
+            "topics": [{"topic": t["topic"], "n": t["n"], "pct": t["pct"], "avg": t["avg"], "level": t["level"],
+                        "label": t["label"], "action": t["action"]} for t in topics], "tips": tips}
+
+
+def session_live_json(request, pk):
+    s = get_object_or_404(QuizSession.objects.select_related("quiz", "training"), pk=pk)
+    if not _owner_ok(request.user, s):
+        return JsonResponse({"ok": False}, status=403)
+    parts = list(s.participants.order_by("joined_at").values("user_id", "name", "mobile_last4", "joined_at"))
+    att = {a["user_id"]: a for a in _attempts(s).values("id", "user_id", "completed_at", "percentage", "passed",
+                                                          "total_questions")}
+    answered = dict(QuestionResponse.objects.filter(attempt_id__in=[a["id"] for a in att.values()] or [0])
+                    .values("attempt_id").annotate(n=Count("id")).values_list("attempt_id", "n"))
+    per = s.quiz.questions_per_attempt or 10
+    rows, joined, playing, done = [], len(parts), 0, 0
+    for p in parts:
+        a = att.get(p["user_id"])
+        if a and a["completed_at"]:
+            done += 1
+            st, pct = "done", round(a["percentage"] or 0)
+        elif a:
+            playing += 1
+            st, pct = "playing", None
+        else:
+            st, pct = "joined", None
+        rows.append({"name": p["name"], "last4": p["mobile_last4"], "status": st, "pct": pct,
+                     "passed": bool(a and a["passed"]),
+                     "progress": answered.get(a["id"], 0) if a else 0, "of": (a and a["total_questions"]) or per})
+    return JsonResponse({"ok": True, "open": s.is_open, "joined": joined, "playing": playing, "done": done,
+                         "rows": rows, "report": session_report(s) if done else None})
+
+
+@require_POST
+def session_close(request, pk):
+    s = get_object_or_404(QuizSession, pk=pk)
+    if not _owner_ok(request.user, s):
+        return HttpResponse(status=403)
+    if request.POST.get("reopen") == "1":
+        s.closed = False
+        s.closes_at = max(s.closes_at, timezone.now() + timedelta(hours=2))
+    else:
+        s.closed = True
+    s.save(update_fields=["closed", "closes_at"])
+    return redirect("quiz_session_live", pk=s.pk)
+
+
+# ---------------------------------------------------------------- participant: join
+def session_enter(request):
+    """Type the code shown by the trainer."""
+    code = re.sub(r"[^A-Z0-9-]", "", (request.GET.get("code") or "").upper())
+    if code:
+        if "-" not in code and len(code) > 4:
+            code = code[:-4] + "-" + code[-4:]
+        if QuizSession.objects.filter(code=code).exists():
+            return redirect("quiz_session_join", code=code)
+        lg = request.GET.get("lang") or "hi"
+        return render(request, "custom_admin/quizzes/session_join.html", {"enter": True, "lang": lg, "code": code,
+                      "error": _t("This code was not found. Please check it with your trainer.", lg)})
+    return render(request, "custom_admin/quizzes/session_join.html", {"enter": True, "lang": request.GET.get("lang") or "hi"})
+
+
+def session_join(request, code):
+    s = QuizSession.objects.select_related("quiz", "training", "training__trainer", "district", "state").filter(
+        code=code.upper()).first()
+    if not s:
+        return render(request, "custom_admin/quizzes/session_join.html", {"enter": True, "lang": "hi", "code": code,
+                      "error": _t("This code was not found. Please check it with your trainer.", "hi")}, status=404)
+    langs = _languages(s.quiz)
+    lang_codes = {l["code"] for l in langs}
+    show_lang = request.POST.get("lang") or request.GET.get("lang") or s.lang
+    show_lang = show_lang if show_lang in lang_codes else "en"
+    ctx = {"s": s, "langs": langs, "form": {"lang": show_lang}, "lang": show_lang,
+           "trainer": (s.training.trainer.get_full_name() or getattr(s.training.trainer, "name", "") or "").strip()}
+    if not s.is_open:
+        ctx["error"] = _t("This quiz session has ended. Please ask your trainer for a new code.", ctx["lang"])
+        ctx["closed"] = True
+        return render(request, "custom_admin/quizzes/session_join.html", ctx)
+    u = request.user
+    if u.is_authenticated and not u.username.startswith(GUEST_PREFIX) and getattr(u, "user_type", 2) != 2:
+        ctx["error"] = _t("This phone is logged in as a trainer or admin. Please open the link in another browser "
+                          "or a private tab, or log out first.", ctx["lang"])
+        ctx["blocked"] = True
+        return render(request, "custom_admin/quizzes/session_join.html", ctx)
+    if request.method != "POST":
+        return render(request, "custom_admin/quizzes/session_join.html", ctx)
+
+    p = request.POST
+    name = " ".join((p.get("name") or "").split())[:120]
+    mobile = re.sub(r"\D", "", p.get("mobile") or "")[-10:]
+    gender = p.get("gender") if p.get("gender") in ("female", "male", "other") else None
+    try:
+        age = int(p.get("age") or 0) or None
+    except ValueError:
+        age = None
+    lang = p.get("lang") if p.get("lang") in lang_codes else s.lang
+    ctx["form"] = {"name": name, "mobile": mobile, "gender": gender or "", "age": age or "", "lang": lang}
+    err = ""
+    if len(name) < 2:
+        err = "Please write your full name. It is printed on your certificate."
+    elif not re.fullmatch(r"[6-9]\d{9}", mobile):
+        err = "Please enter a 10-digit mobile number."
+    elif age is not None and not 8 <= age <= 100:
+        err = "Please enter your age in years (8 to 100), or leave it empty."
+    elif not p.get("consent"):
+        err = "Please tick the box to agree, then press Start."
+    if err:
+        ctx["error"] = _t(err, ctx["lang"])
+        return render(request, "custom_admin/quizzes/session_join.html", ctx)
+
+    mh = _mobile_hash(s.id, mobile)
+    part = SessionParticipant.objects.filter(session=s, mobile_hash=mh).select_related("user").first()
+    if not part:
+        if s.participants.count() >= MAX_PEOPLE:
+            ctx["error"] = _t("This session is full. Please ask your trainer.", ctx["lang"])
+            return render(request, "custom_admin/quizzes/session_join.html", ctx)
+        rk = f"qsjoin:{s.id}:{_ip_hash(request)}"
+        n = cache.get(rk, 0)
+        if n >= 120:
+            ctx["error"] = _t("Too many people joined from this network in a short time. Please wait a few minutes.", ctx["lang"])
+            return render(request, "custom_admin/quizzes/session_join.html", ctx)
+        cache.set(rk, n + 1, 600)
+        U = get_user_model()
+        try:
+            with transaction.atomic():
+                user = U(username=f"{GUEST_PREFIX}{s.id}-{secrets.token_hex(4)}", user_type=2, first_name=name[:150],
+                         name=name, gender=gender, age=age, state=s.state, district=s.district,
+                         consent_accepted_at=timezone.now())
+                user.set_unusable_password()
+                user.save()
+                part = SessionParticipant.objects.create(session=s, user=user, name=name, mobile_hash=mh,
+                                                         mobile_last4=mobile[-4:])
+        except IntegrityError:
+            part = SessionParticipant.objects.filter(session=s, mobile_hash=mh).select_related("user").first()
+            if not part:
+                ctx["error"] = _t("Please press Start again.", ctx["lang"])
+                return render(request, "custom_admin/quizzes/session_join.html", ctx)
+    user = part.user
+    if not (request.user.is_authenticated and request.user.id == user.id):
+        login(request, user, backend="accounts.EmailBackEnd.EmailBackEnd")
+    from .views import _source_session_key
+    request.session[_source_session_key(s.quiz_id)] = "session"
+    return redirect(reverse("quiz_take", kwargs={"quiz_id": s.quiz_id}) + f"?lang={lang}&training={s.training_id}")

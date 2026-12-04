@@ -515,3 +515,45 @@ class TrainerReportMail(models.Model):
     training = models.OneToOneField(Training, on_delete=models.CASCADE, related_name="report_mail")
     sent_at = models.DateTimeField()
     answers_covered = models.PositiveIntegerField(default=0)
+
+
+class QuizSession(models.Model):
+    """2026-12-04 (user: "quiz session har trainer use kar sake"): a trainer starts a session for one training,
+    shows a QR code / short code, participants join from their phone WITHOUT login (name + mobile), and the
+    trainer sees live progress and the topic-wise result on one screen. Every attempt is tied to the training,
+    so the trainer report and Insights 360 count it."""
+    quiz = models.ForeignKey(Quizzes, on_delete=models.PROTECT, related_name="sessions")
+    training = models.ForeignKey(Training, on_delete=models.PROTECT, related_name="sessions")
+    started_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="quiz_sessions")
+    code = models.CharField(max_length=12, unique=True)
+    lang = models.CharField(max_length=10, default="en")
+    state = models.ForeignKey("states.States", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    district = models.ForeignKey("states.District", on_delete=models.PROTECT, null=True, blank=True, related_name="+")
+    village = models.CharField(max_length=120, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    closes_at = models.DateTimeField()
+    closed = models.BooleanField(default=False)
+
+    @property
+    def is_open(self):
+        from django.utils import timezone
+        return not self.closed and timezone.now() < self.closes_at
+
+    def __str__(self):
+        return f"{self.code} ({self.quiz.title})"
+
+
+class SessionParticipant(models.Model):
+    """One person who joined a QuizSession. Only a salted hash and the last 4 digits of the mobile are kept
+    (to let the same person rejoin), never the full number. user = a separate light participant account
+    made for this session (no password, no mobile on the account), so it can never clash with or open a
+    real Sahyog Setu login."""
+    session = models.ForeignKey(QuizSession, on_delete=models.CASCADE, related_name="participants")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    name = models.CharField(max_length=120)
+    mobile_hash = models.CharField(max_length=64)
+    mobile_last4 = models.CharField(max_length=4, blank=True, default="")
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = [("session", "mobile_hash")]

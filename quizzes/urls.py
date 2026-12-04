@@ -4,6 +4,7 @@ from . import group_show
 from . import weak_topics
 from . import trainer_accounts
 from . import insights
+from . import sessions
 
 urlpatterns = [
     path('quizzes/', views.QuizListView.as_view(), name='quiz_list'),
@@ -42,6 +43,14 @@ urlpatterns = [
     path('trainer/logout/', views.trainer_logout, name='trainer_logout'),
     path('trainer/', views.trainer_dashboard, name='trainer_dashboard'),
     path('trainer/training/<int:pk>/weak-topics/', weak_topics.training_weak_topics, name='trainer_weak_topics'),
+    # 2026-12-04 quiz sessions: trainer QR/code -> participants join without login -> live screen + instant report
+    path('trainer/session/new/', sessions.session_new, name='quiz_session_new'),
+    path('trainer/session/<int:pk>/', sessions.session_live, name='quiz_session_live'),
+    path('trainer/session/<int:pk>/live/', sessions.session_live_json, name='quiz_session_live_json'),
+    path('trainer/session/<int:pk>/qr.png', sessions.session_qr, name='quiz_session_qr'),
+    path('trainer/session/<int:pk>/close/', sessions.session_close, name='quiz_session_close'),
+    path('quiz/join/', sessions.session_enter, name='quiz_session_enter'),
+    path('quiz/join/<str:code>/', sessions.session_join, name='quiz_session_join'),
     path('trainer/signup/', trainer_accounts.trainer_signup, name='trainer_signup'),
     path('trainer/approval/', trainer_accounts.trainer_application_decide, name='trainer_application_decide'),
     path('trainer/training/add/', trainer_accounts.trainer_add_training, name='trainer_add_training'),

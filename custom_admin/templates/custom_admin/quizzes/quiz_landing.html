@@ -136,6 +136,7 @@
           </div>
           {% endif %}
         </div>
+        <p class="sq-join-code">{% ui "Have a code from your trainer?" %} <a href="/quiz/join/?lang={{ lang }}">{% ui "Join here" %}</a></p>
         {% endif %}
         {% if quiz.leaderboard_public %}
         <p class="sq-land-leaderboard"><a href="{% url 'quiz_leaderboard' quiz.id %}">{% ui "View Leaderboard" %}</a></p>
@@ -315,5 +316,7 @@
   .sq-choice .sq-btn{ display:block; text-align:center; width:100%; }
   .sq-choice .sq-training-ask{ margin:0 0 12px; }
   .sq-btn--group{ margin-top:auto; background:linear-gradient(180deg,#2f9e63,#1b6b43) !important; color:#fff !important; }
+  .sq-join-code{ text-align:center; font-size:14px; color:var(--ink-soft); margin:-4px 0 16px; }
+  .sq-join-code a{ color:#1a8a4f; font-weight:700; }
 </style>
 {% endblock %}

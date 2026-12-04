@@ -58,6 +58,7 @@
     <div class="col-md-7"><div class="page-header-title"><h5 class="m-b-10" style="color:#1f2937">Quiz Insights 360</h5></div>
       <p class="muted mb-0">Which topics people know well, where knowledge is low, what to teach next and how each training did.</p></div>
     <div class="col-md-5 text-md-right">
+      <a href="{% url 'quiz_session_new' %}" class="btn btn-primary btn-sm">Start a quiz session</a>
       <a href="{% url 'quiz_analytics' %}" class="btn btn-outline-primary btn-sm">Quiz Analytics</a>
       <a href="?{{ query }}{% if query %}&{% endif %}format=csv" class="btn btn-outline-primary btn-sm"><i class="feather icon-download"></i> Topic CSV</a>
     </div>

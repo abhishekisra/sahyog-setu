@@ -81,7 +81,16 @@
     {% if messages %}{% for m in messages %}<div class="td-card" style="padding:12px 16px;{% if m.tags == 'error' %}border-color:#e3a59c;color:#9b2c1f{% else %}border-color:#a9d8bd;color:#14663b{% endif %}">{{ m }}</div>{% endfor %}{% endif %}
     {% if no_email %}<div class="td-card" style="padding:12px 16px;border-color:#e8d39a">Your account has no email address, so training reports cannot be emailed to you. Please ask Sahyog Setu to add your email.</div>{% endif %}
 
-    <details class="td-card" {% if not rows %}open{% endif %}>
+    <div class="td-card" style="background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+      <div><div style="font-family:Fraunces,serif;font-size:19px;font-weight:700">Run a quiz in your training</div>
+        <div style="font-size:14px;color:rgba(255,255,255,.85);max-width:520px">Show a QR code. Participants join from their own phone with no login, and you see who finished and the topic-wise result live.</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a href="{% url 'quiz_session_new' %}" class="td-logout" style="background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#10231a;border:0;font-weight:800;font-size:15px;padding:11px 18px">Start a quiz session →</a>
+        <a href="{% url 'group_show_home' %}" class="td-logout" style="color:#fff;border-color:rgba(255,255,255,.4);padding:11px 16px">Few phones? Group Quiz Show</a>
+      </div>
+    </div>
+
+    <details class="td-card">
       <summary style="cursor:pointer;font-weight:700;font-size:15px">+ Add a training</summary>
       <p class="td-sub" style="margin:8px 0 12px">Add each training you conduct. Participants choose it before they start the quiz, and you then get its report.</p>
       <form method="post" action="{% url 'trainer_add_training' %}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end">
@@ -95,7 +104,7 @@
     </details>
 
     {% if not rows %}
-    <div class="td-empty">No training added yet. Use “Add a training” above.</div>
+    <div class="td-empty">No training yet. Press “Start a quiz session” above; the training is created for you.</div>
     {% endif %}
 
     {% for row in rows %}
@@ -105,7 +114,8 @@
           <div class="td-card-title">{{ row.training.name }}</div>
           <div class="td-card-quiz">{{ row.training.quiz.title }}</div>
         </div>
-        <a href="{% url 'trainer_weak_topics' row.training.pk %}" class="td-logout">Weak topics report →</a>
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><a href="{% url 'quiz_session_new' %}?quiz={{ row.training.quiz_id }}&training={{ row.training.pk }}" class="td-logout" style="color:#14663b;border-color:#a9d8bd;font-weight:700">Start session</a>
+        <a href="{% url 'trainer_weak_topics' row.training.pk %}" class="td-logout">Weak topics report →</a></span>
       </div>
 
       <div class="td-stats">

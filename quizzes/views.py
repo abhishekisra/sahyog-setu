@@ -812,7 +812,7 @@ def download_question_template(request):
 # PARTICIPANT QUIZ FLOW
 # ======================================================================
 
-ALLOWED_SOURCES = {"whatsapp", "sms", "facebook", "email", "qr", "story", "direct"}
+ALLOWED_SOURCES = {"whatsapp", "sms", "facebook", "email", "qr", "story", "direct", "session"}  # session: 2026-12-04 trainer quiz session
 
 
 def clean_source(raw):

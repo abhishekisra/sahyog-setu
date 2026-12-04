@@ -57,7 +57,7 @@ LANG_NAMES = {"en": "English", "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "gu
               "bn": "Bengali", "pa": "Punjabi", "kn": "Kannada", "ml": "Malayalam", "or": "Odia"}
 
 
-def _events(quiz_id=None, training_id=None, trainer_id=None, date_from=None, date_to=None):
+def _events(quiz_id=None, training_id=None, trainer_id=None, date_from=None, date_to=None, attempt_ids=None):
     """Every answer as a small dict. Also returns the attempt rows (for score / pass / completion)."""
     att = QuizAttempt.objects.filter(completed_at__isnull=False, is_demo=False)
     if quiz_id:
@@ -70,6 +70,8 @@ def _events(quiz_id=None, training_id=None, trainer_id=None, date_from=None, dat
         att = att.filter(completed_at__date__gte=date_from)
     if date_to:
         att = att.filter(completed_at__date__lte=date_to)
+    if attempt_ids is not None:
+        att = att.filter(id__in=list(attempt_ids) or [0])
     attempts = {a["id"]: a for a in att.values(
         "id", "quiz_id", "training_id", "training__trainer_id", "percentage", "passed", "language",
         "user__gender", "user__age", "user__state__state", "training_other_text", "total_questions", "score")}
@@ -91,6 +93,8 @@ def _events(quiz_id=None, training_id=None, trainer_id=None, date_from=None, dat
                     "age": _age_band(a["user__age"]),
                     "lang": LANG_NAMES.get(a["language"] or "en", (a["language"] or "en").upper()),
                 })
+    if attempt_ids is not None:       # a quiz session: individual answers only
+        return ev, list(attempts.values()), [], 0
     shows = GroupQuizShow.objects.filter(finished_at__isnull=False)
     if quiz_id:
         shows = shows.filter(quiz_id=quiz_id)

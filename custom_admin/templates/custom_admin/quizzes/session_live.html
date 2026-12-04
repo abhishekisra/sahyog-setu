@@ -1,0 +1,128 @@
+{% load tz %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>{{ s.code }} — Quiz session — Sahyog Setu</title>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
+<style>
+  :root{--bg:#f7f5ef;--ink:#17281f;--soft:rgba(23,40,31,.65);--faint:rgba(23,40,31,.45);--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(20,48,31,.12);--green:#1a8a4f;--red:#c0392b;--amber:#d4a017}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  header b{font-family:'Fraunces',serif;font-size:17px}
+  .hbtn{font:inherit;font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 14px;border-radius:99px;background:#fff;cursor:pointer}
+  .wrap{max-width:1200px;margin:0 auto;padding:18px 16px 60px;display:grid;grid-template-columns:400px 1fr;gap:18px}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+  .join{text-align:center;background:linear-gradient(170deg,#1b4332,#2d6a4f);color:#fff;border:0}
+  .join h1{font-family:'Fraunces',serif;font-size:19px;margin:0 0 2px;color:#fff}
+  .join .sub{font-size:13.5px;color:rgba(255,255,255,.8)}
+  .qr{background:#fff;border-radius:16px;padding:10px;margin:14px auto 10px;width:min(300px,100%)}
+  .qr img{display:block;width:100%;height:auto}
+  .code{font-family:'Fraunces',serif;font-size:40px;font-weight:700;letter-spacing:2px;color:var(--gold-hi)}
+  .url{font-size:14px;color:rgba(255,255,255,.85)}
+  .state{display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 12px}
+  .open{background:#e2f4ea;color:#14663b}.shut{background:#fde8e6;color:#9b2c1f}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .k .n{font-family:'Fraunces',serif;font-size:30px;font-weight:700;line-height:1.1}
+  .k .l{font-size:12px;color:var(--soft)}
+  h2{font-family:'Fraunces',serif;font-size:17px;margin:0 0 10px}
+  .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;max-height:360px;overflow:auto}
+  .p{border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fcfbf7}
+  .p small{color:var(--faint)}
+  .tag{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+  .t-joined{background:#eef0ee;color:#4b5a51}.t-playing{background:#fdf3d8;color:#7a5d0c}.t-done{background:#e2f4ea;color:#14663b}.t-fail{background:#fde8e6;color:#9b2c1f}
+  .empty{color:var(--faint);font-size:14px;padding:12px 0}
+  .tips{background:linear-gradient(160deg,#fffdf4,#fbf3d6);border:1px solid rgba(201,162,39,.35);border-radius:14px;padding:12px 16px;margin-bottom:12px}
+  .tips ol{margin:0;padding-left:20px;font-size:14.5px;line-height:1.6}
+  .trow{display:grid;grid-template-columns:1.3fr 1.2fr 60px 110px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+  .trow:first-of-type{border-top:0}
+  .bar{height:8px;background:rgba(20,48,31,.08);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px}
+  .lvl{font-size:11.5px;font-weight:700;border-radius:99px;padding:2px 9px}
+  .weak{background:#fde8e6;color:#9b2c1f}.revise{background:#fdf3d8;color:#7a5d0c}.good{background:#e2f4ea;color:#14663b}.few{background:#eef0ee;color:#4b5a51}
+  .muted{color:var(--faint);font-size:12.5px}
+  @media print{header,.right,.noprint{display:none!important}.wrap{display:block}.join{background:#fff;color:#000}.join *{color:#000!important}.qr{width:420px}}
+</style>
+</head>
+<body>
+<header>
+  <b>Quiz session · {{ s.training.name }}</b>
+  <span style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="hbtn" onclick="window.print()">Print QR</button>
+    <a class="hbtn" href="{% url 'trainer_weak_topics' s.training_id %}">Full training report</a>
+    <form method="post" action="{% url 'quiz_session_close' s.pk %}" style="margin:0">{% csrf_token %}
+      {% if s.is_open %}<button class="hbtn" onclick="return confirm('Close this session? Nobody new can join.')">Close session</button>
+      {% else %}<input type="hidden" name="reopen" value="1"><button class="hbtn">Open again (2 hours)</button>{% endif %}
+    </form>
+    <a class="hbtn" href="{% url 'quiz_session_new' %}">New session</a>
+  </span>
+</header>
+<div class="wrap">
+  <section class="card join">
+    <h1>{{ s.quiz.title }}</h1>
+    <div class="sub">{% if s.village %}{{ s.village }}, {% endif %}{{ s.district.name }} · {{ question_count }} questions</div>
+    <div class="qr"><img src="{% url 'quiz_session_qr' s.pk %}" alt="QR code to join"></div>
+    <div class="sub">Scan with the phone camera, or open</div>
+    <div class="url"><b>sahyogsetu.in/quiz/join</b> and type</div>
+    <div class="code">{{ s.code }}</div>
+    <span class="state {% if s.is_open %}open{% else %}shut{% endif %}" id="stateTag">{% if s.is_open %}Open till {{ s.closes_at|timezone:"Asia/Kolkata"|date:"d M, H:i" }}{% else %}Closed{% endif %}</span>
+  </section>
+  <section class="right">
+    <div class="kpis">
+      <div class="k"><div class="n" id="kJoined">0</div><div class="l">Joined</div></div>
+      <div class="k"><div class="n" id="kPlaying">0</div><div class="l">Answering now</div></div>
+      <div class="k"><div class="n" id="kDone" style="color:#14663b">0</div><div class="l">Finished</div></div>
+      <div class="k"><div class="n" id="kPct">–</div><div class="l">Answers correct</div></div>
+    </div>
+    <div class="card" style="margin-bottom:14px">
+      <h2>Participants <span class="muted" id="upd"></span></h2>
+      <div class="people" id="people"><div class="empty">Waiting for people to join… Show the QR code.</div></div>
+    </div>
+    <div class="card" id="repCard">
+      <h2>Result by topic</h2>
+      <div id="rep"><div class="empty">The result appears here as soon as the first person finishes.</div></div>
+    </div>
+  </section>
+</div>
+<script>
+(function(){
+  var URL_ = "{% url 'quiz_session_live_json' s.pk %}";
+  function esc(t){ return String(t == null ? '' : t).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function col(p){ return p == null ? '#b8bec7' : p < 60 ? '#c0392b' : p < 80 ? '#d4a017' : '#1a8a4f'; }
+  function draw(d){
+    document.getElementById('kJoined').textContent = d.joined;
+    document.getElementById('kPlaying').textContent = d.playing;
+    document.getElementById('kDone').textContent = d.done;
+    document.getElementById('kPct').textContent = d.report ? d.report.pct + '%' : '–';
+    document.getElementById('upd').textContent = '· updated ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    var pe = document.getElementById('people');
+    pe.innerHTML = d.rows.length ? d.rows.map(function(r){
+      var tag = r.status === 'done' ? '<span class="tag ' + (r.passed ? 't-done' : 't-fail') + '">' + r.pct + '%</span>'
+              : r.status === 'playing' ? '<span class="tag t-playing">' + r.progress + ' / ' + r.of + '</span>'
+              : '<span class="tag t-joined">Joined</span>';
+      return '<div class="p"><span>' + esc(r.name) + '<br><small>…' + esc(r.last4) + '</small></span>' + tag + '</div>';
+    }).join('') : '<div class="empty">Waiting for people to join… Show the QR code.</div>';
+    var rp = document.getElementById('rep'), R = d.report;
+    if (!R) return;
+    rp.innerHTML = '<div class="tips"><b>What to do now</b><ol>' + R.tips.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol></div>' +
+      '<div class="muted" style="margin-bottom:6px">' + R.people + ' finished · ' + R.pct + '% correct' + (R.base_pct != null ? ' (all participants of this quiz: ' + R.base_pct + '%)' : '') + (R.pass_pct != null ? ' · ' + R.pass_pct + '% passed' : '') + '</div>' +
+      R.topics.map(function(t){
+        return '<div class="trow"><div><b>' + esc(t.topic) + '</b><br><span class="muted">' + t.n + ' answers</span></div>' +
+          '<div><div class="bar"><i style="width:' + (t.pct || 0) + '%;background:' + col(t.pct) + '"></i></div>' + (t.avg != null ? '<span class="muted">All participants: ' + t.avg + '%</span>' : '') + '</div>' +
+          '<div style="font-family:Fraunces,serif;font-size:19px;font-weight:700">' + (t.pct == null ? '–' : t.pct + '%') + '</div>' +
+          '<div><span class="lvl ' + t.level + '">' + esc(t.label) + '</span></div></div>';
+      }).join('');
+  }
+  var busy = false;
+  function tick(){ if (busy || document.hidden) return; busy = true;
+    fetch(URL_, {credentials: 'same-origin'}).then(function(r){ return r.json(); }).then(function(d){ if (d.ok) draw(d); })
+      .catch(function(){}).then(function(){ busy = false; }); }
+  tick(); setInterval(tick, 5000);
+  document.addEventListener('visibilitychange', tick);
+})();
+</script>
+</body>
+</html>
