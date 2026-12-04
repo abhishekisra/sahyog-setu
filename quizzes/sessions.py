@@ -7,7 +7,7 @@ topic-wise result with improvement points as soon as answers come in.
 Every attempt made through a session is tied to the session's Training (so the trainer report, the email
 report and Insights 360 all count it). The participant gets a separate light account for this session only
 (no password, no mobile on the account) -- it can never clash with or open a real Sahyog Setu login. Only a
-salted hash and the last 4 digits of the mobile are stored.
+salted hash, the last 4 digits and (since 2026-12-04, for the FieldOps/MIS beneficiary sync only) the mobile on GuestIdentity are stored.
 """
 import hashlib
 import hmac
@@ -320,6 +320,9 @@ def _guest_for(mobile, name, gender, age, state, district, prefix):
                 setattr(u, f, v); changed.append(f)
         if changed:
             u.save(update_fields=changed)
+        if not gi.mobile:
+            gi.mobile = mobile
+            gi.save(update_fields=["mobile"])
         return u, mh
     U = get_user_model()
     try:
@@ -328,7 +331,7 @@ def _guest_for(mobile, name, gender, age, state, district, prefix):
                   gender=gender, age=age, state=state, district=district, consent_accepted_at=timezone.now())
             u.set_unusable_password()
             u.save()
-            GuestIdentity.objects.create(user=u, mobile_hash=mh, mobile_last4=mobile[-4:])
+            GuestIdentity.objects.create(user=u, mobile_hash=mh, mobile_last4=mobile[-4:], mobile=mobile)
     except IntegrityError:
         u = GuestIdentity.objects.get(mobile_hash=mh).user
     return u, mh

@@ -40,7 +40,8 @@ class Command(BaseCommand):
             p = people.setdefault(u.id, {
                 "uid": u.id,
                 "name": " ".join(((u.name or "").strip() or f"{u.first_name or ''} {u.last_name or ''}").split()),
-                "mobile": (u.mobile or "").strip(),
+                # no-login guests (QR / session code) keep their mobile on GuestIdentity, not on the login field
+                "mobile": (u.mobile or getattr(getattr(u, "guest_identity", None), "mobile", "") or "").strip(),
                 "gender": (u.gender or "").strip(),
                 "age": _age(u),
                 "district": u.district.name if u.district_id else "",

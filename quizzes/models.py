@@ -594,6 +594,9 @@ class GuestIdentity(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="guest_identity")
     mobile_hash = models.CharField(max_length=64, unique=True)
     mobile_last4 = models.CharField(max_length=4, blank=True, default="")
+    # 2026-12-04: full mobile kept ONLY for the beneficiary sync to FieldOps/MIS (export_quiz_participants).
+    # Never on User.mobile (that is a login key) and never shown on any page.
+    mobile = models.CharField(max_length=10, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
 
 
