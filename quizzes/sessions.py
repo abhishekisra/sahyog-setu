@@ -456,6 +456,134 @@ def trainer_profile(request):
     return redirect("trainer_dashboard")
 
 
+# ---------------------------------------------------------------- trainer signature (2026-12-04)
+SIGN_SALT = "ss-trainer-signature"
+
+
+def trainer_signature(request):
+    """Trainer uploads a signature image. It goes on certificates of their own trainings only after the CEO
+    approves it (email with buttons). A new upload replaces the old one and needs approval again."""
+    from PIL import Image, ImageOps
+    from django.core.files.base import ContentFile
+    from .models import TrainerSignature
+    u = request.user
+    if not (u.is_authenticated and getattr(u, "user_type", 0) == 3):
+        return redirect("trainer_login")
+    if request.method != "POST":
+        return redirect("trainer_dashboard")
+    if request.POST.get("remove"):
+        TrainerSignature.objects.filter(user=u).delete()
+        messages.success(request, "Your signature is removed. Certificates show only the CEO signature.")
+        return redirect("trainer_dashboard")
+    f = request.FILES.get("sign")
+    if not f or f.size > 2 * 1024 * 1024 or not f.name.lower().endswith((".png", ".jpg", ".jpeg")):
+        messages.error(request, "Please upload a PNG or JPG photo of your signature (up to 2 MB).")
+        return redirect("trainer_dashboard")
+    try:
+        im = ImageOps.exif_transpose(Image.open(f)).convert("RGBA")
+    except Exception:
+        messages.error(request, "This file could not be read. Please upload a clear PNG or JPG photo.")
+        return redirect("trainer_dashboard")
+    im.thumbnail((1600, 1600))
+    # white paper -> transparent, then trim to the ink and keep it small
+    px = [(r, g, b, 0 if min(r, g, b) > 200 else a) for r, g, b, a in im.getdata()]
+    im.putdata(px)
+    box = im.getbbox()
+    if not box:
+        messages.error(request, "No signature was found in the photo. Please sign with a dark pen on white paper.")
+        return redirect("trainer_dashboard")
+    im = im.crop(box)
+    im.thumbnail((900, 300))
+    buf = BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    sig, _ = TrainerSignature.objects.get_or_create(user=u, defaults={"image": ""})
+    if sig.image:
+        sig.image.delete(save=False)
+    sig.image.save(f"trainer-{u.id}-{secrets.token_hex(4)}.png", ContentFile(buf.getvalue()), save=False)
+    sig.status, sig.decided_at = "pending", None
+    sig.save()
+    _mail_ceo_signature(sig)
+    messages.success(request, "Your signature is sent for approval. It is printed on certificates after approval.")
+    return redirect("trainer_dashboard")
+
+
+def _mail_ceo_signature(sig):
+    import base64
+    import logging
+    from django.core import signing
+    from .trainer_accounts import CEO_EMAIL, SITE, _btn, _send, _wrap
+    from django.utils.html import escape
+    t = sig.user
+    link = lambda a: f"{SITE}{reverse('trainer_signature_decide')}?t=" + signing.dumps({"id": sig.id, "a": a, "v": sig.image.name}, salt=SIGN_SALT)
+    try:
+        with sig.image.open("rb") as fh:
+            img = base64.b64encode(fh.read()).decode()
+        _send(CEO_EMAIL, f"Approve a trainer signature: {t.name or t.username}", _wrap(
+            f"<p><b>{escape(t.name or t.username)}</b>{(' (' + escape(t.ngo_shg_name) + ')') if t.ngo_shg_name else ''} "
+            "uploaded a signature. After approval it is printed as a second signature (next to yours) on the "
+            "certificates of this trainer's own trainings.</p>"
+            f"<p style='background:#fff;border:1px solid #ddd;padding:10px;display:inline-block'>"
+            f"<img src='data:image/png;base64,{img}' alt='Signature' style='max-height:90px;max-width:320px'></p><br>"
+            + _btn(link("approve"), "Approve", "#1a8a4f") + _btn(link("reject"), "Reject", "#b3261e")))
+    except Exception:
+        logging.getLogger(__name__).exception("trainer signature %s: CEO email failed", sig.pk)
+
+
+def trainer_signature_decide(request):
+    from django.core import signing
+    from django.http import Http404
+    from .models import TrainerSignature
+    from .trainer_accounts import LINK_DAYS
+    tok = request.POST.get("t") or request.GET.get("t") or ""
+    try:
+        data = signing.loads(tok, salt=SIGN_SALT, max_age=LINK_DAYS * 86400)
+    except signing.SignatureExpired:
+        return render(request, "custom_admin/quizzes/trainer_sign_decide.html", {"msg": "This link has expired."})
+    except signing.BadSignature:
+        raise Http404
+    sig = TrainerSignature.objects.select_related("user").filter(pk=data.get("id")).first()
+    action = data.get("a")
+    if not sig or action not in ("approve", "reject"):
+        raise Http404
+    ctx = {"sig": sig, "action": action, "t": tok}
+    if sig.image.name != data.get("v"):
+        ctx["msg"] = "The trainer has uploaded a newer signature since this email. Please use the newest email."
+    elif sig.status != "pending":
+        ctx["msg"] = f"This signature was already {sig.get_status_display().lower()}."
+    elif request.method == "POST":          # opening the link never acts by itself
+        sig.status, sig.decided_at = ("approved" if action == "approve" else "rejected"), timezone.now()
+        sig.save(update_fields=["status", "decided_at"])
+        ctx["done"] = True
+    return render(request, "custom_admin/quizzes/trainer_sign_decide.html", ctx)
+
+
+def trainer_signature_image(request):
+    """The trainer's own signature preview (media is not listed publicly)."""
+    from .models import TrainerSignature
+    u = request.user
+    sig = TrainerSignature.objects.filter(user=u).first() if u.is_authenticated else None
+    if not sig or not sig.image:
+        return HttpResponse(status=404)
+    with sig.image.open("rb") as fh:
+        return HttpResponse(fh.read(), content_type="image/png")
+
+
+def trainer_sign_for(trainer):
+    """Approved signature context for certificates, or {} (then only the CEO signs)."""
+    from .models import TrainerSignature
+    from .cert_v2 import _file_data_uri
+    if not trainer or getattr(trainer, "user_type", 0) != 3:
+        return {}
+    sig = TrainerSignature.objects.filter(user=trainer, status="approved").first()
+    if not sig or not sig.image:
+        return {}
+    uri = _file_data_uri(sig.image)
+    if not uri:
+        return {}
+    return {"c_tsig": uri, "c_tname": trainer.name or trainer.first_name or "Trainer",
+            "c_torg": trainer.ngo_shg_name or ""}
+
+
 # ---------------------------------------------------------------- session report (PDF / WhatsApp), 2026-12-04
 def _report_token(s):
     return hmac.new(settings.SECRET_KEY.encode(), f"qsreport:{s.id}:{s.code}".encode(), hashlib.sha256).hexdigest()[:20]

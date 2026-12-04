@@ -2129,6 +2129,7 @@ def trainer_dashboard(request):
         })
 
     return render(request, "custom_admin/quizzes/trainer_dashboard.html", {
+        "tsig": __import__("quizzes.models", fromlist=["TrainerSignature"]).TrainerSignature.objects.filter(user=request.user).first(),
         "trainer_name": request.user.name or request.user.mobile,
         "rows": rows,
         # 2026-12-01: approved trainers add their own trainings (quizzes/trainer_accounts.py).

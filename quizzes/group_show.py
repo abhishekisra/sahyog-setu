@@ -411,7 +411,9 @@ def certificate_context_group(show, g):
         tail = "and is hereby awarded this certificate in recognition of the team's achievement."
     body = (f"participated as a team in the <b>{escape(quiz.title)}</b> Group Quiz Show conducted through Sahyog Setu"
             f"{where},<br>{tail}")
-    return {
+    from .sessions import trainer_sign_for
+    tsig = trainer_sign_for(show.training.trainer if show.training_id else show.host)
+    return {**tsig,
         "c_name": show.groups[g]["name"],
         "c_quiz": quiz.title,
         "c_group": True,

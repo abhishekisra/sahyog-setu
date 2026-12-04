@@ -96,6 +96,14 @@
       <button class="td-logout" style="background:#d9b23a;color:#10231a;border:0;font-weight:700;cursor:pointer;padding:10px 16px">Save</button>
     </form>
     {% endif %}
+    <form class="td-card" method="post" enctype="multipart/form-data" action="{% url 'trainer_signature' %}" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">{% csrf_token %}
+      <div style="flex:1 1 300px"><div style="font-weight:700">Your signature on certificates</div>
+        <div style="font-size:13.5px;color:var(--ink-soft)">{% if tsig %}{% if tsig.status == 'approved' %}Approved. Certificates of your trainings show your signature next to the CEO's.{% elif tsig.status == 'pending' %}Waiting for approval. It is printed on certificates after approval.{% else %}Not approved. Please upload a clearer signature.{% endif %}{% else %}Sign with a dark pen on white paper, take a photo and upload it. It is printed on the certificates of your own trainings after approval.{% endif %}</div></div>
+      {% if tsig %}<img src="{% url 'trainer_signature_image' %}?v={{ tsig.uploaded_at|date:'U' }}" alt="Your signature" style="height:48px;max-width:180px;background:#fff;border-radius:8px;padding:4px 8px">{% endif %}
+      <input type="file" name="sign" accept="image/png,image/jpeg" required style="font:inherit;font-size:13px;max-width:240px">
+      <button class="td-logout" style="background:#d9b23a;color:#10231a;border:0;font-weight:700;cursor:pointer;padding:10px 16px">{% if tsig %}Upload new{% else %}Upload{% endif %}</button>
+    </form>
+    {% if tsig %}<form method="post" action="{% url 'trainer_signature' %}" style="margin:-8px 0 14px;text-align:right">{% csrf_token %}<input type="hidden" name="remove" value="1"><button style="background:none;border:0;color:#d9b23a;font:inherit;font-size:13px;cursor:pointer;text-decoration:underline">Remove my signature</button></form>{% endif %}
     <div class="td-card" style="background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border:0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
       <div><div style="font-family:Fraunces,serif;font-size:19px;font-weight:700">Run a quiz in your training</div>
         <div style="font-size:14px;color:rgba(255,255,255,.85);max-width:520px">Show a QR code. Participants join from their own phone with no login, and you see who finished and the topic-wise result live.</div></div>

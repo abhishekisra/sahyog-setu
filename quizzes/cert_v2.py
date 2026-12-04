@@ -96,7 +96,9 @@ def certificate_context(attempt, display_name):
     cert_id = attempt.certificate_id or ""
     verify_url = VERIFY_BASE + cert_id + "/"
     issued = attempt.certificate_issued_at or attempt.completed_at
-    return {
+    from .sessions import trainer_sign_for
+    tsig = trainer_sign_for(attempt.training.trainer if attempt.training_id else None)
+    return {**tsig,
         "c_name": display_name,
         "c_quiz": quiz.title,
         "c_body": (quiz.certificate_text or "").strip(),

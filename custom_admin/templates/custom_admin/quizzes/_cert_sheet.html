@@ -22,11 +22,11 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   .cert .c{ left:0; right:0; text-align:center; }
 
   .cert .logo{ width:22mm; height:22mm; object-fit:contain; }
-  .cert .ulfwide{ display:block; height:12mm; width:auto; margin:0 auto 0.4mm; }
+  .cert .ulfwide{ display:block; height:18mm; width:auto; margin:0 auto 0.2mm; }
   .cert .org .n{ font-family:var(--serif); font-weight:600; font-size:6mm; letter-spacing:.2em; color:var(--g1); line-height:1.1; }
-  .cert .org .s{ font-size:2.4mm; letter-spacing:.2em; color:#4f5d56; margin-top:1.8mm; font-weight:600; text-transform:uppercase; }
+  .cert .org .s{ font-size:2.4mm; letter-spacing:.2em; color:#4f5d56; margin-top:1.2mm; font-weight:600; text-transform:uppercase; }
   .cert .org .r{ font-family:var(--serif); font-style:italic; font-size:3.4mm; color:#5d6b64; margin-top:1mm; }
-  .cert .org .a{ font-size:2.6mm; color:#5d6b64; margin-top:1.6mm; letter-spacing:.02em; font-weight:400; }
+  .cert .org .a{ font-size:2.6mm; color:#5d6b64; margin-top:1mm; letter-spacing:.02em; font-weight:400; }
 
   .cert h1.scx-h1{ margin:0; padding:0; border:0; background:none; font-family:var(--serif); font-weight:600; font-size:11mm; letter-spacing:.11em; color:var(--g1); line-height:1; text-transform:none; }
   .cert .pre{ font-family:var(--serif); font-style:italic; font-size:4.8mm; color:#44514b; }
@@ -46,6 +46,8 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   .cert .sig{ width:62mm; text-align:center; }
   .cert .sig img{ height:14mm; max-width:56mm; display:block; margin:0 auto -1mm; object-fit:contain; mix-blend-mode:multiply; }
   .cert .sig .pad{ height:13mm; }
+  .cert .platmini{ display:flex; align-items:center; gap:2.5mm; text-align:right; }
+  .cert .platmini img{ width:12mm; height:12mm; object-fit:contain; }
   .cert .sig.plat img{ height:14mm; width:14mm; mix-blend-mode:normal; margin-bottom:1mm; }
   .cert .sig .ln{ border-top:.3mm solid var(--ink); padding-top:1.5mm; }
   .cert .sig .nm{ font-family:var(--serif); font-size:4.8mm; font-weight:600; color:#222c27; }
@@ -64,7 +66,7 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
 
   {% if c_logo_left %}<img class="abs wm" style="left:93.5mm; top:52mm" src="{{ c_logo_left }}" alt="">{% endif %}
 
-  <div class="abs c org" style="top:12.5mm">
+  <div class="abs c org" style="top:9.5mm">
     {% if c_ulf_wide %}<img class="ulfwide" src="{{ c_ulf_wide }}" alt="Uplift Live Foundation">{% else %}<div class="n">UPLIFT LIVE FOUNDATION</div>{% endif %}
     <div class="s">ISO 9001:2015 Certified Organisation</div>
     <div class="r">A Registered Public Charitable Trust</div>
@@ -98,14 +100,19 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   {% comment %}2026-12-04 (user: "sahyog setu ka logo sahi jagah place karo"): the Sahyog Setu logo sits
      bottom-left as the platform mark, mirroring the CEO signature block on the right; the top stays the
      Uplift Live Foundation header only.{% endcomment %}
-  {% if c_logo_right %}<div class="abs sig plat" style="left:36mm; top:143mm">
+  {% if c_tsig %}<div class="abs sig" style="left:36mm; top:143mm">
+    <img src="{{ c_tsig }}" alt="">
+    <div class="ln"><div class="nm">{{ c_tname }}</div><div class="rl">Trainer</div><div class="og">{{ c_torg|default:"Sahyog Setu" }}</div></div>
+  </div>
+  {% elif c_logo_right %}<div class="abs sig plat" style="left:36mm; top:143mm">
     <img src="{{ c_logo_right }}" alt="Sahyog Setu">
     <div class="ln"><div class="nm">Sahyog Setu</div><div class="rl">Quiz Platform</div><div class="og">sahyogsetu.in</div></div>
   </div>{% endif %}
 
   {% if c_qr %}<div class="abs qr" style="left:30mm; top:177mm"><img src="{{ c_qr }}" alt="QR code to verify this certificate"></div>{% endif %}
   <div class="abs vtxt" style="left:49mm; top:180.2mm">Scan to verify this certificate<br><b>{{ c_verify_text }}</b></div>
-  <div class="abs vtxt" style="right:30mm; top:183.5mm; text-align:right">Issued digitally.<br>Authenticity can be verified online.</div>
+  {% if c_tsig and c_logo_right %}<div class="abs vtxt platmini" style="right:30mm; top:178mm"><div>Quiz Platform: <b>Sahyog Setu</b><br>Issued digitally. Verify online.</div><img src="{{ c_logo_right }}" alt="Sahyog Setu"></div>
+  {% else %}<div class="abs vtxt" style="right:30mm; top:183.5mm; text-align:right">Issued digitally.<br>Authenticity can be verified online.</div>{% endif %}
 </div>
 <script>
 (function(){

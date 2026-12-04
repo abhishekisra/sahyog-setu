@@ -46,6 +46,9 @@ urlpatterns = [
     # 2026-12-04 quiz sessions: trainer QR/code -> participants join without login -> live screen + instant report
     path('trainer/session/new/', sessions.session_new, name='quiz_session_new'),
     path('trainer/profile/', sessions.trainer_profile, name='trainer_profile'),
+    path('trainer/signature/', sessions.trainer_signature, name='trainer_signature'),
+    path('trainer/signature/image.png', sessions.trainer_signature_image, name='trainer_signature_image'),
+    path('trainer/signature/decide/', sessions.trainer_signature_decide, name='trainer_signature_decide'),
     path('trainer/kit/', sessions.trainer_kit, name='trainer_kit'),
     path('trainer/quizzes/', trainer_quizzes.my_quizzes, name='trainer_quizzes'),
     path('trainer/quizzes/new/', trainer_quizzes.new_quiz, name='trainer_quiz_new'),

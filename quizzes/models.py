@@ -595,3 +595,14 @@ class GuestIdentity(models.Model):
     mobile_hash = models.CharField(max_length=64, unique=True)
     mobile_last4 = models.CharField(max_length=4, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
+
+
+class TrainerSignature(models.Model):
+    """2026-12-04 (user: "trainer apna signature bhi upload kar sakta hai"; chose: second signature on the
+    certificates of that trainer's own training/session). Printed only after the CEO approves it by email."""
+    STATUS = (("pending", "Pending"), ("approved", "Approved"), ("rejected", "Rejected"))
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="trainer_signature")
+    image = models.ImageField(upload_to="trainer_signatures/")
+    status = models.CharField(max_length=10, choices=STATUS, default="pending")
+    uploaded_at = models.DateTimeField(auto_now=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
