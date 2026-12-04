@@ -64,59 +64,63 @@ def _btn(url, label, color):
 
 # ---------------------------------------------------------------- sign-up
 
+def _is_light_guest(u):
+    return u.username.startswith(("qs-", "qg-")) or hasattr(u, "guest_identity")
+
+
 def trainer_signup(request):
-    quizzes = list(Quizzes.objects.filter(status=True).order_by("title").values("id", "title"))
-    ctx = {"quizzes": quizzes, "f": {}, "errors": []}
-    if request.user.is_authenticated and getattr(request.user, "user_type", 0) == 3:
-        return redirect("trainer_dashboard")      # one account only: a trainer never signs up again
+    """2026-12-04 (user: "trainer aur user ke account mein sirf ye antar"; chose ONE account + ONE login):
+    a trainer is a normal Sahyog Setu account with trainer tools added. Anybody logged in to their own
+    account asks "Become a trainer" here; the CEO approves by email; the same account then gets the trainer
+    tools (quiz upload, signature, own session reports). No separate trainer password or login."""
+    u = request.user
+    if u.is_authenticated and getattr(u, "user_type", 0) == 3:
+        return redirect("trainer_dashboard")
+    here = reverse("trainer_signup")
+    if not u.is_authenticated or _is_light_guest(u):
+        return render(request, "custom_admin/quizzes/trainer_signup.html", {"mode": "login", "next": here})
+    if getattr(u, "user_type", 2) != 2:
+        return render(request, "custom_admin/quizzes/trainer_signup.html", {"mode": "admin"})
+    pending = TrainerApplication.objects.filter(user=u, status="pending").first()
+    if pending:
+        return render(request, "custom_admin/quizzes/trainer_signup.html", {"mode": "pending", "app": pending})
+    quizzes = list(Quizzes.objects.filter(status=True, submission__isnull=True).order_by("title").values("id", "title"))
+    full_name = (u.get_full_name() or u.name or "").strip()
+    ctx = {"mode": "form", "quizzes": quizzes, "errors": [], "need_email": not (u.email or "").strip(),
+           "f": {"name": full_name, "organisation": u.ngo_shg_name or "", "topics": []}}
     if request.method != "POST":
         return render(request, "custom_admin/quizzes/trainer_signup.html", ctx)
     P = request.POST
-    f = {k: (P.get(k) or "").strip() for k in ("name", "mobile", "email", "organisation", "place", "experience")}
-    f["mobile"] = re.sub(r"\D", "", f["mobile"])[-10:]
+    f = {k: " ".join((P.get(k) or "").split()) for k in ("name", "organisation", "place", "email")}
+    f["experience"] = (P.get("experience") or "").strip()
     f["topics"] = [t for t in P.getlist("topics") if t.isdigit()]
     ctx["f"] = f
+    email = (u.email or "").strip() or f["email"]
     errors = []
-    if P.get("website"):                       # hidden honeypot field; people never fill it
+    if P.get("website"):
         return render(request, "custom_admin/quizzes/trainer_signup_done.html", {})
     if len(f["name"]) < 3:
         errors.append("Please enter your full name.")
-    if not MOBILE_RE.match(f["mobile"]):
-        errors.append("Please enter a valid 10-digit mobile number.")
-    if not EMAIL_RE.match(f["email"]):
+    if not EMAIL_RE.match(email):
         errors.append("Please enter a valid email address. Your training reports will be sent to it.")
+    elif ctx["need_email"] and User.objects.filter(email__iexact=email).exclude(pk=u.pk).exists():
+        errors.append("This email is already used by another account. Please write a different email.")
     if not f["topics"]:
         errors.append("Please choose at least one training topic.")
-    pw, pw2 = P.get("password") or "", P.get("password2") or ""
-    if len(pw) < 8 or not re.search(r"[A-Za-z]", pw) or not re.search(r"\d", pw):
-        errors.append("The password must have at least 8 characters, with letters and numbers.")
-    elif pw != pw2:
-        errors.append("The two passwords do not match.")
     if not P.get("agree"):
         errors.append("Please confirm that the details are correct.")
-    if not errors:
-        if User.objects.filter(Q(mobile=f["mobile"]) | Q(email__iexact=f["email"]), user_type=3).exists():
-            errors.append("You already have a trainer account. Please log in with the same mobile number and "
-                          "password. If you forgot the password, use \"Forgot password?\" on the login page.")
-        elif User.objects.filter(Q(mobile=f["mobile"]) | Q(email__iexact=f["email"])).exists():
-            errors.append("This mobile number or email is already registered on Sahyog Setu. "
-                          "Please use a different one, or contact us to make your existing account a trainer account.")
-        elif TrainerApplication.objects.filter(status="pending").filter(
-                Q(mobile=f["mobile"]) | Q(email__iexact=f["email"])).exists():
-            errors.append("An application with this mobile number or email is already waiting for approval.")
     iph = _ip_hash(request)
     if not errors and TrainerApplication.objects.filter(
             ip_hash=iph, created_at__gte=timezone.now() - datetime.timedelta(days=1)).count() >= DAILY_LIMIT:
-        errors.append("Too many applications from this network today. Please try again tomorrow.")
+        errors.append("Too many requests from this network today. Please try again tomorrow.")
     if errors:
         ctx["errors"] = errors
         return render(request, "custom_admin/quizzes/trainer_signup.html", ctx)
     titles = dict((str(q["id"]), q["title"]) for q in quizzes)
     app = TrainerApplication.objects.create(
-        name=f["name"][:120], mobile=f["mobile"], email=f["email"][:255], organisation=f["organisation"][:200],
-        place=f["place"][:200], experience=f["experience"][:2000],
-        topics=", ".join(titles[t] for t in f["topics"] if t in titles)[:500],
-        password_hash=make_password(pw), ip_hash=iph)
+        user=u, name=f["name"][:120], mobile=(u.mobile or "")[:15], email=email[:255],
+        organisation=f["organisation"][:200], place=f["place"][:200], experience=f["experience"][:2000],
+        topics=", ".join(titles[t] for t in f["topics"] if t in titles)[:500], password_hash="", ip_hash=iph)
     try:
         _mail_ceo(app)
     except Exception:
@@ -164,7 +168,20 @@ def trainer_application_decide(request):
         if app.status != "pending":
             return render(request, "custom_admin/quizzes/trainer_decide.html",
                           {"app": app, "msg": f"This request was already {app.get_status_display().lower()}."})
-        if action == "approve":
+        if action == "approve" and app.user_id:
+            # one account (2026-12-04): the applicant's own account gets the trainer tools
+            u = User.objects.select_for_update().get(pk=app.user_id)
+            from .cert_v2 import proper_name
+            u.user_type = 3
+            u.name = proper_name(app.name)
+            if not (u.first_name or "").strip():
+                u.first_name = app.name.split()[0][:150]
+            if app.organisation:
+                u.ngo_shg_name = app.organisation
+            if not (u.email or "").strip() and not User.objects.filter(email__iexact=app.email).exclude(pk=u.pk).exists():
+                u.email = app.email
+            u.save()
+        elif action == "approve":
             if User.objects.filter(Q(mobile=app.mobile) | Q(email__iexact=app.email)).exists():
                 app.status, app.decided_note = "rejected", "Mobile or email already registered"
                 app.decided_at = timezone.now()
@@ -182,10 +199,9 @@ def trainer_application_decide(request):
     try:
         if app.status == "approved":
             _send(app.email, "Your Sahyog Setu trainer account is ready", _wrap(
-                f"<p>Dear {escape(app.name)},</p><p>Your trainer account has been approved. Log in with your mobile "
-                f"number <b>{escape(app.mobile)}</b> and the password you chose. You do not need to sign up again: "
-                f"use the same mobile number and password every time.</p>"
-                + _btn(f"{SITE}{reverse('trainer_login')}", "Trainer login", "#1a8a4f") +
+                f"<p>Dear {escape(app.name)},</p><p>You are now a Sahyog Setu trainer. Log in with your usual Sahyog Setu "
+                f"account, the same one as before. Your account menu now has <b>Trainer tools</b>.</p>"
+                + _btn(f"{SITE}{reverse('trainer_dashboard')}", "Open trainer tools", "#1a8a4f") +
                 "<p>After logging in, add your training so that participants can choose it before taking the quiz. "
                 "You will receive a report by email showing which questions participants found difficult.</p>"))
         else:

@@ -21,44 +21,43 @@
       <div class="sq-gold-line"></div>
       <div class="sq-auth-body">
         <div class="sq-eyebrow">For Trainers</div>
-        <h1 class="sq-auth-title">Create a Trainer Account</h1>
-        <p class="tr-hint" style="text-align:center;font-size:13.5px;margin:-4px 0 14px">Your account starts working after approval. You will be told by email.</p>
+        <h1 class="sq-auth-title">Become a Trainer</h1>
+        {% if mode == 'login' %}
+        <p class="tr-hint" style="text-align:center;font-size:14.5px;margin:0 0 16px">A trainer uses the same Sahyog Setu account as everybody else. Log in to your account (or create one), then send your trainer request. After approval your account gets the trainer tools: make your own quiz, add your signature on certificates and see the reports of your own sessions.</p>
+        <a class="sq-btn sq-btn-block" href="{% url 'login' %}?next={{ next|urlencode }}">Log in →</a>
+        <p class="sq-switch">No account yet? <a href="{% url 'signup' %}?next={{ next|urlencode }}">Create Account</a></p>
+        {% elif mode == 'admin' %}
+        <div class="sq-alert">This is an admin account. Please use a normal Sahyog Setu account to become a trainer.</div>
+        {% elif mode == 'pending' %}
+        <div class="tr-ok">Your trainer request is waiting for approval (sent {{ app.created_at|date:"d M Y" }}). You will get an email. Your account stays the same; after approval it also shows the trainer tools.</div>
+        <p class="sq-switch"><a href="/">Back to Home</a></p>
+        {% else %}
+        <p class="tr-hint" style="text-align:center;font-size:13.5px;margin:-4px 0 14px">You keep your own account and login. After approval it also gets the trainer tools. You will be told by email.</p>
         {% for e in errors %}<div class="sq-alert">{{ e }}</div>{% endfor %}
         <form method="post" novalidate class="sq-form">
           {% csrf_token %}
           <div class="tr-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="sq-field"><label for="f-name">Full Name</label>
-            <input class="sq-input" id="f-name" name="name" value="{{ f.name }}" maxlength="120" required autocomplete="name" placeholder="Your full name"></div>
-          <div class="tr-row">
-            <div class="sq-field"><label for="f-mobile">Mobile Number</label>
-              <input class="sq-input" id="f-mobile" name="mobile" value="{{ f.mobile }}" inputmode="numeric" maxlength="13" required autocomplete="tel" placeholder="10-digit mobile number">
-              <div class="tr-hint">You will log in with this number.</div></div>
-            <div class="sq-field"><label for="f-email">Email</label>
-              <input class="sq-input" id="f-email" name="email" type="email" value="{{ f.email }}" maxlength="255" required autocomplete="email" placeholder="you@example.com">
-              <div class="tr-hint">Training reports are sent here.</div></div>
-          </div>
+            <input class="sq-input" id="f-name" name="name" value="{{ f.name }}" maxlength="120" required autocomplete="name" placeholder="Your full name">
+            <div class="tr-hint">Shown to participants, on reports and under your signature.</div></div>
+          {% if need_email %}<div class="sq-field"><label for="f-email">Email</label>
+            <input class="sq-input" id="f-email" name="email" type="email" value="{{ f.email|default:'' }}" maxlength="255" required autocomplete="email" placeholder="you@example.com">
+            <div class="tr-hint">Training reports are sent here.</div></div>{% endif %}
           <div class="tr-row">
             <div class="sq-field"><label for="f-org">Organisation <span class="sq-optional">(optional)</span></label>
               <input class="sq-input" id="f-org" name="organisation" value="{{ f.organisation }}" maxlength="200"></div>
             <div class="sq-field"><label for="f-place">District and State</label>
-              <input class="sq-input" id="f-place" name="place" value="{{ f.place }}" maxlength="200"></div>
+              <input class="sq-input" id="f-place" name="place" value="{{ f.place|default:'' }}" maxlength="200"></div>
           </div>
           <div class="sq-field"><label>Topics you train on</label>
             <div class="tr-checks">{% for q in quizzes %}<label><input type="checkbox" name="topics" value="{{ q.id }}"{% if q.id|stringformat:"s" in f.topics %} checked{% endif %}> {{ q.title }}</label>{% endfor %}</div></div>
           <div class="sq-field"><label for="f-exp">Your training experience (short) <span class="sq-optional">(optional)</span></label>
-            <textarea class="sq-input" id="f-exp" name="experience" rows="3" maxlength="2000">{{ f.experience }}</textarea></div>
-          <div class="tr-row">
-            <div class="sq-field"><label for="f-pw">Password</label>
-              <input class="sq-input" id="f-pw" name="password" type="password" minlength="8" required autocomplete="new-password" placeholder="Choose a password">
-              <div class="tr-hint">At least 8 characters, letters and numbers.</div></div>
-            <div class="sq-field"><label for="f-pw2">Confirm Password</label>
-              <input class="sq-input" id="f-pw2" name="password2" type="password" minlength="8" required autocomplete="new-password" placeholder="Type it again"></div>
-          </div>
+            <textarea class="sq-input" id="f-exp" name="experience" rows="3" maxlength="2000">{{ f.experience|default:'' }}</textarea></div>
           <label class="tr-agree"><input type="checkbox" name="agree" value="1" required>
-            <span>The details above are correct. I agree that Sahyog Setu may use them to manage my trainer account and send me training reports.</span></label>
+            <span>The details above are correct. I agree that Sahyog Setu may use them to manage my trainer tools and send me training reports.</span></label>
           <button type="submit" class="sq-btn sq-btn-block" style="margin-top:16px">Send for Approval →</button>
         </form>
-        <p class="sq-switch">Already have a trainer account? <a href="{% url 'trainer_login' %}">Login</a></p>
+        {% endif %}
       </div>
     </section>
   </main>

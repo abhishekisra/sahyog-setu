@@ -30,6 +30,7 @@ from django.core.exceptions import ValidationError
 from accounts.models import User
 from .certificates import generate_certificate_id
 from .cert_image import render_certificate_image, render_certificate_story_image
+from .cert_v2 import proper_name
 from .imaging import validate_image_upload, validate_certificate_background, validate_banner_image
 from .models import Questions, Quizzes, QuizAttempt, QuestionResponse, Language, QuizTranslation, QuestionTranslation, Training
 from .question_import import SAMPLE_ROWS, normalize_correct_option, parse_upload, validate_rows
@@ -1793,7 +1794,7 @@ class CertificateView(View):
         # for auth so this should be unreachable in practice, but a blank
         # name signed onto a certificate is bad enough to guard explicitly
         # rather than trust that invariant silently.
-        display_name = (attempt.user.get_full_name() or attempt.user.username or "").strip()
+        display_name = proper_name((attempt.user.get_full_name() or attempt.user.username or "").strip())
         if not display_name:
             messages.error(request, "Your profile has no name on file — a certificate cannot be issued. Please contact support.")
             return redirect("quiz_result", pk=attempt.id)
@@ -1844,7 +1845,7 @@ class CertificateImageDownloadView(View):
         # 2026-11-05: same sheet as the page, screenshotted by headless
         # Chromium (cert_v2). Falls back to the older Pillow drawing if the
         # browser can't start, so a download never just fails.
-        display_name = (attempt.user.get_full_name() or attempt.user.username or "").strip()
+        display_name = proper_name((attempt.user.get_full_name() or attempt.user.username or "").strip())
         try:
             image_bytes, ctype, ext = render_certificate_jpeg(attempt, display_name), "image/jpeg", "jpg"
         except Exception:
@@ -1876,7 +1877,7 @@ class CertificatePdfDownloadView(View):
         if not attempt.quiz.certificate_enabled or not attempt.certificate_id:
             messages.error(request, "Certificate has not been issued yet.")
             return redirect("quiz_result", pk=attempt.id)
-        display_name = (attempt.user.get_full_name() or attempt.user.username or "").strip()
+        display_name = proper_name((attempt.user.get_full_name() or attempt.user.username or "").strip())
         try:
             pdf_bytes = render_certificate_pdf(attempt, display_name)
         except Exception:
@@ -1912,7 +1913,7 @@ class CertificateStoryDownloadView(View):
         quiz_url = request.build_absolute_uri(landing_path) + "?src=story"
 
         # 2026-11-05: v2 design (headless Chromium); old Pillow card as fallback.
-        display_name = (attempt.user.get_full_name() or attempt.user.username or "").strip()
+        display_name = proper_name((attempt.user.get_full_name() or attempt.user.username or "").strip())
         try:
             image_bytes, ctype, ext = render_story_jpeg(attempt, display_name, quiz_url), "image/jpeg", "jpg"
         except Exception:
@@ -1964,7 +1965,7 @@ def verify_certificate(request, cert_id):
         if lang != "en" and lang not in translated_codes:
             lang = "en"
         context["attempt"] = {
-            "name": attempt.user.get_full_name().strip() or "Participant",
+            "name": proper_name(attempt.user.get_full_name().strip()) or "Participant",
             "quiz_title": attempt.quiz.title_for(lang),
             "percentage": attempt.percentage,
             "issued_at": attempt.certificate_issued_at,
@@ -2025,9 +2026,12 @@ class TrainerLoginView(View):
     shape), just gated on 3 instead of 1."""
 
     def get(self, request):
+        # 2026-12-04 (user chose ONE account + ONE login): trainers use the normal Sahyog Setu login.
         if request.user.is_authenticated and request.user.user_type == 3:
             return redirect("trainer_dashboard")
-        return render(request, "custom_admin/quizzes/trainer_login.html")
+        from accounts.views import _safe_next
+        nxt = _safe_next(request, request.GET.get("next")) if request.GET.get("next") else reverse("trainer_dashboard")
+        return redirect(f"{reverse('login')}?next={nxt}")
 
     def post(self, request):
         username = request.POST.get("username", "").strip()
@@ -2063,8 +2067,7 @@ def trainer_logout(request):
 @login_required(login_url="trainer_login")
 def trainer_dashboard(request):
     if request.user.user_type != 3:
-        messages.error(request, "You have to login as a trainer first.")
-        return redirect("trainer_login")
+        return redirect("trainer_signup")      # a normal account: show "Become a trainer"
 
     trainings = list(Training.objects.filter(trainer=request.user).select_related("quiz").order_by("-created_at"))
 

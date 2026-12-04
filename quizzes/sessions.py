@@ -364,7 +364,9 @@ def session_join(request, code):
         ctx["closed"] = True
         return render(request, "custom_admin/quizzes/session_join.html", ctx)
     u = request.user
-    if u.is_authenticated and not u.username.startswith(GUEST_PREFIX) and getattr(u, "user_type", 2) != 2:
+    # admins, and the trainer of THIS session, should not join it as a participant (others may: one account)
+    if u.is_authenticated and not u.username.startswith(GUEST_PREFIX) and (
+            getattr(u, "user_type", 2) == 1 or u.is_staff or s.training.trainer_id == u.id):
         ctx["error"] = _t("This phone is logged in as a trainer or admin. Please open the link in another browser "
                           "or a private tab, or log out first.", ctx["lang"])
         ctx["blocked"] = True
@@ -583,7 +585,8 @@ def trainer_sign_for(trainer):
     uri = _file_data_uri(sig.image)
     if not uri:
         return {}
-    return {"c_tsig": uri, "c_tname": trainer.name or trainer.first_name or "Trainer",
+    from .cert_v2 import proper_name
+    return {"c_tsig": uri, "c_tname": proper_name(trainer.name or trainer.first_name or "Trainer"),
             "c_torg": trainer.ngo_shg_name or ""}
 
 

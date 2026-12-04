@@ -353,6 +353,7 @@ def auth_status(request):
         return JsonResponse({
             "authenticated": True,
             "name": display_name,
+            "trainer": getattr(request.user, "user_type", 2) == 3,
         })
     return JsonResponse({"authenticated": False})
 

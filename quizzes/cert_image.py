@@ -359,7 +359,8 @@ def render_certificate_image(attempt):
 
     draw = ImageDraw.Draw(bg)
 
-    name = attempt.user.get_full_name().strip() or attempt.user.username
+    from .cert_v2 import proper_name
+    name = proper_name(attempt.user.get_full_name().strip() or attempt.user.username)
     score = round(attempt.percentage)
     cx = CANVAS_W / 2
 

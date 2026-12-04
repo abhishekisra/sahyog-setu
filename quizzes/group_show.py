@@ -399,7 +399,7 @@ def _position(rank, n_groups):
 
 
 def certificate_context_group(show, g):
-    from .cert_v2 import ULF_EMBLEM, ULF_WIDE, VERIFY_BASE, _file_data_uri, _qr_data_uri, _role, path_data_uri
+    from .cert_v2 import ULF_EMBLEM, ULF_WIDE, VERIFY_BASE, _file_data_uri, _qr_data_uri, _role, path_data_uri, proper_name
     quiz = show.quiz
     rank = next(r for r, i, s in ranking(show) if i == g)
     position, grade = _position(rank, len(show.groups))
@@ -414,7 +414,7 @@ def certificate_context_group(show, g):
     from .sessions import trainer_sign_for
     tsig = trainer_sign_for(show.training.trainer if show.training_id else show.host)
     return {**tsig,
-        "c_name": show.groups[g]["name"],
+        "c_name": proper_name(show.groups[g]["name"]),
         "c_quiz": quiz.title,
         "c_group": True,
         "c_group_body": body,

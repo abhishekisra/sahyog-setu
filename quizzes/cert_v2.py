@@ -35,6 +35,23 @@ ULF_EMBLEM = os.path.join(ASSETS, "ulf-emblem.png")
 ULF_WIDE_WHITE = os.path.join(ASSETS, "ulf-logo-wide-white-nt.png")
 
 
+
+def proper_name(text):
+    """2026-12-04 (user: "certificate name hamesha first letter capital mein auto"): every word starts with a
+    capital letter. 'rinku sharma' / 'RINKU SHARMA' -> 'Rinku Sharma'. Mixed case such as 'McDonald' and short
+    initials such as 'RK' or 'K.' stay as typed; Hindi and other scripts are unchanged."""
+    out = []
+    for w in " ".join(str(text or "").split()).split(" "):
+        if not w:
+            continue
+        if w.isupper() and (len(w) <= 2 or "." in w):
+            out.append(w)
+        elif w.islower() or w.isupper():
+            out.append("-".join("'".join(x[:1].upper() + x[1:].lower() for x in part.split("'")) for part in w.split("-")))
+        else:
+            out.append(w[:1].upper() + w[1:])
+    return " ".join(out)
+
 def path_data_uri(path):
     try:
         with open(path, "rb") as fh:
@@ -99,7 +116,7 @@ def certificate_context(attempt, display_name):
     from .sessions import trainer_sign_for
     tsig = trainer_sign_for(attempt.training.trainer if attempt.training_id else None)
     return {**tsig,
-        "c_name": display_name,
+        "c_name": proper_name(display_name),
         "c_quiz": quiz.title,
         "c_body": (quiz.certificate_text or "").strip(),
         "c_score": round(attempt.percentage or 0),
