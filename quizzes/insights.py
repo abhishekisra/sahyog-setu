@@ -1,0 +1,460 @@
+"""Quiz Insights: 360-degree knowledge analysis (user 2026-12-04: "kis topic par knowledge kam hai, kis topic par
+dena chahiye, trainer ko kya improve karna -- 360 degree analysis").
+
+One pass over every answer we hold -- individual quiz answers (completed, non-demo, after-training/direct attempts)
+and the main-round answers of finished Group Quiz Shows -- grouped by the question's topic (Questions.topic).
+
+Gives, for any filter (quiz, training, trainer, date range):
+  * topic table: correct %, level, the most-missed question, the wrong answer most people believe, the teaching point;
+  * "teach next" list: weakest topics first, with a plain action line;
+  * training effect: same topic, people who came from a training vs people who took the quiz directly;
+  * who is behind: correct % by state, gender, age group, language and mode (alone / group);
+  * trainer 360: per training -- score, pass rate, completion, strongest and weakest topics against the
+    all-participant average, and concrete improvement points.
+Read-only. Nothing here writes to the database.
+"""
+from collections import defaultdict
+
+from .models import GroupQuizShow, QuestionResponse, Questions, QuizAttempt, Quizzes, Training
+
+WEAK_BELOW = 60      # correct % below this -> "Teach again"
+REVISE_BELOW = 80    # 60-79 -> "Revise briefly"; 80+ -> "Strong"
+MIN_ANSWERS = 5      # fewer answers than this -> "Too few answers" (not judged)
+GAP_POINTS = 10      # a training is "behind" / "ahead" on a topic when it differs from the average by this much
+
+LEVEL_LABEL = {"weak": "Teach again", "revise": "Revise briefly", "good": "Strong", "few": "Too few answers"}
+
+
+def level_of(n, pct):
+    if n < MIN_ANSWERS or pct is None:
+        return "few"
+    if pct < WEAK_BELOW:
+        return "weak"
+    if pct < REVISE_BELOW:
+        return "revise"
+    return "good"
+
+
+def _pct(ok, n):
+    return round(ok * 100 / n) if n else None
+
+
+def _age_band(age):
+    if not age:
+        return "Not given"
+    if age < 18:
+        return "Under 18"
+    if age <= 25:
+        return "18-25"
+    if age <= 35:
+        return "26-35"
+    if age <= 50:
+        return "36-50"
+    return "Above 50"
+
+
+LANG_NAMES = {"en": "English", "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "gu": "Gujarati", "mr": "Marathi",
+              "bn": "Bengali", "pa": "Punjabi", "kn": "Kannada", "ml": "Malayalam", "or": "Odia"}
+
+
+def _events(quiz_id=None, training_id=None, trainer_id=None, date_from=None, date_to=None):
+    """Every answer as a small dict. Also returns the attempt rows (for score / pass / completion)."""
+    att = QuizAttempt.objects.filter(completed_at__isnull=False, is_demo=False)
+    if quiz_id:
+        att = att.filter(quiz_id=quiz_id)
+    if training_id:
+        att = att.filter(training_id=training_id)
+    if trainer_id:
+        att = att.filter(training__trainer_id=trainer_id)
+    if date_from:
+        att = att.filter(completed_at__date__gte=date_from)
+    if date_to:
+        att = att.filter(completed_at__date__lte=date_to)
+    attempts = {a["id"]: a for a in att.values(
+        "id", "quiz_id", "training_id", "training__trainer_id", "percentage", "passed", "language",
+        "user__gender", "user__age", "user__state__state", "training_other_text", "total_questions", "score")}
+    ev = []
+    if attempts:
+        ids = list(attempts)
+        for i in range(0, len(ids), 2000):
+            for r in QuestionResponse.objects.filter(attempt_id__in=ids[i:i + 2000], question__isnull=False).values(
+                    "attempt_id", "question_id", "selected_option", "is_correct"):
+                a = attempts[r["attempt_id"]]
+                sel = str(r["selected_option"] or "").strip()
+                ev.append({
+                    "q": r["question_id"], "ok": bool(r["is_correct"]), "skip": (not r["is_correct"]) and not sel,
+                    "choice": sel if sel.isdigit() else "", "mode": "Alone",
+                    "trained": bool(a["training_id"] or (a["training_other_text"] or "").strip()),
+                    "training": a["training_id"], "trainer": a["training__trainer_id"],
+                    "state": a["user__state__state"] or "Not given",
+                    "gender": (a["user__gender"] or "Not given").title(),
+                    "age": _age_band(a["user__age"]),
+                    "lang": LANG_NAMES.get(a["language"] or "en", (a["language"] or "en").upper()),
+                })
+    shows = GroupQuizShow.objects.filter(finished_at__isnull=False)
+    if quiz_id:
+        shows = shows.filter(quiz_id=quiz_id)
+    if training_id:
+        shows = shows.filter(training_id=training_id)
+    if trainer_id:
+        shows = shows.filter(training__trainer_id=trainer_id)
+    if date_from:
+        shows = shows.filter(finished_at__date__gte=date_from)
+    if date_to:
+        shows = shows.filter(finished_at__date__lte=date_to)
+    show_people = 0
+    show_list = list(shows.select_related("training").only("log", "groups", "training", "config"))
+    for s in show_list:
+        groups = s.groups or []
+        show_people += sum(int(g.get("members") or 0) for g in groups if isinstance(g, dict))
+        lang = LANG_NAMES.get((s.config or {}).get("lang", "en"), "English")
+        for e in (s.log or []):
+            if not isinstance(e, dict) or e.get("kind", "main") != "main" or not e.get("q"):
+                continue
+            g = groups[e["g"]] if isinstance(e.get("g"), int) and e["g"] < len(groups) else {}
+            ch = str(e.get("choice") or "")
+            ev.append({
+                "q": e["q"], "ok": bool(e.get("ok")), "skip": (not e.get("ok")) and not ch,
+                "choice": ch if ch.isdigit() else "", "mode": "Group",
+                "trained": bool(s.training_id or g.get("trained_on") or g.get("trained_by")),
+                "training": s.training_id, "trainer": s.training.trainer_id if s.training_id else None,
+                "state": g.get("state_name") or g.get("state") or "Not given", "gender": "Group", "age": "Group",
+                "lang": lang,
+            })
+    return ev, list(attempts.values()), show_list, show_people
+
+
+def _questions(qids):
+    return {q.id: q for q in Questions.objects.filter(id__in=qids).select_related("quiz")}
+
+
+def _topic_key(q):
+    return (q.quiz_id, (q.topic or "").strip() or "Other")
+
+
+def topic_table(ev, qmap):
+    """One row per (quiz, topic), weakest first."""
+    per_q = defaultdict(lambda: {"n": 0, "ok": 0, "skip": 0, "wrong": defaultdict(int)})
+    for e in ev:
+        if e["q"] not in qmap:
+            continue
+        s = per_q[e["q"]]
+        s["n"] += 1
+        s["ok"] += e["ok"]
+        s["skip"] += e["skip"]
+        if not e["ok"] and e["choice"]:
+            s["wrong"][e["choice"]] += 1
+    topics = {}
+    for qid, s in per_q.items():
+        q = qmap[qid]
+        k = _topic_key(q)
+        t = topics.setdefault(k, {"quiz_id": q.quiz_id, "quiz": q.quiz.title, "topic": k[1], "n": 0, "ok": 0,
+                                  "skip": 0, "questions": []})
+        t["n"] += s["n"]
+        t["ok"] += s["ok"]
+        t["skip"] += s["skip"]
+        opts = dict(q.options_list)
+        top = max(s["wrong"].items(), key=lambda kv: kv[1]) if s["wrong"] else None
+        t["questions"].append({
+            "id": qid, "text": q.question, "n": s["n"], "pct": _pct(s["ok"], s["n"]),
+            "right": opts.get(q.correct_option, ""), "explanation": q.explanation or "",
+            "top_wrong": opts.get(int(top[0]), "") if top else "", "top_wrong_n": top[1] if top else 0,
+        })
+    rows = []
+    for t in topics.values():
+        t["pct"] = _pct(t["ok"], t["n"])
+        t["skip_pct"] = _pct(t["skip"], t["n"]) or 0
+        t["level"] = level_of(t["n"], t["pct"])
+        t["label"] = LEVEL_LABEL[t["level"]]
+        judged = [q for q in t["questions"] if q["n"] >= 3] or t["questions"]
+        t["worst"] = min(judged, key=lambda q: (q["pct"] if q["pct"] is not None else 101))
+        t["questions"].sort(key=lambda q: (q["pct"] if q["pct"] is not None else 101))
+        rows.append(t)
+    order = {"weak": 0, "revise": 1, "good": 2, "few": 3}
+    rows.sort(key=lambda t: (order[t["level"]], t["pct"] if t["pct"] is not None else 101, t["quiz"], t["topic"]))
+    return rows
+
+
+def action_line(t):
+    """Plain advice for one topic, from its own numbers."""
+    w = t["worst"]
+    if t["level"] == "weak":
+        s = f"Teach this again. Only {t['pct']}% of answers were right."
+    elif t["level"] == "revise":
+        s = f"Revise briefly ({t['pct']}% right)."
+    else:
+        s = f"Well understood ({t['pct']}% right)."
+    if w.get("top_wrong") and w["pct"] is not None and w["pct"] < REVISE_BELOW:
+        s += f" Many people believe \"{w['top_wrong']}\"; the right answer is \"{w['right']}\"."
+    if t["skip_pct"] >= 15:
+        s += f" {t['skip_pct']}% left the question unanswered: give more time or explain the words used."
+    return s
+
+
+def segment_table(ev, qmap, key):
+    agg = defaultdict(lambda: [0, 0])
+    for e in ev:
+        if e["q"] in qmap:
+            a = agg[e[key]]
+            a[0] += 1
+            a[1] += e["ok"]
+    rows = [{"label": k, "n": n, "pct": _pct(ok, n), "level": level_of(n, _pct(ok, n))} for k, (n, ok) in agg.items()]
+    rows.sort(key=lambda r: (-r["n"], r["label"]))
+    return rows
+
+
+def training_effect(ev, qmap):
+    """Per topic: correct % of people who came from a training vs people who took the quiz directly."""
+    agg = defaultdict(lambda: {"t": [0, 0], "d": [0, 0]})
+    for e in ev:
+        q = qmap.get(e["q"])
+        if not q:
+            continue
+        a = agg[_topic_key(q)]["t" if e["trained"] else "d"]
+        a[0] += 1
+        a[1] += e["ok"]
+    rows = []
+    for (quiz_id, topic), a in agg.items():
+        if a["t"][0] < MIN_ANSWERS or a["d"][0] < MIN_ANSWERS:
+            continue
+        tp, dp = _pct(a["t"][1], a["t"][0]), _pct(a["d"][1], a["d"][0])
+        rows.append({"quiz_id": quiz_id, "topic": topic, "trained": tp, "direct": dp, "diff": tp - dp,
+                     "n_t": a["t"][0], "n_d": a["d"][0]})
+    rows.sort(key=lambda r: r["diff"])
+    return rows
+
+
+def trainer_360(training, base_topics=None):
+    """Everything a trainer needs for one training. base_topics = topic rows for ALL participants of the same
+    quiz (the comparison line); computed here when not given."""
+    ev, attempts, shows, show_people = _events(training_id=training.pk)
+    qmap = _questions({e["q"] for e in ev})
+    topics = topic_table(ev, qmap)
+    if base_topics is None:
+        bev, _, _, _ = _events(quiz_id=training.quiz_id)
+        base_topics = topic_table(bev, _questions({e["q"] for e in bev}))
+    base = {t["topic"]: t["pct"] for t in base_topics if t["quiz_id"] == training.quiz_id}
+    for t in topics:
+        b = base.get(t["topic"])
+        t["avg"] = b
+        t["vs"] = (t["pct"] - b) if (t["pct"] is not None and b is not None) else None
+        t["action"] = action_line(t)
+    judged = [t for t in topics if t["level"] != "few"]
+    strong = [t for t in judged if t["level"] == "good" or (t["vs"] is not None and t["vs"] >= GAP_POINTS)]
+    behind = [t for t in judged if t["level"] == "weak" or (t["vs"] is not None and t["vs"] <= -GAP_POINTS)]
+    strong = [t for t in strong if t not in behind]
+    n_ans = len(ev)
+    ok = sum(e["ok"] for e in ev)
+    skips = sum(e["skip"] for e in ev)
+    people = len(attempts) + show_people
+    passed = sum(1 for a in attempts if a["passed"])
+    avg_score = round(sum(a["percentage"] or 0 for a in attempts) / len(attempts)) if attempts else None
+    overall_base = None
+    if base_topics:
+        bn = sum(t["n"] for t in base_topics if t["quiz_id"] == training.quiz_id)
+        bo = sum(t["ok"] for t in base_topics if t["quiz_id"] == training.quiz_id)
+        overall_base = _pct(bo, bn)
+    pct = _pct(ok, n_ans)
+    tips = []
+    for t in behind[:3]:
+        tips.append(f"Spend more time on \"{t['topic']}\": {t['pct']}% right"
+                    + (f" against {t['avg']}% for all participants." if t["avg"] is not None else ".")
+                    + (f" Clear up the belief \"{t['worst']['top_wrong']}\"." if t["worst"].get("top_wrong") else ""))
+    if n_ans and skips * 100 / n_ans >= 10:
+        tips.append(f"{round(skips * 100 / n_ans)}% of questions were left unanswered. Explain difficult words in the "
+                    "local language and let people practise one question together before the quiz.")
+    if attempts and passed * 100 / len(attempts) < 60:
+        tips.append(f"Only {round(passed * 100 / len(attempts))}% passed. End the session with a 5-minute recap of "
+                    "the weak topics above, then start the quiz.")
+    if pct is not None and overall_base is not None and pct >= overall_base + GAP_POINTS:
+        tips.append(f"Your group scored {pct}% against {overall_base}% for all participants: keep the same method.")
+    if people < 10:
+        tips.append("Fewer than 10 people took part, so treat these numbers as early signs. Ask every participant "
+                    "to take the quiz after the session.")
+    if not tips and judged:
+        tips.append("No clear gap. Keep the same method and use the 'Revise briefly' topics for the recap.")
+    return {
+        "people": people, "answers": n_ans, "pct": pct, "base_pct": overall_base, "avg_score": avg_score,
+        "attempts": len(attempts), "passed": passed, "pass_pct": _pct(passed, len(attempts)),
+        "skip_pct": _pct(skips, n_ans) or 0, "groups": sum(len(s.groups or []) for s in shows),
+        "topics": topics, "strong": strong[:4], "behind": behind[:4], "tips": tips,
+    }
+
+
+def overview(quiz_id=None, date_from=None, date_to=None):
+    """The staff 360 page."""
+    ev, attempts, shows, show_people = _events(quiz_id=quiz_id, date_from=date_from, date_to=date_to)
+    qmap = _questions({e["q"] for e in ev})
+    topics = topic_table(ev, qmap)
+    for t in topics:
+        t["action"] = action_line(t)
+    n = len(ev)
+    ok = sum(e["ok"] for e in ev)
+    judged = [t for t in topics if t["level"] != "few"]
+    # quiz cards
+    qc = defaultdict(lambda: {"n": 0, "ok": 0, "topics": 0, "weak": 0, "people": 0, "passed": 0})
+    for t in topics:
+        c = qc[t["quiz_id"]]
+        c["quiz"] = t["quiz"]
+        c["n"] += t["n"]
+        c["ok"] += t["ok"]
+        c["topics"] += 1
+        c["weak"] += t["level"] == "weak"
+    for a in attempts:
+        qc[a["quiz_id"]]["people"] += 1
+        qc[a["quiz_id"]]["passed"] += bool(a["passed"])
+    for s in shows:
+        qc[s.quiz_id]["people"] += sum(int(g.get("members") or 0) for g in (s.groups or []) if isinstance(g, dict))
+    quiz_cards = []
+    for qid, c in qc.items():
+        if not c["n"]:
+            continue
+        c["quiz_id"] = qid
+        c["pct"] = _pct(c["ok"], c["n"])
+        c["level"] = level_of(c["n"], c["pct"])
+        c["weakest"] = next((t for t in topics if t["quiz_id"] == qid and t["level"] != "few"), None)
+        quiz_cards.append(c)
+    quiz_cards.sort(key=lambda c: (c["pct"] if c["pct"] is not None else 101))
+    # trainings
+    trainings = []
+    tq = Training.objects.select_related("quiz", "trainer")
+    if quiz_id:
+        tq = tq.filter(quiz_id=quiz_id)
+    for tr in tq:
+        r = trainer_360(tr, base_topics=topics if quiz_id else None)
+        if r["answers"]:
+            trainings.append({"training": tr, **r})
+    res = {
+        "people": len(attempts) + show_people, "attempts": len(attempts), "group_people": show_people,
+        "shows": len(shows), "answers": n, "pct": _pct(ok, n),
+        "pass_pct": _pct(sum(1 for a in attempts if a["passed"]), len(attempts)),
+        "topics": topics, "teach_next": [t for t in judged if t["level"] in ("weak", "revise")][:8],
+        "strong": [t for t in judged if t["level"] == "good"][:6],
+        "weak_count": sum(1 for t in judged if t["level"] == "weak"),
+        "topic_count": len(topics),
+        "quiz_cards": quiz_cards,
+        "effect": training_effect(ev, qmap),
+        "segments": [
+            ("State", segment_table(ev, qmap, "state")[:12]),
+            ("Gender", segment_table(ev, qmap, "gender")),
+            ("Age group", segment_table(ev, qmap, "age")),
+            ("Quiz language", segment_table(ev, qmap, "lang")),
+            ("Played", segment_table(ev, qmap, "mode")),
+            ("Came from a training", [dict(r, label="Yes" if r["label"] else "No")
+                                      for r in segment_table(ev, qmap, "trained")]),
+        ],
+        "trainings": trainings,
+        "quizzes": list(Quizzes.objects.order_by("title").values("id", "title")),
+    }
+    res["proposal_points"] = proposal_points(res)
+    return res
+
+
+def proposal_points(o):
+    """Ready-to-use evidence lines for need assessments and proposals (user 2026-12-04). Plain facts from the
+    numbers above, formal English, no claims beyond the data."""
+    pts = []
+    if not o["answers"]:
+        return pts
+    states = [r for r in dict(o["segments"]).get("State", []) if r["label"] != "Not given"]
+    st = ", ".join(r["label"] for r in states[:3])
+    pts.append(f"{o['people']:,} people answered {o['answers']:,} knowledge questions on Sahyog Setu"
+               + (f" (mainly {st})" if st else "") + f"; on average {o['pct']}% of answers were correct.")
+    for t in o["teach_next"][:4]:
+        w = t["worst"]
+        line = f"{t['quiz']}: only {t['pct']}% of answers on \"{t['topic']}\" were correct ({t['n']:,} answers)."
+        if w.get("top_wrong") and w["pct"] is not None and w["pct"] < REVISE_BELOW:
+            line += (f" The most common wrong belief was \"{w['top_wrong']}\" (correct: \"{w['right']}\"), "
+                     "which shows a need for focused training on this topic.")
+        pts.append(line)
+    seg = dict(o["segments"])
+    for name in ("Gender", "Age group", "Quiz language"):
+        rows = [r for r in seg.get(name, []) if r["n"] >= 100 and r["pct"] is not None and r["label"] != "Not given"]
+        if len(rows) >= 2:
+            lo, hi = min(rows, key=lambda r: r["pct"]), max(rows, key=lambda r: r["pct"])
+            if hi["pct"] - lo["pct"] >= 5:
+                pts.append(f"By {name.lower()}: {lo['label']} participants scored {lo['pct']}% against "
+                           f"{hi['pct']}% for {hi['label']}, so outreach should give extra support to {lo['label']} participants.")
+    tr = [r for r in seg.get("Came from a training", []) if r["n"] >= 50]
+    if len(tr) == 2:
+        y = next(r for r in tr if r["label"] == "Yes")
+        n = next(r for r in tr if r["label"] == "No")
+        if y["pct"] > n["pct"]:
+            pts.append(f"Participants who attended a training scored {y['pct']}% against {n['pct']}% for those who "
+                       "did not, which supports in-person training alongside the online quiz.")
+    return pts
+
+
+def mis_summary():
+    """Compact JSON for the ULF MIS (CEO + CDO report). Topic names and counts only, no personal data."""
+    o = overview()
+    def t(r):
+        return {"quiz": r["quiz"], "topic": r["topic"], "answers": r["n"], "pct": r["pct"], "status": r["label"],
+                "wrong_belief": r["worst"].get("top_wrong", ""), "right": r["worst"].get("right", ""),
+                "action": r.get("action", "")}
+    return {
+        "people": o["people"], "answers": o["answers"], "pct": o["pct"], "pass_pct": o["pass_pct"],
+        "shows": o["shows"], "topic_count": o["topic_count"], "weak_count": o["weak_count"],
+        "teach_next": [t(r) for r in o["teach_next"]], "strong": [t(r) for r in o["strong"]],
+        "quizzes": [{"quiz": c["quiz"], "people": c["people"], "pct": c["pct"], "status": LEVEL_LABEL[c["level"]],
+                     "weakest": c["weakest"]["topic"] if c["weakest"] else ""} for c in o["quiz_cards"]],
+        "segments": [{"name": n, "rows": [{"label": str(r["label"]), "answers": r["n"], "pct": r["pct"]} for r in rows]}
+                     for n, rows in o["segments"]],
+        "trainings": [{"name": x["training"].name, "quiz": x["training"].quiz.title, "people": x["people"],
+                       "pct": x["pct"], "avg": x["base_pct"], "tips": x["tips"]} for x in o["trainings"]],
+        "proposal_points": o["proposal_points"],
+    }
+
+
+# ---------------------------------------------------------------- views
+import csv
+from datetime import date
+
+from django.contrib.admin.views.decorators import staff_member_required
+from django.http import HttpResponse
+from django.shortcuts import render
+
+
+def _d(raw):
+    try:
+        return date.fromisoformat(raw) if raw else None
+    except ValueError:
+        return None
+
+
+@staff_member_required(login_url="adminLogin")
+def insights_page(request):
+    qid = request.GET.get("quiz") or ""
+    qid = int(qid) if qid.isdigit() else None
+    f, t = _d(request.GET.get("from")), _d(request.GET.get("to"))
+    o = overview(quiz_id=qid, date_from=f, date_to=t)
+    if request.GET.get("format") == "csv":
+        resp = HttpResponse(content_type="text/csv; charset=utf-8")
+        resp["Content-Disposition"] = f'attachment; filename="sahyog-topic-analysis-{date.today().isoformat()}.csv"'
+        resp.write("\ufeff")
+        w = csv.writer(resp)
+        w.writerow(["Quiz", "Topic", "Answers", "Correct %", "Unanswered %", "Status", "Most missed question",
+                    "Most chosen wrong answer", "Right answer", "What to do"])
+        for r in o["topics"]:
+            w.writerow([r["quiz"], r["topic"], r["n"], "" if r["pct"] is None else r["pct"], r["skip_pct"], r["label"],
+                        r["worst"]["text"], r["worst"]["top_wrong"], r["worst"]["right"], r["action"]])
+        return resp
+    return render(request, "custom_admin/quizzes/quiz_insights.html", {
+        "o": o, "f": {"quiz": qid, "from": request.GET.get("from", ""), "to": request.GET.get("to", "")},
+        "weak_below": WEAK_BELOW, "revise_below": REVISE_BELOW, "min_answers": MIN_ANSWERS,
+        "query": request.GET.urlencode(),
+    })
+
+
+def mis_feed(request):
+    """GET for the ULF MIS (CEO + CDO report). Needs the shared key SAHYOG_MIS_FEED_KEY in header X-Feed-Key.
+    Topic names, counts and percentages only -- no names, phones or other personal data."""
+    import hmac
+    import os
+    from django.http import JsonResponse
+    key = os.environ.get("SAHYOG_MIS_FEED_KEY", "")
+    if not key or not hmac.compare_digest(request.headers.get("X-Feed-Key", ""), key):
+        return JsonResponse({"error": "forbidden"}, status=403)
+    data = mis_summary()
+    data["generated"] = date.today().isoformat()
+    return JsonResponse(data)

@@ -199,6 +199,9 @@ class Questions(models.Model):
     OPTION_CHOICES = ((1, "Option 1"),(2, "Option 2"), (3, "Option 3"),(4, "Option 4"))
     correct_option = models.IntegerField(choices=OPTION_CHOICES)
     explanation = models.TextField(blank=True, default="")
+    # 2026-12-04 topic-wise analysis (user: "kis topic par knowledge kam hai"). Short label shared by
+    # several questions of one quiz, e.g. "Savings and Bank Account". Blank = shown as "Other".
+    topic = models.CharField(max_length=80, blank=True, default="", db_default="")
 
     @property
     def options_list(self):

@@ -369,6 +369,10 @@ class EditQuizView(View):
                 option_4 = request.POST.getlist("option_4[]")
                 correct_option = request.POST.getlist("correct_option[]")
                 explanation = request.POST.getlist("explanation[]")
+                # 2026-12-04: topic per question (for topic-wise analysis). Only applied when the form
+                # sent the field, so an old open tab without it never wipes saved topics.
+                topics = request.POST.getlist("topic[]")
+                has_topics = len(topics) == len(questions)
 
                 kept_ids = []
                 for i in range(len(questions)):
@@ -388,6 +392,8 @@ class EditQuizView(View):
                         existing.option_4 = option_4[i]
                         existing.correct_option = int(correct_option[i])
                         existing.explanation = exp_text
+                        if has_topics:
+                            existing.topic = topics[i].strip()[:80]
                         existing.save()
                         kept_ids.append(existing.id)
                     else:
@@ -400,6 +406,7 @@ class EditQuizView(View):
                             option_4=option_4[i],
                             correct_option=int(correct_option[i]),
                             explanation=exp_text,
+                            topic=topics[i].strip()[:80] if has_topics else "",
                         )
                         kept_ids.append(new_q.id)
 

@@ -59,7 +59,12 @@
         {% if not quiz.is_live %}
         <div class="sq-land-warning">{% ui "This quiz is not available right now." %}</div>
         {% else %}
-        {% if request.user.is_authenticated %}
+        <div class="sq-choose{% if is_pretest or not quiz.group_enabled %} sq-choose--one{% endif %}">
+          <div class="sq-choice">
+            <div class="sq-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+            <h2 class="sq-choice__title">{% if is_pretest %}{% ui "Before-training test" %}{% else %}{% ui "Play alone" %}{% endif %}</h2>
+            <p class="sq-choice__text">{% ui "Your own score, every answer explained, and a certificate in your name." %}</p>
+            {% if request.user.is_authenticated %}
         <!-- Training question -- user-requested: ask once, right before
              Start Quiz, whether this attempt follows a training, and if so
              which one. A real Training pick (sqTrainingSelect) threads
@@ -111,17 +116,25 @@
           });
         })();
         </script>
-        {% else %}
-        <div class="sq-land-cta">
-          <a href="{{ login_url }}" class="sq-btn">{% ui "Login to Start Quiz →" %}</a>
-        </div>
-        {% endif %}
-        {% endif %}
-
-        {% if not is_pretest and quiz.group_enabled %}
-        <div class="sq-group-cta">
-          <a href="/quiz/group/?quiz={{ quiz.id }}" class="sq-group-btn">👥 {% ui "Play as a group" %}</a>
-          <span>{% ui "Teams answer together on one screen. Every team gets a certificate in its own name." %}</span>
+            {% else %}
+            <div class="sq-land-cta">
+              <a href="{{ login_url }}" class="sq-btn">{% ui "Login to Start Quiz →" %}</a>
+            </div>
+            {% endif %}
+          </div>
+          {% if not is_pretest and quiz.group_enabled %}
+          <div class="sq-choice sq-choice--group">
+            <span class="sq-choice__badge">{% ui "No login needed" %}</span>
+            <div class="sq-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-6 6.5-6s6.5 2.6 6.5 6"/><path d="M15.5 14.2c3.3-.4 6 1.9 6 5.3"/></svg></div>
+            <h2 class="sq-choice__title">{% ui "Play as a group" %}</h2>
+            <p class="sq-choice__text">{% ui "For SHGs, classes and training batches. Groups answer together on one screen." %}</p>
+            <ul class="sq-choice__pts">
+              <li>{% ui "2 to 8 groups" %}</li>
+              <li>{% ui "A certificate for every group" %}</li>
+            </ul>
+            <a href="/quiz/group/?quiz={{ quiz.id }}" class="sq-btn sq-btn--group">{% ui "Start a group quiz →" %}</a>
+          </div>
+          {% endif %}
         </div>
         {% endif %}
         {% if quiz.leaderboard_public %}
@@ -279,5 +292,28 @@
   .sq-share-link.sq-wa{ background:rgba(53,214,127,.14); border-color:rgba(53,214,127,.4); color:#178a4c; }
 
   .sq-page :focus-visible{ outline:3px solid var(--gold-hi); outline-offset:2px; }
+
+  /* 2026-12-04 two clear choices: alone / as a group */
+  .sq-choose{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:6px 0 18px; text-align:left; }
+  .sq-choose--one{ grid-template-columns:1fr; max-width:460px; margin-left:auto; margin-right:auto; }
+  @media (max-width:640px){ .sq-choose{ grid-template-columns:1fr; } }
+  .sq-choice{ position:relative; display:flex; flex-direction:column; background:#fff; border:1px solid rgba(20,48,31,.12);
+    border-radius:18px; padding:18px 18px 16px; }
+  .sq-choice--group{ background:linear-gradient(165deg,#f3f8f4,#fff); border-color:rgba(26,138,79,.28); }
+  .sq-choice__icon{ width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(180deg,var(--gold-hi),var(--gold)); color:#10231a; margin-bottom:10px; }
+  .sq-choice--group .sq-choice__icon{ background:linear-gradient(180deg,#2f9e63,#1b6b43); color:#fff; }
+  .sq-choice__title{ font-family:'Fraunces'; font-size:19px; font-weight:700; margin:0 0 4px; color:var(--ink); }
+  .sq-choice__text{ font-size:14px; color:var(--ink-soft); line-height:1.5; margin:0 0 12px; }
+  .sq-choice__pts{ list-style:none; padding:0; margin:0 0 14px; font-size:13.5px; color:var(--ink); }
+  .sq-choice__pts li{ padding-left:22px; position:relative; margin:4px 0; }
+  .sq-choice__pts li::before{ content:""; position:absolute; left:2px; top:5px; width:11px; height:6px;
+    border-left:2px solid #1a8a4f; border-bottom:2px solid #1a8a4f; transform:rotate(-45deg); }
+  .sq-choice__badge{ position:absolute; top:14px; right:14px; font-size:11px; font-weight:700; color:#14663b;
+    background:#e2f4ea; border-radius:99px; padding:3px 10px; }
+  .sq-choice .sq-land-cta{ margin:auto 0 0; }
+  .sq-choice .sq-btn{ display:block; text-align:center; width:100%; }
+  .sq-choice .sq-training-ask{ margin:0 0 12px; }
+  .sq-btn--group{ margin-top:auto; background:linear-gradient(180deg,#2f9e63,#1b6b43) !important; color:#fff !important; }
 </style>
 {% endblock %}

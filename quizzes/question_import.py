@@ -10,7 +10,7 @@ import io
 from openpyxl import load_workbook
 
 REQUIRED_COLUMNS = ["question", "option_1", "option_2", "option_3", "option_4", "correct_option"]
-OPTIONAL_COLUMNS = ["explanation"]
+OPTIONAL_COLUMNS = ["explanation", "topic"]
 
 # 1/2/3/4, A/B/C/D, क/ख/ग/घ all normalise to the model's 1-4 IntegerField.
 _OPTION_MAP = {
@@ -87,6 +87,7 @@ def validate_rows(raw_rows, existing_titles_lower):
         opts = [_clean_str(row.get(f"option_{n}")) for n in (1, 2, 3, 4)]
         correct_raw = row.get("correct_option")
         explanation = _clean_str(row.get("explanation"))
+        topic = _clean_str(row.get("topic"))[:80]
 
         if not q_text:
             errors.append((idx, "Question text is empty."))
@@ -110,13 +111,14 @@ def validate_rows(raw_rows, existing_titles_lower):
             "option_1": opts[0], "option_2": opts[1], "option_3": opts[2], "option_4": opts[3],
             "correct_option": correct_int,
             "explanation": explanation,
+            "topic": topic,
         })
 
     return clean_rows, errors, warnings
 
 
 SAMPLE_ROWS = [
-    ["question", "option_1", "option_2", "option_3", "option_4", "correct_option", "explanation"],
-    ["What is the capital of India?", "Mumbai", "Delhi", "Kolkata", "Chennai", "2", "Delhi is the capital of India."],
-    ["What is 2 + 2?", "3", "4", "5", "6", "B", ""],
+    ["question", "option_1", "option_2", "option_3", "option_4", "correct_option", "explanation", "topic"],
+    ["What is the capital of India?", "Mumbai", "Delhi", "Kolkata", "Chennai", "2", "Delhi is the capital of India.", "General Knowledge"],
+    ["What is 2 + 2?", "3", "4", "5", "6", "B", "", "Maths"],
 ]

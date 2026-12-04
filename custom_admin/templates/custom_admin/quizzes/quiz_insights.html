@@ -1,0 +1,195 @@
+{% include 'custom_admin/base.html' %}
+{% include 'custom_admin/navbar.html' %}
+{% load static %}
+
+{% block body %}
+<style>
+  .qi{--g:#1b4332;--g2:#2d6a4f;--gold:#c9a227;--red:#b3261e;--amber:#b7791f;--ok:#1a8a4f;--line:#eceff3;--soft:#6b7280}
+  .qi .card2{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:20px}
+  .qi h6{font-weight:800;color:#1f2937;font-size:15px;margin:0 0 4px}
+  .qi .sub{color:var(--soft);font-size:12.5px;margin:0 0 14px}
+  .qi .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:18px}
+  .qi .filters label{font-size:11px;font-weight:700;color:var(--soft);display:block;margin-bottom:3px;text-transform:uppercase}
+  .qi .filters select,.qi .filters input{border:1px solid #dfe3e8;border-radius:8px;padding:6px 10px;font-size:13px}
+  .qi .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+  .qi .kpi{background:linear-gradient(160deg,#fff,#fbf8ee);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .qi .kpi b{display:block;font-size:24px;color:var(--g);line-height:1.1}
+  .qi .kpi span{font-size:12px;color:var(--soft)}
+  .qi .chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap}
+  .qi .c-weak{background:#fdecea;color:var(--red)} .qi .c-revise{background:#fff4e0;color:#8a5a00}
+  .qi .c-good{background:#e6f4ec;color:#146c3c} .qi .c-few{background:#f1f2f5;color:#6b7280}
+  .qi .bar{height:8px;border-radius:99px;background:#f1f2f5;overflow:hidden;min-width:80px}
+  .qi .bar i{display:block;height:100%;border-radius:99px}
+  .qi .b-weak{background:#d9534f}.qi .b-revise{background:#e0a526}.qi .b-good{background:#2ca87f}.qi .b-few{background:#b8bec7}
+  .qi .teach{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .qi .tcard{border:1px solid var(--line);border-left:4px solid #d9534f;border-radius:12px;padding:12px 14px;background:#fff}
+  .qi .tcard.revise{border-left-color:#e0a526}
+  .qi .tcard .top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .qi .tcard b{font-size:14px;color:#111827}
+  .qi .tcard small{color:var(--soft);font-size:11.5px}
+  .qi .tcard p{margin:6px 0 0;font-size:13px;color:#374151;line-height:1.5}
+  .qi .pct{font-size:20px;font-weight:800}
+  .qi .quizgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .qi .qcard{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .qi .qcard .t{font-weight:700;font-size:13px;min-height:36px;color:#111827}
+  .qi .qcard .m{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin:6px 0}
+  .qi table{width:100%;border-collapse:collapse;font-size:13px}
+  .qi th{font-size:11px;color:var(--soft);text-transform:uppercase;font-weight:700;padding:8px;border-bottom:1px solid var(--line);text-align:left}
+  .qi td{padding:9px 8px;border-bottom:1px solid #f4f5f7;vertical-align:top}
+  .qi details summary{cursor:pointer;color:var(--g2);font-size:12px;font-weight:600}
+  .qi .qlist{margin:6px 0 0;padding-left:16px;font-size:12.5px;color:#374151}
+  .qi .qlist li{margin:4px 0}
+  .qi .two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .qi .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .qi .seg .row1{display:grid;grid-template-columns:110px 1fr 38px;gap:8px;align-items:center;font-size:12.5px;margin:5px 0}
+  .qi .seg .row1 span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .qi .prop{background:#fbf8ee;border:1px solid #efe3b8;border-radius:12px;padding:14px 18px}
+  .qi .prop li{margin:6px 0;font-size:13.5px;line-height:1.55;color:#1f2937}
+  .qi .trn{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+  .qi .trn ul{margin:8px 0 0;padding-left:18px;font-size:13px}
+  .qi .muted{color:var(--soft);font-size:12px}
+  .qi .tagrow span{display:inline-block;margin:3px 4px 0 0}
+  @media(max-width:1200px){.qi .kpis{grid-template-columns:repeat(3,1fr)}.qi .quizgrid{grid-template-columns:repeat(2,1fr)}.qi .seg{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<div class="pcoded-main-container">
+ <div class="pcoded-content qi">
+  <div class="page-header"><div class="page-block"><div class="row align-items-center">
+    <div class="col-md-7"><div class="page-header-title"><h5 class="m-b-10" style="color:#1f2937">Quiz Insights 360</h5></div>
+      <p class="muted mb-0">Which topics people know well, where knowledge is low, what to teach next and how each training did.</p></div>
+    <div class="col-md-5 text-md-right">
+      <a href="{% url 'quiz_analytics' %}" class="btn btn-outline-primary btn-sm">Quiz Analytics</a>
+      <a href="?{{ query }}{% if query %}&{% endif %}format=csv" class="btn btn-outline-primary btn-sm"><i class="feather icon-download"></i> Topic CSV</a>
+    </div>
+  </div></div></div>
+
+  <form class="filters" method="get">
+    <div><label>Quiz</label><select name="quiz"><option value="">All quizzes</option>
+      {% for q in o.quizzes %}<option value="{{ q.id }}" {% if f.quiz == q.id %}selected{% endif %}>{{ q.title }}</option>{% endfor %}</select></div>
+    <div><label>From</label><input type="date" name="from" value="{{ f.from }}"></div>
+    <div><label>To</label><input type="date" name="to" value="{{ f.to }}"></div>
+    <div><button class="btn btn-primary btn-sm">Show</button> {% if query %}<a href="?" class="muted ml-2">Clear</a>{% endif %}</div>
+  </form>
+
+  {% if not o.answers %}
+    <div class="card2 text-center muted">No answers in this period yet.</div>
+  {% else %}
+  <div class="kpis">
+    <div class="kpi"><b>{{ o.people }}</b><span>People took part{% if o.group_people %} ({{ o.group_people }} in groups){% endif %}</span></div>
+    <div class="kpi"><b>{{ o.answers }}</b><span>Answers studied</span></div>
+    <div class="kpi"><b>{{ o.pct }}%</b><span>Answers correct</span></div>
+    <div class="kpi"><b>{% if o.pass_pct is not None %}{{ o.pass_pct }}%{% else %}–{% endif %}</b><span>Passed (individual quiz)</span></div>
+    <div class="kpi"><b>{{ o.topic_count }}</b><span>Topics covered</span></div>
+    <div class="kpi"><b style="color:#b3261e">{{ o.weak_count }}</b><span>Topics to teach again</span></div>
+  </div>
+
+  <div class="card2">
+    <h6>What to teach next</h6>
+    <p class="sub">Topics where knowledge is lowest. Teach again below {{ weak_below }}% correct; revise briefly below {{ revise_below }}%.</p>
+    {% if o.teach_next %}
+    <div class="teach">
+      {% for t in o.teach_next %}
+      <div class="tcard {{ t.level }}">
+        <div class="top"><div><b>{{ t.topic }}</b><br><small>{{ t.quiz }} · {{ t.n }} answers</small></div>
+          <div class="text-right"><span class="pct" style="color:{% if t.level == 'weak' %}#b3261e{% else %}#8a5a00{% endif %}">{{ t.pct }}%</span><br><span class="chip c-{{ t.level }}">{{ t.label }}</span></div></div>
+        <p>{{ t.action }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted mb-0">Every topic with enough answers is above {{ revise_below }}%. Keep the same method.</p>{% endif %}
+    {% if o.strong %}<p class="muted mt-3 mb-0 tagrow"><b style="color:#146c3c">Strong topics:</b>
+      {% for t in o.strong %}<span class="chip c-good">{{ t.topic }} {{ t.pct }}%</span>{% endfor %}</p>{% endif %}
+  </div>
+
+  <div class="card2">
+    <h6>For need assessments and proposals</h6>
+    <p class="sub">Facts from the quiz answers, written to copy into a need assessment, proposal or donor report. Check the period and quiz above before you copy.</p>
+    <div class="prop"><ol class="mb-0" id="qiProp">{% for p in o.proposal_points %}<li>{{ p }}</li>{% endfor %}</ol></div>
+    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" onclick="navigator.clipboard.writeText(Array.from(document.querySelectorAll('#qiProp li')).map(function(l){return '- '+l.textContent}).join('\n'));this.textContent='Copied'">Copy all</button>
+  </div>
+
+  <div class="card2">
+    <h6>Quiz health</h6>
+    <p class="sub">Each quiz, weakest first.</p>
+    <div class="quizgrid">
+      {% for c in o.quiz_cards %}
+      <div class="qcard">
+        <div class="t">{{ c.quiz }}</div>
+        <div class="m"><span>{{ c.people }} people</span><span class="chip c-{{ c.level }}">{{ c.pct }}% correct</span></div>
+        <div class="bar"><i class="b-{{ c.level }}" style="width:{{ c.pct }}%"></i></div>
+        {% if c.weakest %}<div class="muted mt-2">Weakest: <b>{{ c.weakest.topic }}</b> ({{ c.weakest.pct }}%)</div>{% endif %}
+        <a class="muted" href="?quiz={{ c.quiz_id }}">Open this quiz →</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card2">
+    <h6>Topic map</h6>
+    <p class="sub">Every topic with its correct %, the question most people got wrong, and the wrong answer they believed. Fewer than {{ min_answers }} answers = not judged.</p>
+    <table>
+      <thead><tr><th style="width:24%">Topic</th><th>Answers</th><th style="width:14%">Correct</th><th>Unanswered</th><th>Status</th><th style="width:34%">Most missed</th></tr></thead>
+      <tbody>
+      {% for t in o.topics %}
+      <tr{% if t.level == 'good' or t.level == 'few' %} class="qi-more" hidden{% endif %}>
+        <td><b>{{ t.topic }}</b><br><span class="muted">{{ t.quiz }}</span></td>
+        <td>{{ t.n }}</td>
+        <td><div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i class="b-{{ t.level }}" style="width:{{ t.pct|default:0 }}%"></i></div><b>{{ t.pct }}%</b></div></td>
+        <td>{{ t.skip_pct }}%</td>
+        <td><span class="chip c-{{ t.level }}">{{ t.label }}</span></td>
+        <td>{{ t.worst.text|truncatechars:110 }} <span class="muted">({{ t.worst.pct }}%)</span>
+          {% if t.worst.top_wrong %}<br><span class="muted">Wrong belief: “{{ t.worst.top_wrong }}” · Right: “{{ t.worst.right }}”</span>{% endif %}
+          <details><summary>All {{ t.questions|length }} question{{ t.questions|length|pluralize }}</summary><ul class="qlist">
+            {% for q in t.questions %}<li>{{ q.text|truncatechars:120 }} — <b>{{ q.pct }}%</b> <span class="muted">({{ q.n }})</span></li>{% endfor %}</ul></details></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="qiMoreBtn" onclick="document.querySelectorAll('.qi-more').forEach(function(r){r.hidden=!r.hidden});this.textContent=this.textContent.indexOf('Show')===0?'Hide strong topics':'Show strong topics and topics with few answers'">Show strong topics and topics with few answers</button>
+  </div>
+
+  <div class="card2">
+    <h6>Who is behind</h6>
+    <p class="sub">Correct % by group of people. Use it to decide where and for whom the next sessions should be.</p>
+    <div class="seg">
+      {% for name, rows in o.segments %}
+      <div><b style="font-size:13px">{{ name }}</b>
+        {% for r in rows %}<div class="row1"><span title="{{ r.label }}">{{ r.label }} <span class="muted">({{ r.n }})</span></span>
+          <div class="bar"><i class="b-{{ r.level }}" style="width:{{ r.pct|default:0 }}%"></i></div><b>{{ r.pct }}%</b></div>{% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="card2">
+      <h6>Training effect by topic</h6>
+      <p class="sub">Same topic: people who came from a training against people who took the quiz on their own. Shown only where both sides have {{ min_answers }}+ answers.</p>
+      {% if o.effect %}
+      <table><thead><tr><th>Topic</th><th>After training</th><th>On their own</th><th>Difference</th></tr></thead><tbody>
+        {% for r in o.effect %}<tr><td>{{ r.topic }}</td><td>{{ r.trained }}% <span class="muted">({{ r.n_t }})</span></td><td>{{ r.direct }}% <span class="muted">({{ r.n_d }})</span></td>
+          <td><b style="color:{% if r.diff < 0 %}#b3261e{% else %}#146c3c{% endif %}">{% if r.diff > 0 %}+{% endif %}{{ r.diff }}</b></td></tr>{% endfor %}
+      </tbody></table>
+      <p class="muted mt-2 mb-0">A minus means people trained in that session scored lower on the topic than people who studied on their own: check how the topic is taught.</p>
+      {% else %}<p class="muted mb-0">Not enough answers from trainings yet. Ask participants to choose their training before they start the quiz.</p>{% endif %}
+    </div>
+    <div class="card2">
+      <h6>Trainer 360</h6>
+      <p class="sub">Each training against all participants of the same quiz.</p>
+      {% for x in o.trainings %}
+      <div class="trn">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>{{ x.training.name }}</b>
+          <span class="chip {% if x.pct >= x.base_pct %}c-good{% else %}c-revise{% endif %}">{{ x.pct }}% vs {{ x.base_pct }}% avg</span></div>
+        <div class="muted">{{ x.training.quiz.title }} · Trainer: {{ x.training.trainer.get_full_name|default:x.training.trainer.username }} · {{ x.people }} people{% if x.pass_pct is not None %} · {{ x.pass_pct }}% passed{% endif %}</div>
+        {% if x.strong %}<div class="tagrow mt-1">{% for t in x.strong %}<span class="chip c-good">{{ t.topic }} {{ t.pct }}%</span>{% endfor %}</div>{% endif %}
+        {% if x.behind %}<div class="tagrow">{% for t in x.behind %}<span class="chip c-weak">{{ t.topic }} {{ t.pct }}%</span>{% endfor %}</div>{% endif %}
+        <ul>{% for tip in x.tips %}<li>{{ tip }}</li>{% endfor %}</ul>
+        <a class="muted" href="{% url 'trainer_weak_topics' x.training.pk %}">Full training report →</a>
+      </div>
+      {% empty %}<p class="muted mb-0">No training has quiz answers yet.</p>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+ </div>
+</div>
+{% endblock %}

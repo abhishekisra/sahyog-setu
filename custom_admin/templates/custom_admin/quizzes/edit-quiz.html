@@ -645,7 +645,7 @@
                                 <div class="d-flex">
                                     <span class="qa-section-icon qa-section-icon-purple"><i class="feather icon-help-circle"></i></span>
                                     <div>
-                                        <h5 class="qa-section-title">Questions <span class="qa-q-count-badge" id="qCountBadge">{{ quiz.questions.count }}</span></h5>
+                                        <h5 class="qa-section-title">Questions <span class="qa-q-count-badge" id="qCountBadge">{{ quiz.questions.count }}</span></h5><datalist id="qaTopicList">{% regroup quiz.questions.all|dictsort:"topic" by topic as tgroups %}{% for g in tgroups %}{% if g.grouper %}<option value="{{ g.grouper }}">{% endif %}{% endfor %}</datalist>
                                         <p class="qa-section-sub">Click a question to expand and edit it.</p>
                                     </div>
                                 </div>
@@ -742,6 +742,10 @@
                                                 </div>
                                                 <textarea name="explanation[]" class="form-control" rows="2"
                                                     placeholder="Shown to the participant after they answer -- why this is the correct answer.">{{ q.explanation }}</textarea>
+                                            </div>
+                                            <div class="col-md-6 mt-2">
+                                                <label class="mb-0">Topic <small class="text-muted">(used in the topic-wise report, e.g. "Savings and Bank Account")</small></label>
+                                                <input type="text" name="topic[]" class="form-control" maxlength="80" list="qaTopicList" value="{{ q.topic }}">
                                             </div>
 
                                         </div>
@@ -950,6 +954,10 @@
                             </div>
                             <textarea name="explanation[]" class="form-control" rows="2"
                                 placeholder="Shown to the participant after they answer -- why this is the correct answer."></textarea>
+                        </div>
+                        <div class="col-md-6 mt-2">
+                            <label class="mb-0">Topic <small class="text-muted">(used in the topic-wise report)</small></label>
+                            <input type="text" name="topic[]" class="form-control" maxlength="80" list="qaTopicList">
                         </div>
                     </div>
                 </div>

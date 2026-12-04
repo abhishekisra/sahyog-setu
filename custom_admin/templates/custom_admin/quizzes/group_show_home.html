@@ -42,6 +42,29 @@
   @media(max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
   .grow label{margin:8px 0 4px;font-size:12px}
   .addg{background:none;border:1px dashed var(--gold);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer}
+  /* 2026-12-04 simpler, friendlier setup */
+  .hero{max-width:1000px;margin:20px auto 0;padding:0 16px}
+  .hero-in{background:linear-gradient(135deg,#1b4332,#2d6a4f);color:#fff;border-radius:20px;padding:22px 24px;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+  .hero-in h1{color:#fff;font-size:24px;margin:0 0 4px}
+  .hero-in p{margin:0;color:rgba(255,255,255,.82);font-size:14.5px;max-width:470px}
+  .steps3{display:flex;gap:10px;flex-wrap:wrap}
+  .steps3 div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 12px;font-size:13px;display:flex;align-items:center;gap:8px}
+  .steps3 b{width:24px;height:24px;border-radius:50%;background:var(--gold-hi);color:#10231a;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+  .sec{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}
+  .sec:first-of-type{border-top:0;margin-top:0;padding-top:0}
+  .sec h3{display:flex;align-items:center;gap:8px;font-family:'Fraunces',serif;font-size:16px;margin:12px 0 2px}
+  .sec h3 i{font-style:normal;width:24px;height:24px;border-radius:50%;background:#1b4332;color:#fff;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;font-family:'Mukta',sans-serif}
+  .sec .hint2{font-size:12.5px;color:var(--faint);margin:0 0 4px}
+  .gcard{display:grid;grid-template-columns:34px 1fr 130px 34px;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fcfbf7}
+  .gcard .num{width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+  .gcard input{padding:9px 11px}
+  .gcard .rm{background:none;border:0;color:var(--faint);font-size:20px;cursor:pointer;line-height:1}
+  .gcard .rm:hover{color:var(--red)}
+  .gcard .lbl{font-size:11px;color:var(--faint);margin:0 0 2px;font-weight:600}
+  @media(max-width:560px){.gcard{grid-template-columns:30px 1fr 90px 26px;gap:6px}}
+  details.more{margin-top:12px;font-size:14px}
+  details.more summary{cursor:pointer;color:var(--green);font-weight:600}
+  .bigbtn{width:100%;font-size:17px;padding:14px}
 </style>
 </head>
 <body>
@@ -49,40 +72,67 @@
   <b>Sahyog Setu · Group Quiz Show</b>
   <a href="{% if request.user.is_authenticated and request.user.user_type == 3 %}{% url 'trainer_dashboard' %}{% elif is_staffish %}/admin/quizzes{% else %}/quizzes/{% endif %}">Back</a>
 </header>
+<div class="hero"><div class="hero-in">
+  <div><h1>Group Quiz Show</h1><p>Groups answer together on one laptop or projector. You click the answer each group says. No login is needed.</p></div>
+  <div class="steps3"><div><b>1</b>Choose the quiz</div><div><b>2</b>Add the groups</div><div><b>3</b>Play and get certificates</div></div>
+</div></div>
 <main>
   <section class="card">
-    <h1>Start a group quiz show</h1>
-    <p class="lead">Groups answer together. Run it from one laptop or projector — groups say their answer and you click it.</p>
     {% if error %}<div class="err">{{ error }}</div>{% endif %}
-    <form method="post" autocomplete="off">{% csrf_token %}
-      <label for="quiz">Quiz</label>
-      <select id="quiz" name="quiz" required>
-        <option value="">Choose a quiz</option>
-        {% for q in quizzes %}<option value="{{ q.id }}" {% if form.quiz == q.id|stringformat:'s' %}selected{% endif %}>{{ q.title }}</option>{% endfor %}
-      </select>
-      {% if trainings %}
-      <label for="training">Training batch <span class="hint">(optional)</span></label>
-      <select id="training" name="training">
-        <option value="">None</option>
-        {% for t in trainings %}<option value="{{ t.id }}" data-quiz="{{ t.quiz_id }}">{{ t.name }} — {{ t.quiz.title }}</option>{% endfor %}
-      </select>
-      {% endif %}
-      <label for="title">Show name <span class="hint">(optional, e.g. "SHG Training Day 2")</span></label>
-      <input id="title" name="title" maxlength="200" value="{{ form.title|default:'' }}">
-      <label for="place">Place <span class="hint">(printed on the certificates, e.g. village and district)</span></label>
-      <input id="place" name="place" maxlength="200" value="{{ form.place|default:'' }}">
-      <label>Groups <span class="hint">(2 to 8 — certificates are issued in these names)</span></label>
-      <div id="grows"></div>
-      <button type="button" class="addg" id="addg">+ Add group</button>
-      <div class="row">
-        <div><label for="per_group">Questions per group</label>
-          <select id="per_group" name="per_group">{% for n in "3456789" %}<option {% if n == "5" %}selected{% endif %}>{{ n }}</option>{% endfor %}<option>10</option></select></div>
-        <div><label for="seconds">Seconds per question</label>
-          <select id="seconds" name="seconds"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option></select></div>
-        <div><label for="lang">Question language</label>
-          <select id="lang" name="lang"><option value="en">English</option></select></div>
+    <form method="post" autocomplete="off" id="gsForm">{% csrf_token %}
+      <div class="sec">
+        <h3><i>1</i> Quiz</h3>
+        <label for="quiz">Which quiz?</label>
+        <select id="quiz" name="quiz" required>
+          <option value="">Choose a quiz</option>
+          {% for q in quizzes %}<option value="{{ q.id }}" {% if form.quiz == q.id|stringformat:'s' %}selected{% endif %}>{{ q.title }}</option>{% endfor %}
+        </select>
+        {% if trainings %}
+        <label for="training">Training batch <span class="hint">(optional)</span></label>
+        <select id="training" name="training">
+          <option value="">None</option>
+          {% for t in trainings %}<option value="{{ t.id }}" data-quiz="{{ t.quiz_id }}">{{ t.name }} — {{ t.quiz.title }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        <label for="lang">Question language</label>
+        <select id="lang" name="lang"><option value="en">English</option></select>
       </div>
-      <button class="btn" type="submit">Start the show</button>
+
+      <div class="sec">
+        <h3><i>2</i> Where and when was the training?</h3>
+        <p class="hint2">Filled once for all groups.</p>
+        <div class="grid3">
+          <div><label for="c_state">State</label><select id="c_state" required></select></div>
+          <div><label for="c_district">District</label><select id="c_district" required><option value="">Choose the state first</option></select></div>
+          <div><label for="c_village">Village / ward <span class="hint">(optional)</span></label><input id="c_village" maxlength="120"></div>
+        </div>
+        <div class="grid2">
+          <div><label for="c_date">Training date</label><input id="c_date" type="date" required></div>
+          <div><label for="c_by">Training given by <span class="hint">(optional)</span></label><input id="c_by" maxlength="120" placeholder="e.g. Uplift Live Foundation"></div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <h3><i>3</i> Groups</h3>
+        <p class="hint2">2 to 8 groups. Certificates are issued in these names.</p>
+        <div id="grows"></div>
+        <button type="button" class="addg" id="addg">+ Add another group</button>
+      </div>
+
+      <details class="more">
+        <summary>More settings (optional)</summary>
+        <label for="title">Show name <span class="hint">(e.g. "SHG Training Day 2")</span></label>
+        <input id="title" name="title" maxlength="200" value="{{ form.title|default:'' }}">
+        <label for="place">Place printed on the certificates <span class="hint">(left blank = village and district above)</span></label>
+        <input id="place" name="place" maxlength="200" value="{{ form.place|default:'' }}">
+        <div class="grid2">
+          <div><label for="per_group">Questions per group</label>
+            <select id="per_group" name="per_group">{% for n in "3456789" %}<option {% if n == "5" %}selected{% endif %}>{{ n }}</option>{% endfor %}<option>10</option></select></div>
+          <div><label for="seconds">Seconds per question</label>
+            <select id="seconds" name="seconds"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option></select></div>
+        </div>
+      </details>
+      <button class="btn bigbtn" type="submit">Start the show →</button>
     </form>
   </section>
   <aside>
@@ -90,11 +140,11 @@
       <h2>How it works</h2>
       <ul class="rules">
         <li>Groups take turns. Each round is worth more: 100, 200, 300, 500, 1,000 points and so on.</li>
-        <li>A wrong answer, no answer in time, or a Pass sends the same question to the next group for <b>half the points</b>.</li>
-        <li>Each group has two helps, once each: <b>50:50</b> (removes two wrong answers) and <b>Pass</b>.</li>
+        <li>A wrong answer, no answer in time, or a Pass sends the question to the next group for <b>half the points</b>.</li>
+        <li>Each group has two helps, once each: <b>50:50</b> and <b>Pass</b>.</li>
         <li>No points are taken away for a wrong answer.</li>
-        {% if not is_staffish %}<li>No login is needed. Up to 5 group shows can be started in a day.</li>{% endif %}
-        <li>At the end every group gets a certificate in its own name; the top group's certificate says <b>Winner</b>.</li>
+        {% if not is_staffish %}<li>Up to 5 group shows can be started in a day.</li>{% endif %}
+        <li>Every group gets a certificate in its own name; the top group's certificate says <b>Winner</b>.</li>
       </ul>
     </section>
     <section class="card" style="margin-top:20px">
@@ -122,49 +172,49 @@
   }
   quiz.addEventListener('change', fill); fill();
 
-  // group rows (2026-12-01): name, participants, village, state, district, training date, trained by
+  // 2026-12-04: place/date/trainer asked once (section 2) and copied into every group on submit;
+  // each group card only asks name + number of people.
   var G = JSON.parse(document.getElementById('gs-geo').textContent), box = document.getElementById('grows');
   var today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  var COLORS = ['#c9a227', '#2d6a4f', '#1f6fb2', '#b5179e', '#e85d04', '#6a4c93', '#0f766e', '#9d0208'];
   function opt(v, t){ var o = document.createElement('option'); o.value = v; o.textContent = t; return o; }
+  var cs = document.getElementById('c_state'), cd = document.getElementById('c_district'), dt = document.getElementById('c_date');
+  dt.max = today;
+  cs.appendChild(opt('', 'Choose the state'));
+  G.states.forEach(function(x){ cs.appendChild(opt(x.id, x.name)); });
+  function fillD(){ cd.innerHTML = ''; cd.appendChild(opt('', 'Choose the district'));
+    G.districts.forEach(function(x){ if (String(x.s) === cs.value) cd.appendChild(opt(x.id, x.name)); }); }
+  cs.addEventListener('change', fillD);
   function addRow(pre){
     var n = box.children.length; if (n >= 8) return;
-    var d = document.createElement('div'); d.className = 'grow';
-    d.innerHTML = '<div class="gh"><span>Group ' + (n + 1) + '</span><button type="button" class="rm">Remove</button></div>' +
-      '<div class="grid2"><div><label>Group name</label><input name="g_name" required maxlength="80" placeholder="e.g. Lakshmi SHG"></div>' +
-      '<div><label>Participants in this group</label><input name="g_members" type="number" min="1" max="200" required></div></div>' +
-      '<div class="grid3"><div><label>State</label><select name="g_state" required></select></div>' +
-      '<div><label>District</label><select name="g_district" required><option value="">Choose the state first</option></select></div>' +
-      '<div><label>Village / ward</label><input name="g_village" maxlength="120"></div></div>' +
-      '<div class="grid2"><div><label>Training date</label><input name="g_trained_on" type="date" required max="' + today + '"></div>' +
-      '<div><label>Training given by <span class="hint">(organisation or trainer)</span></label><input name="g_trained_by" maxlength="120" placeholder="e.g. Uplift Live Foundation"></div></div>';
-    var st = d.querySelector('[name=g_state]'), di = d.querySelector('[name=g_district]');
-    st.appendChild(opt('', 'Choose the state'));
-    G.states.forEach(function(x){ st.appendChild(opt(x.id, x.name)); });
-    st.addEventListener('change', function(){
-      di.innerHTML = ''; di.appendChild(opt('', 'Choose the district'));
-      G.districts.forEach(function(x){ if (String(x.s) === st.value) di.appendChild(opt(x.id, x.name)); });
-    });
-    var prev = box.lastElementChild;           // copy place/date/trainer from the group above to save typing
-    if (prev) {
-      st.value = prev.querySelector('[name=g_state]').value; st.dispatchEvent(new Event('change'));
-      di.value = prev.querySelector('[name=g_district]').value;
-      ['g_village', 'g_trained_on', 'g_trained_by'].forEach(function(k){ d.querySelector('[name=' + k + ']').value = prev.querySelector('[name=' + k + ']').value; });
-    }
-    if (pre && pre.name !== undefined) {
-      d.querySelector('[name=g_name]').value = pre.name || ''; d.querySelector('[name=g_members]').value = pre.members || '';
-      st.value = pre.state || ''; st.dispatchEvent(new Event('change')); di.value = pre.district || '';
-      d.querySelector('[name=g_village]').value = pre.village || ''; d.querySelector('[name=g_trained_on]').value = pre.trained_on || '';
-      d.querySelector('[name=g_trained_by]').value = pre.trained_by || '';
-    }
+    var d = document.createElement('div'); d.className = 'gcard';
+    d.innerHTML = '<div class="num"></div>' +
+      '<div><div class="lbl">Group name</div><input name="g_name" required maxlength="80" placeholder="e.g. Lakshmi SHG"></div>' +
+      '<div><div class="lbl">People</div><input name="g_members" type="number" min="1" max="200" required placeholder="e.g. 12"></div>' +
+      '<button type="button" class="rm" title="Remove this group" aria-label="Remove this group">×</button>' +
+      ['g_state', 'g_district', 'g_village', 'g_trained_on', 'g_trained_by'].map(function(k){ return '<input type="hidden" name="' + k + '">'; }).join('');
+    if (pre) { d.querySelector('[name=g_name]').value = pre.name || ''; d.querySelector('[name=g_members]').value = pre.members || ''; }
     d.querySelector('.rm').onclick = function(){ if (box.children.length > 2) { d.remove(); renum(); } };
     box.appendChild(d); renum();
   }
-  function renum(){ Array.prototype.forEach.call(box.children, function(r, i){ r.querySelector('.gh span').textContent = 'Group ' + (i + 1); });
-    document.getElementById('addg').style.display = box.children.length >= 8 ? 'none' : ''; }
-  document.getElementById('addg').onclick = function(){ addRow(); };
+  function renum(){ Array.prototype.forEach.call(box.children, function(r, i){ var b = r.querySelector('.num'); b.textContent = i + 1; b.style.background = COLORS[i % 8]; });
+    document.getElementById('addg').style.display = box.children.length >= 8 ? 'none' : '';
+    Array.prototype.forEach.call(box.querySelectorAll('.rm'), function(b){ b.style.visibility = box.children.length > 2 ? '' : 'hidden'; }); }
+  document.getElementById('addg').onclick = function(){ addRow(); var l = box.lastElementChild; if (l) l.querySelector('[name=g_name]').focus(); };
   var BACK = JSON.parse(document.getElementById('gs-back').textContent) || [];
-  if (BACK.length) BACK.forEach(function(r){ addRow(r); }); else { addRow(); addRow(); }
+  if (BACK.length) {
+    var f = BACK[0]; cs.value = f.state || ''; fillD(); cd.value = f.district || '';
+    document.getElementById('c_village').value = f.village || ''; dt.value = f.trained_on || ''; document.getElementById('c_by').value = f.trained_by || '';
+    BACK.forEach(function(r){ addRow(r); });
+  } else { addRow(); addRow(); }
   while (box.children.length < 2) addRow();
+  document.getElementById('gsForm').addEventListener('submit', function(){
+    var v = { g_state: cs.value, g_district: cd.value, g_village: document.getElementById('c_village').value,
+              g_trained_on: dt.value, g_trained_by: document.getElementById('c_by').value };
+    Array.prototype.forEach.call(box.children, function(r){ Object.keys(v).forEach(function(k){ r.querySelector('[name=' + k + ']').value = v[k]; }); });
+    var pl = document.getElementById('place');
+    if (!pl.value.trim()) { var parts = [v.g_village.trim(), cd.value ? cd.options[cd.selectedIndex].text : ''].filter(Boolean); pl.value = parts.join(', '); }
+  });
 })();
 </script>
 </body>

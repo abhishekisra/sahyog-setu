@@ -127,6 +127,8 @@ def training_weak_topics(request, pk):
             w.writerow([r["text"], r["answers"], r["correct"], "" if r["pct"] is None else r["pct"], r["skipped"],
                         r["top_wrong"], r["top_wrong_n"] or "", r["right_answer"], label[r["level"]]])
         return resp
+    from .insights import trainer_360
     return render(request, "custom_admin/quizzes/trainer_weak_topics.html", {
         "training": training, "rep": rep, "weak_below": WEAK_BELOW, "min_answers": MIN_ANSWERS,
+        "t360": trainer_360(training),
     })

@@ -76,6 +76,19 @@
   .wt-meta b{ color:var(--ink); }
   .wt-explain{ margin-top:6px; font-size:13px; background:rgba(201,162,39,.08); border-radius:10px; padding:8px 10px; }
   .wt-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .t3-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 16px; }
+  @media(max-width:640px){ .t3-grid{ grid-template-columns:repeat(2,1fr); } }
+  .t3-k{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; text-align:center; }
+  .t3-k .n{ font-family:'Fraunces',serif; font-size:22px; font-weight:700; }
+  .t3-k .l{ font-size:11.5px; color:var(--ink-soft); }
+  .t3-tips{ background:linear-gradient(160deg,#fffdf4,#fbf3d6); border:1px solid rgba(201,162,39,.35); border-radius:16px; padding:16px 18px; margin-bottom:18px; }
+  .t3-tips h2,.t3-topics h2{ font-family:'Fraunces',serif; font-size:17px; margin:0 0 8px; }
+  .t3-tips ol{ margin:0; padding-left:20px; font-size:14px; line-height:1.6; }
+  .t3-topics{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:22px; }
+  .t3-row{ display:grid; grid-template-columns:1.4fr 1fr 70px 110px; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; }
+  .t3-row:first-of-type{ border-top:0; }
+  .t3-row small{ color:var(--ink-faint); }
+  @media(max-width:640px){ .t3-row{ grid-template-columns:1fr 60px; } .t3-row .hide-m{ display:none; } }
 </style>
 </head>
 <body>
@@ -96,12 +109,37 @@
     <h1 class="td-title" style="margin-top:8px">Weak Topics: {{ training.name }}</h1>
     <p class="td-sub">{{ training.quiz.title }} · question-wise results after the training, weakest first. Re-teach the topics marked “Teach again”.</p>
 
-    <div class="td-stats">
+    {% if not t360.answers %}<div class="td-stats">
       <div class="td-stat"><div class="n">{{ rep.people }}</div><div class="l">Participants (individual)</div></div>
       <div class="td-stat"><div class="n">{{ rep.groups }}</div><div class="l">Group Quiz Shows</div></div>
       <div class="td-stat"><div class="n">{{ rep.weak }}</div><div class="l">Topics to teach again</div></div>
-    </div>
+    </div>{% endif %}
 
+    {% if t360.answers %}
+    <div class="t3-grid">
+      <div class="t3-k"><div class="n">{{ t360.people }}</div><div class="l">People took part</div></div>
+      <div class="t3-k"><div class="n">{{ t360.pct }}%</div><div class="l">Answers correct</div></div>
+      <div class="t3-k"><div class="n">{% if t360.base_pct is not None %}{{ t360.base_pct }}%{% else %}–{% endif %}</div><div class="l">All participants of this quiz</div></div>
+      <div class="t3-k"><div class="n">{% if t360.pass_pct is not None %}{{ t360.pass_pct }}%{% else %}–{% endif %}</div><div class="l">Passed</div></div>
+    </div>
+    <div class="t3-tips">
+      <h2>What to improve in the next session</h2>
+      <ol>{% for tip in t360.tips %}<li>{{ tip }}</li>{% endfor %}</ol>
+    </div>
+    <div class="t3-topics">
+      <h2>Topic by topic</h2>
+      {% for t in t360.topics %}
+      <div class="t3-row">
+        <div><b>{{ t.topic }}</b><br><small>{{ t.n }} answers</small></div>
+        <div class="hide-m"><div class="wt-bar" style="margin:0"><i style="width:{{ t.pct|default:0 }}%;{% if t.level == 'weak' %}background:#c0392b{% elif t.level == 'revise' %}background:#d4a017{% endif %}"></i></div>
+          <small>{% if t.avg is not None %}All participants: {{ t.avg }}%{% endif %}</small></div>
+        <div class="wt-pct" style="font-size:18px">{{ t.pct }}%</div>
+        <div>{% if t.level == 'weak' %}<span class="wt-tag wt-weak">Teach again</span>{% elif t.level == 'revise' %}<span class="wt-tag wt-ok">Revise briefly</span>{% elif t.level == 'good' %}<span class="wt-tag wt-good">Strong</span>{% else %}<span class="wt-tag wt-few">Too few</span>{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <h2 style="font-family:Fraunces,serif;font-size:17px;margin:0 0 10px">Question by question</h2>
+    {% endif %}
     <div class="wt-legend">
       <span class="wt-tag wt-weak">Teach again: under {{ weak_below }}% correct</span>
       <span class="wt-tag wt-ok">Revise briefly: {{ weak_below }}–79%</span>
