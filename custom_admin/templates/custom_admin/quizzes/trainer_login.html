@@ -27,7 +27,7 @@
           {% csrf_token %}
           <div class="sq-field">
             <label for="tl-username">Mobile Number</label>
-            <input class="sq-input" type="text" id="tl-username" name="username" inputmode="numeric" autocomplete="username" placeholder="10-digit mobile number" required autofocus>
+            <input class="sq-input" type="text" id="tl-username" name="username" inputmode="numeric" autocomplete="username" placeholder="10-digit mobile number" value="{{ username|default:'' }}" required autofocus>
           </div>
           <div class="sq-field">
             <label for="tl-password">Password</label>
@@ -35,6 +35,7 @@
           </div>
           <button type="submit" class="sq-btn sq-btn-block">Login →</button>
         </form>
+        <p class="sq-switch" style="margin-top:10px"><a href="{% url 'forgot_password' %}">Forgot password?</a> · Use the same mobile number and password every time. You stay logged in on this device for 30 days.</p>
         <p class="sq-switch">New trainer? <a href="{% url 'trainer_signup' %}">Create a trainer account</a></p>
       </div>
     </section>

@@ -2045,10 +2045,13 @@ class TrainerLoginView(View):
         if user is not None and user.user_type == 3:
             cache.delete(cache_key)
             auth_login(request, user)
+            # 2026-12-04 (user: "trainer ek baar hi account banaye, uske baad same id se login"):
+            # stay logged in on this phone/laptop for 30 days.
+            request.session.set_expiry(30 * 86400)
             return redirect("trainer_dashboard")
         cache.set(cache_key, attempts + 1, 15 * 60)
         return render(request, "custom_admin/quizzes/trainer_login.html", {
-            "error": "Invalid mobile number or password.",
+            "error": "Invalid mobile number or password.", "username": username,
         })
 
 

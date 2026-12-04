@@ -46,6 +46,7 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   .cert .sig{ width:62mm; text-align:center; }
   .cert .sig img{ height:14mm; max-width:56mm; display:block; margin:0 auto -1mm; object-fit:contain; mix-blend-mode:multiply; }
   .cert .sig .pad{ height:13mm; }
+  .cert .sig.plat img{ height:14mm; width:14mm; mix-blend-mode:normal; margin-bottom:1mm; }
   .cert .sig .ln{ border-top:.3mm solid var(--ink); padding-top:1.5mm; }
   .cert .sig .nm{ font-family:var(--serif); font-size:4.8mm; font-weight:600; color:#222c27; }
   .cert .sig .rl{ font-size:3.1mm; font-weight:600; color:var(--g1); margin-top:.3mm; letter-spacing:.02em; }
@@ -63,7 +64,6 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
 
   {% if c_logo_left %}<img class="abs wm" style="left:93.5mm; top:52mm" src="{{ c_logo_left }}" alt="">{% endif %}
 
-  {% if c_logo_right %}<img class="abs logo" style="right:33mm; top:19mm" src="{{ c_logo_right }}" alt="Sahyog Setu">{% endif %}
   <div class="abs c org" style="top:12.5mm">
     {% if c_ulf_wide %}<img class="ulfwide" src="{{ c_ulf_wide }}" alt="Uplift Live Foundation">{% else %}<div class="n">UPLIFT LIVE FOUNDATION</div>{% endif %}
     <div class="s">ISO 9001:2015 Certified Organisation</div>
@@ -94,6 +94,14 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
     {% if c_sig1 %}<img src="{{ c_sig1 }}" alt="">{% else %}<div class="pad"></div>{% endif %}
     <div class="ln"><div class="nm">{{ c_auth1_name }}</div><div class="rl">{{ c_auth1_role }}</div><div class="og">Uplift Live Foundation</div></div>
   </div>
+
+  {% comment %}2026-12-04 (user: "sahyog setu ka logo sahi jagah place karo"): the Sahyog Setu logo sits
+     bottom-left as the platform mark, mirroring the CEO signature block on the right; the top stays the
+     Uplift Live Foundation header only.{% endcomment %}
+  {% if c_logo_right %}<div class="abs sig plat" style="left:36mm; top:143mm">
+    <img src="{{ c_logo_right }}" alt="Sahyog Setu">
+    <div class="ln"><div class="nm">Sahyog Setu</div><div class="rl">Quiz Platform</div><div class="og">sahyogsetu.in</div></div>
+  </div>{% endif %}
 
   {% if c_qr %}<div class="abs qr" style="left:30mm; top:177mm"><img src="{{ c_qr }}" alt="QR code to verify this certificate"></div>{% endif %}
   <div class="abs vtxt" style="left:49mm; top:180.2mm">Scan to verify this certificate<br><b>{{ c_verify_text }}</b></div>
