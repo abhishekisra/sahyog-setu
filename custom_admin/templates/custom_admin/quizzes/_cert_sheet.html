@@ -22,7 +22,7 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   .cert .c{ left:0; right:0; text-align:center; }
 
   .cert .logo{ width:22mm; height:22mm; object-fit:contain; }
-  .cert .ulfwide{ display:block; height:18mm; width:auto; margin:0 auto 0.2mm; }
+  .cert .ulfwide{ display:block; height:17mm; width:auto; margin:0 auto 0.2mm; }
   .cert .org .n{ font-family:var(--serif); font-weight:600; font-size:6mm; letter-spacing:.2em; color:var(--g1); line-height:1.1; }
   .cert .org .s{ font-size:2.4mm; letter-spacing:.2em; color:#4f5d56; margin-top:1.2mm; font-weight:600; text-transform:uppercase; }
   .cert .org .r{ font-family:var(--serif); font-style:italic; font-size:3.4mm; color:#5d6b64; margin-top:1mm; }
@@ -66,14 +66,14 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
 
   {% if c_logo_left %}<img class="abs wm" style="left:93.5mm; top:52mm" src="{{ c_logo_left }}" alt="">{% endif %}
 
-  <div class="abs c org" style="top:9.5mm">
+  <div class="abs c org" style="top:13.5mm">
     {% if c_ulf_wide %}<img class="ulfwide" src="{{ c_ulf_wide }}" alt="Uplift Live Foundation">{% else %}<div class="n">UPLIFT LIVE FOUNDATION</div>{% endif %}
     <div class="s">ISO 9001:2015 Certified Organisation</div>
     <div class="r">A Registered Public Charitable Trust</div>
     <div class="a">78, 3rd Floor, Street No. 3, Jharoda Majra, Near Burari Police Station, Sant Nagar, Burari, North Delhi, Delhi &ndash; 110084</div>
   </div>
 
-  <div class="abs c" style="top:48mm"><h1 class="scx-h1">CERTIFICATE OF ACHIEVEMENT</h1></div>
+  <div class="abs c" style="top:50.5mm"><h1 class="scx-h1">CERTIFICATE OF ACHIEVEMENT</h1></div>
   <div class="abs c pre" style="top:68mm">This is to certify that</div>
   <div class="abs c" style="top:75mm"><span class="name" id="scx-name">{{ c_name }}</span></div>
   <div class="abs c" style="top:98mm">
@@ -164,7 +164,7 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   s.push('<rect x="'+B+'" y="'+B+'" width="'+(W-2*B)+'" height="'+(H-2*B)+'" fill="none" stroke="'+DARK+'" stroke-width=".5"/>');
   s.push('<rect x="'+(B+1.4)+'" y="'+(B+1.4)+'" width="'+(W-2*B-2.8)+'" height="'+(H-2*B-2.8)+'" fill="none" stroke="'+GOLD+'" stroke-width=".3"/>');
 
-  var dy=44.6;
+  var dy=46.8;
   s.push('<g stroke="'+GOLD+'" stroke-width=".3" fill="none"><line x1="104" y1="'+dy+'" x2="142.5" y2="'+dy+'"/><line x1="154.5" y1="'+dy+'" x2="193" y2="'+dy+'"/></g>'+
     '<polygon points="148.5,'+(dy-1.9)+' 150.4,'+dy+' 148.5,'+(dy+1.9)+' 146.6,'+dy+'" fill="'+GOLD+'"/>');
 
