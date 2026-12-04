@@ -89,16 +89,16 @@
        yellow) are darkened from their dark-surface originals so each still
        clears WCAG AA against a white/cream card, not just against the old
        dark green card. */
-    --bg:#ffffff; --bg2:#faf9f5; --card:#fffffe; --card-hi:#fdf6e3;
-    --ink:#17281f; --ink-soft:rgba(23,40,31,.65); --ink-faint:rgba(23,40,31,.45);
+    --bg:#122019; --bg2:#17281f; --card:#213627; --card-hi:#2b4634;
+    --ink:#f4efe1; --ink-soft:#adc2b1; --ink-faint:#8fa695;
     --gold:#c9a227; --gold-hi:#ffd75e;
-    --green:#1a8a4f; --green-deep:#106b3c; --green-glow:rgba(26,138,79,.18);
-    --red:#c0392b; --red-deep:#a12d20; --red-glow:rgba(192,57,43,.16);
-    --yellow:#a5811c; --yellow-deep:#8a6d16; --yellow-glow:rgba(165,129,28,.18);
-    --line:rgba(20,48,31,.1);
-    --shadow-sm:0 4px 14px rgba(20,48,31,.08);
-    --shadow-md:0 14px 34px rgba(20,48,31,.12);
-    --shadow-lg:0 30px 70px rgba(20,48,31,.16);
+    --green:#35d67f; --green-deep:#159a55; --green-glow:rgba(53,214,127,.4);
+    --red:#ff5c5c; --red-deep:#d43a3a; --red-glow:rgba(255,92,92,.4);
+    --yellow:#f7c948; --yellow-deep:#cf9c00; --yellow-glow:rgba(247,201,72,.42);
+    --line:rgba(201,162,39,.18);
+    --shadow-sm:0 4px 14px rgba(0,0,0,.28);
+    --shadow-md:0 14px 34px rgba(0,0,0,.4);
+    --shadow-lg:0 30px 70px rgba(0,0,0,.45);
     --sq-font-scale:1;
     font-family:'Mukta',system-ui,sans-serif;
     font-size:calc(1rem * var(--sq-font-scale));
@@ -177,10 +177,10 @@
   .sq-topbar{ display:flex; align-items:center; gap:12px; padding:16px 18px 10px; }
   .sq-qcount{ font-family:'Fraunces'; font-weight:600; font-size:16px; color:var(--ink-soft); white-space:nowrap; }
   .sq-qcount b{ color:var(--yellow); font-size:20px; }
-  .sq-pbar{ flex:1; height:9px; border-radius:99px; background:rgba(20,48,31,.12); overflow:hidden; box-shadow:inset 0 1px 3px rgba(20,48,31,.2); }
+  .sq-pbar{ flex:1; height:9px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; box-shadow:inset 0 1px 3px rgba(255,255,255,.2); }
   .sq-pfill{ height:100%; width:0%; border-radius:99px; background:linear-gradient(90deg,var(--gold),var(--gold-hi)); transition:width .5s cubic-bezier(.4,1.3,.5,1); }
   .sq-stats{ display:flex; gap:8px; padding:0 18px 8px; }
-  .sq-stat{ flex:1; text-align:center; padding:8px 4px; border-radius:12px; background:rgba(20,48,31,.05); border:1px solid var(--line); }
+  .sq-stat{ flex:1; text-align:center; padding:8px 4px; border-radius:12px; background:rgba(255,255,255,.05); border:1px solid var(--line); }
   .sq-stat .v{ font-family:'Fraunces'; font-size:20px; color:var(--yellow); line-height:1; }
   .sq-stat .k{ font-size:12px; color:var(--ink-faint); margin-top:2px; }
   .sq-stat.sq-streak .v{ color:#b35900; }
@@ -197,7 +197,7 @@
   .sq-ring-row{ display:flex; align-items:center; justify-content:flex-end; margin-bottom:10px; }
   .sq-ring{ width:52px;height:52px; flex:none; position:relative; }
   .sq-ring svg{ transform:rotate(-90deg); }
-  .sq-track{ stroke:rgba(20,48,31,.15); }
+  .sq-track{ stroke:rgba(255,255,255,.15); }
   .sq-prog{ stroke:var(--gold-hi); stroke-linecap:round; transition:stroke-dashoffset 1s linear, stroke .3s; }
   .sq-ring b{ position:absolute; inset:0; display:grid; place-items:center; font-family:'Fraunces'; font-size:17px; color:var(--yellow); }
   .sq-ring.sq-low b{ color:var(--red)!important; animation:sqTick .5s ease-in-out infinite; }
@@ -212,7 +212,7 @@
     font-family:'Mukta'; font-weight:600; font-size:17px; color:var(--ink);
     padding:15px 16px 15px 54px; border-radius:15px;
     background:linear-gradient(180deg,var(--card-hi),var(--card));
-    border:1px solid var(--line); border-bottom:4px solid rgba(20,48,31,.28);
+    border:1px solid var(--line); border-bottom:4px solid rgba(255,255,255,.28);
     box-shadow:var(--shadow-sm), inset 0 1px 0 rgba(255,255,255,.6);
     transition:transform .12s ease, box-shadow .2s, background .25s, border-color .25s, color .2s;
   }
@@ -220,7 +220,7 @@
     position:absolute; left:12px; top:50%; transform:translateY(-50%);
     width:28px;height:28px;border-radius:9px; display:grid;place-items:center;
     font-family:'Fraunces'; font-weight:600; font-size:15px; color:var(--yellow);
-    background:rgba(20,48,31,.06); border:1px solid var(--line);
+    background:rgba(255,255,255,.06); border:1px solid var(--line);
   }
   .sq-opt .sq-ic{ position:absolute; right:14px; top:50%; transform:translateY(-50%) scale(0); font-size:20px; font-weight:700; transition:transform .3s cubic-bezier(.3,1.6,.5,1); }
   .sq-opt:hover:not(.sq-locked){ transform:translateY(-2px); box-shadow:var(--shadow-md); border-color:rgba(201,162,39,.4); }
@@ -252,7 +252,7 @@
   .sq-explain{
     margin-top:15px; border-radius:16px; padding:14px 16px 14px 46px; position:relative;
     font-size:15px; color:var(--ink-soft); line-height:1.5;
-    background:rgba(20,48,31,.05); border:1px solid var(--line);
+    background:rgba(255,255,255,.05); border:1px solid var(--line);
     max-height:0; opacity:0; overflow:hidden; transition:max-height .5s ease, opacity .4s;
   }
   .sq-explain.sq-on{ max-height:320px; opacity:1; }
@@ -273,12 +273,12 @@
   .sq-submitting[hidden]{ display:none; }
   .sq-submitting{
     margin-top:14px; padding:11px 14px; border-radius:14px; display:flex; align-items:center;
-    gap:10px; background:rgba(20,48,31,.05); border:1px solid var(--line);
+    gap:10px; background:rgba(255,255,255,.05); border:1px solid var(--line);
     color:var(--ink-soft); font-size:14px;
   }
   .sq-submitting-spinner{
     width:16px; height:16px; border-radius:50%; flex-shrink:0;
-    border:2px solid rgba(20,48,31,.18); border-top-color:var(--gold);
+    border:2px solid rgba(255,255,255,.18); border-top-color:var(--gold);
     animation:sqSubmitSpin .7s linear infinite;
   }
   @keyframes sqSubmitSpin{ to{ transform:rotate(360deg); } }

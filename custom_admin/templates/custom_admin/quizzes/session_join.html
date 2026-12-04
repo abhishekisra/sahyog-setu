@@ -7,28 +7,28 @@
 <title>{% if s %}{{ s.quiz.title }} — {% endif %}{% ui "Join the quiz" %} — Sahyog Setu</title>
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
-  :root{--bg:#f7f5ef;--ink:#17281f;--soft:rgba(23,40,31,.65);--faint:rgba(23,40,31,.45);--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(20,48,31,.14);--green:#1a8a4f;--red:#b3261e}
+  :root{--bg:#122019;--ink:#f4efe1;--soft:#adc2b1;--faint:#8fa695;--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(201,162,39,.22);--green:#4cc38a;--red:#ff7b72}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
   .top{background:linear-gradient(160deg,#1b4332,#2d6a4f);color:#fff;padding:22px 18px 46px;text-align:center}
   .seal{display:inline-flex;width:40px;height:40px;border-radius:12px;background:#d9b23a;color:#10231a;font-family:'Fraunces',serif;font-weight:800;font-size:18px;align-items:center;justify-content:center}
   .top h1{font-family:'Fraunces',serif;font-size:23px;margin:10px 0 4px;line-height:1.25}
   .top p{margin:0;color:rgba(255,255,255,.85);font-size:14.5px}
-  .card{max-width:480px;margin:-30px auto 30px;background:#fff;border-radius:20px;border:1px solid var(--line);padding:20px 18px;box-shadow:0 10px 30px rgba(20,48,31,.08)}
+  .card{max-width:560px;margin:-30px auto 30px;background:var(--card2,#213627);border-radius:20px;border:1px solid var(--line);padding:20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
   label{display:block;font-size:14px;font-weight:700;margin:14px 0 6px}
   .hint{font-weight:400;color:var(--faint);font-size:12.5px}
-  input[type=text],input[type=tel],input[type=number]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  input[type=text],input[type=tel],input[type=number]{width:100%;font:inherit;font-size:18px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2,#213627);color:var(--ink)}
   input:focus{outline:2px solid var(--gold-hi);border-color:var(--gold)}
   .pills{display:flex;gap:8px;flex-wrap:wrap}
   .pills label{margin:0;font-weight:600;font-size:15px}
   .pills input{position:absolute;opacity:0;width:1px;height:1px}
-  .pills span{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;background:#fff}
-  .pills input:checked+span{background:#1b4332;color:#fff;border-color:#1b4332}
+  .pills span{display:inline-block;border:1.5px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;background:var(--card2,#213627)}
+  .pills input:checked+span{background:#d9b23a;color:#10231a;border-color:#d9b23a;font-weight:700}
   .pills input:focus-visible+span{outline:2px solid var(--gold)}
   .consent{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--soft);margin-top:16px;font-weight:400}
   .consent input{width:22px;height:22px;margin-top:1px;flex:none}
   .btn{display:block;width:100%;margin-top:18px;background:#d9b23a;color:#10231a;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:19px;cursor:pointer}
-  .err{background:#fdecea;color:var(--red);border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:6px}
+  .err{background:rgba(255,92,92,.14);color:var(--red);border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:6px}
   .meta{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
   .meta span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:3px 12px;font-size:12.5px}
   .code{text-transform:uppercase;letter-spacing:3px;text-align:center;font-family:'Fraunces',serif;font-weight:700}
@@ -38,7 +38,7 @@
   .me-name{font-family:'Fraunces',serif;font-size:24px;font-weight:700;margin:2px 0 14px}
   .me-name span{font-family:'Mukta';font-size:15px;color:var(--faint);font-weight:400}
   .me-new{display:block;margin-top:14px;font-size:14.5px;color:var(--green);font-weight:700}
-  .code.locked{display:flex;align-items:center;justify-content:center;gap:8px;background:#f1efe6;color:var(--ink);cursor:default;padding:14px;border-radius:12px;border:1.5px solid var(--line);font-size:26px}
+  .code.locked{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card2,#213627);color:var(--ink);cursor:default;padding:14px;border-radius:12px;border:1.5px solid var(--line);font-size:26px}
   .ses-info{font-size:14.5px;color:var(--soft);text-align:center;margin:10px 0 4px}
   .ses-info b{color:var(--ink)}
   a.btn{text-align:center;text-decoration:none}
@@ -46,6 +46,14 @@
   .ses-pick small{color:var(--faint);font-size:13px}
   .ses-code{font-family:'Fraunces',serif;font-weight:700;color:var(--green);white-space:nowrap}
   .ses-none{font-size:15px;color:var(--soft);text-align:center;margin:6px 0}
+  /* 2026-12-04 (user): every quiz page the same dark green as Login / Create Account */
+  html,body{background:#122019 linear-gradient(135deg,#1f2f1f 0%,#1b2419 100%) fixed!important;color:var(--ink)}
+  input,select,textarea{background:#1a2c21!important;color:#f4efe1!important;border-color:rgba(201,162,39,.25)!important}
+  input::placeholder,textarea::placeholder{color:#7d9583}
+  select option{background:#1a2c21;color:#f4efe1}
+  .note a,.card a:not(.btn):not(.ses-pick){color:#ffd75e}
+  a:not([class]){color:#ffd75e}
+  @media(max-width:600px){form.td-card{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>

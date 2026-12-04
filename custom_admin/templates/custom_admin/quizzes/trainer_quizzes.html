@@ -7,34 +7,34 @@
 <title>{% if mode == 'decide' %}Approve a trainer quiz{% elif mode == 'new' %}Make a quiz{% else %}My quizzes{% endif %} — Sahyog Setu</title>
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
-  :root{--bg:#f7f5ef;--ink:#17281f;--soft:rgba(23,40,31,.65);--faint:rgba(23,40,31,.45);--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(20,48,31,.12);--green:#1a8a4f;--red:#b3261e}
+  :root{--bg:#122019;--ink:#f4efe1;--soft:#adc2b1;--faint:#8fa695;--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(201,162,39,.22);--green:#4cc38a;--red:#ff7b72}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:var(--card2,#213627);border-bottom:1px solid var(--line)}
   header b{font-family:'Fraunces',serif;font-size:17px}
   header a{font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);padding:7px 14px;border-radius:99px}
-  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 60px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+  .card{background:var(--card2,#213627);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
   h1{font-family:'Fraunces',serif;font-size:23px;margin:0 0 4px}
   h2{font-family:'Fraunces',serif;font-size:17px;margin:0 0 10px}
   .sub{color:var(--soft);font-size:14px;margin:0 0 12px}
   label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
   .hint{font-weight:400;color:var(--faint)}
-  input,select,textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input,select,textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card2,#213627);color:var(--ink)}
   .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   @media(max-width:600px){.g2{grid-template-columns:1fr}}
   .btn{display:inline-block;background:#d9b23a;color:#10231a;border:0;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-decoration:none}
   .btn.red{background:var(--red);color:#fff}.btn.green{background:var(--green);color:#fff}
   .lnk{color:var(--green);font-weight:700}
-  .err{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+  .err{background:rgba(255,92,92,.14);color:var(--red);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
   .err ul{margin:0;padding-left:18px}
   .ok{background:#e2f4ea;color:#14663b;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
   .row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
   .row:first-of-type{border-top:0}
   .st{font-size:12px;font-weight:700;border-radius:99px;padding:3px 10px;white-space:nowrap}
-  .st-pending{background:#fdf3d8;color:#7a5d0c}.st-approved{background:#e2f4ea;color:#14663b}.st-rejected{background:#fde8e6;color:#9b2c1f}.st-draft{background:#eef0ee;color:#4b5a51}
+  .st-pending{background:#fdf3d8;color:#7a5d0c}.st-approved{background:#e2f4ea;color:#14663b}.st-rejected{background:#fde8e6;color:#9b2c1f}.st-draft{background:rgba(255,255,255,.08);color:#4b5a51}
   .muted{color:var(--faint);font-size:13px}
-  .qrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#fcfbf7}
+  .qrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card2,#213627)}
   .qrow .g4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
   @media(max-width:600px){.qrow .g4{grid-template-columns:1fr}}
   .qrow .meta{display:grid;grid-template-columns:120px 1fr 1fr;gap:8px;margin-top:8px}
@@ -43,7 +43,14 @@
   ol.qs{padding-left:20px;font-size:14px}ol.qs li{margin:8px 0}
   .right{color:#14663b;font-weight:700}
   .tabs{display:flex;gap:8px;margin:6px 0 4px;flex-wrap:wrap}
-  .tabs span{font-size:13px;background:#f1efe6;border-radius:99px;padding:5px 12px}
+  .tabs span{font-size:13px;background:var(--card2,#213627);border-radius:99px;padding:5px 12px}
+  /* 2026-12-04 (user): every quiz page the same dark green as Login / Create Account */
+  html,body{background:#122019 linear-gradient(135deg,#1f2f1f 0%,#1b2419 100%) fixed!important;color:var(--ink)}
+  input,select,textarea{background:#1a2c21!important;color:#f4efe1!important;border-color:rgba(201,162,39,.25)!important}
+  input::placeholder,textarea::placeholder{color:#7d9583}
+  select option{background:#1a2c21;color:#f4efe1}
+  a:not([class]){color:#ffd75e}
+  @media(max-width:600px){form.td-card{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -98,7 +105,7 @@
     <input id="file" name="file" type="file" accept=".csv,.xlsx">
     <p class="muted" style="margin-top:14px">Or type questions here. Right answer: A, B, C or D. Topic: a short heading shared by 3 or more questions, e.g. "Savings".</p>
     <div id="qlist"></div>
-    <button type="button" class="btn" style="background:#fff;border:1px solid var(--line);margin-top:10px" id="addq">+ Add a question</button>
+    <button type="button" class="btn" style="background:var(--card2,#213627);border:1px solid var(--line);margin-top:10px" id="addq">+ Add a question</button>
   </div>
   <div class="card">
     <h2>3. Send for approval</h2>

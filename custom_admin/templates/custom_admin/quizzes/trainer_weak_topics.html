@@ -7,15 +7,15 @@
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
   :root{
-    --bg:#f7f5ef; --card:#ffffff; --ink:#17281f; --ink-soft:rgba(23,40,31,.65); --ink-faint:rgba(23,40,31,.45);
-    --gold:#c9a227; --gold-hi:#ffd75e; --line:rgba(20,48,31,.12);
-    --green:#1a8a4f; --amber:#a5811c;
+    --bg:#122019; --card:#213627; --ink:#f4efe1; --ink-soft:#adc2b1; --ink-faint:#8fa695;
+    --gold:#c9a227; --gold-hi:#ffd75e; --line:rgba(201,162,39,.22);
+    --green:#4cc38a; --amber:#a5811c;
   }
   *{box-sizing:border-box}
   body{ margin:0; background:var(--bg); font-family:'Mukta',system-ui,sans-serif; color:var(--ink); }
   .td-head{
     display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding:16px 20px; background:#fff; border-bottom:1px solid var(--line);
+    padding:16px 20px; background:var(--card2,#213627); border-bottom:1px solid var(--line);
   }
   .td-brand{ display:flex; align-items:center; gap:10px; }
   .td-seal{
@@ -28,17 +28,17 @@
   .td-logout{ font-size:13px; color:var(--ink-soft); text-decoration:none; border:1px solid var(--line); padding:7px 14px; border-radius:99px; }
   .td-logout:hover{ border-color:var(--gold); color:var(--ink); }
 
-  .td-wrap{ max-width:860px; margin:0 auto; padding:24px 16px 60px; }
+  .td-wrap{ max-width:1240px; margin:0 auto; padding:24px 16px 60px; }
   .td-title{ font-family:'Fraunces',serif; font-size:22px; font-weight:700; margin:0 0 4px; }
   .td-sub{ color:var(--ink-soft); font-size:13.5px; margin:0 0 24px; }
 
   .td-empty{
-    background:#fff; border:1px solid var(--line); border-radius:16px; padding:40px 24px;
+    background:var(--card2,#213627); border:1px solid var(--line); border-radius:16px; padding:40px 24px;
     text-align:center; color:var(--ink-soft);
   }
 
   .td-card{
-    background:#fff; border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:18px;
+    background:var(--card2,#213627); border:1px solid var(--line); border-radius:16px; padding:20px 22px; margin-bottom:18px;
   }
   .td-card-head{ display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .td-card-title{ font-family:'Fraunces',serif; font-weight:700; font-size:17px; }
@@ -63,13 +63,13 @@
   .wt-legend{ display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; font-size:12.5px; }
   .wt-tag{ display:inline-block; border-radius:99px; padding:3px 10px; font-size:12px; font-weight:700; white-space:nowrap; }
   .wt-weak{ background:#fde8e6; color:#9b2c1f; } .wt-ok{ background:#fdf3d8; color:#7a5d0c; }
-  .wt-good{ background:#e2f4ea; color:#14663b; } .wt-few{ background:#eef0ee; color:#4b5a51; }
-  .wt-q{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
+  .wt-good{ background:#e2f4ea; color:#14663b; } .wt-few{ background:rgba(255,255,255,.08); color:#4b5a51; }
+  .wt-q{ background:var(--card2,#213627); border:1px solid var(--line); border-radius:14px; padding:14px 16px; margin-bottom:10px; }
   .wt-q.weak{ border-left:5px solid #c0392b; }
   .wt-qhead{ display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
   .wt-qtext{ font-weight:700; font-size:15px; }
   .wt-pct{ font-family:'Fraunces',serif; font-size:22px; font-weight:700; white-space:nowrap; }
-  .wt-bar{ height:6px; background:rgba(20,48,31,.08); border-radius:99px; margin:8px 0; overflow:hidden; }
+  .wt-bar{ height:6px; background:rgba(255,255,255,.08); border-radius:99px; margin:8px 0; overflow:hidden; }
   .wt-bar i{ display:block; height:100%; background:var(--green); }
   .wt-q.weak .wt-bar i{ background:#c0392b; }
   .wt-meta{ font-size:13px; color:var(--ink-soft); line-height:1.6; }
@@ -78,17 +78,24 @@
   .wt-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
   .t3-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:0 0 16px; }
   @media(max-width:640px){ .t3-grid{ grid-template-columns:repeat(2,1fr); } }
-  .t3-k{ background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px; text-align:center; }
+  .t3-k{ background:var(--card2,#213627); border:1px solid var(--line); border-radius:14px; padding:12px; text-align:center; }
   .t3-k .n{ font-family:'Fraunces',serif; font-size:22px; font-weight:700; }
   .t3-k .l{ font-size:11.5px; color:var(--ink-soft); }
-  .t3-tips{ background:linear-gradient(160deg,#fffdf4,#fbf3d6); border:1px solid rgba(201,162,39,.35); border-radius:16px; padding:16px 18px; margin-bottom:18px; }
+  .t3-tips{ background:var(--card2,#213627); border:1px solid rgba(201,162,39,.35); border-radius:16px; padding:16px 18px; margin-bottom:18px; }
   .t3-tips h2,.t3-topics h2{ font-family:'Fraunces',serif; font-size:17px; margin:0 0 8px; }
   .t3-tips ol{ margin:0; padding-left:20px; font-size:14px; line-height:1.6; }
-  .t3-topics{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:22px; }
+  .t3-topics{ background:var(--card2,#213627); border:1px solid var(--line); border-radius:16px; padding:16px 18px; margin-bottom:22px; }
   .t3-row{ display:grid; grid-template-columns:1.4fr 1fr 70px 110px; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px; }
   .t3-row:first-of-type{ border-top:0; }
   .t3-row small{ color:var(--ink-faint); }
   @media(max-width:640px){ .t3-row{ grid-template-columns:1fr 60px; } .t3-row .hide-m{ display:none; } }
+  /* 2026-12-04 (user): every quiz page the same dark green as Login / Create Account */
+  html,body{background:#122019 linear-gradient(135deg,#1f2f1f 0%,#1b2419 100%) fixed!important;color:var(--ink)}
+  input,select,textarea{background:#1a2c21!important;color:#f4efe1!important;border-color:rgba(201,162,39,.25)!important}
+  input::placeholder,textarea::placeholder{color:#7d9583}
+  select option{background:#1a2c21;color:#f4efe1}
+  a:not([class]){color:#ffd75e}
+  @media(max-width:600px){form.td-card{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>

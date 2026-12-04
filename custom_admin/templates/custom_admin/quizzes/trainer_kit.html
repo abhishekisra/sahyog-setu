@@ -9,7 +9,7 @@
 <style>
   :root{--ink:#17281f;--soft:#4b5a51;--faint:#7b867f;--line:#dfe3dc;--gold:#c9a227;--gold-hi:#ffd75e;--green:#1b4332}
   *{box-sizing:border-box}
-  body{margin:0;background:#eef0eb;font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  body{margin:0;background:#122019 linear-gradient(135deg,#1f2f1f 0%,#1b2419 100%) fixed;font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
   .bar{max-width:900px;margin:14px auto 0;padding:0 12px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center}
   .bar a,.bar button{font:inherit;font-size:14px;font-weight:700;border-radius:99px;padding:9px 16px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer;text-decoration:none}
   .bar .pr{background:#d9b23a;color:#10231a;border:0}
@@ -39,7 +39,7 @@
   .tile b{font-family:'Fraunces',serif;font-size:17px;display:block;margin-bottom:4px}
   .tile span{font-size:13.5px;color:var(--soft)}
   @media(max-width:700px){.tiles,.poster .steps{grid-template-columns:1fr}.sheet{padding:20px}.card{font-size:180px;height:90mm}}
-  @media print{body{background:#fff}.bar{display:none}.sheet{box-shadow:none;margin:0;max-width:none;padding:0;border-radius:0}@page{size:A4;margin:10mm}
+  @media print{body{background:#fff!important}.bar{display:none}.sheet{box-shadow:none;margin:0;max-width:none;padding:0;border-radius:0}@page{size:A4;margin:10mm}
     .card{height:136mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}.poster .qr{border-color:var(--green);-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>

@@ -170,13 +170,13 @@
   .sq-page{
     /* Light theme -- matches the rest of the site (homepage/eligibility):
        white surfaces, dark-green ink, same brand gold accent untouched. */
-    --bg:#ffffff; --bg2:#faf9f5; --card:#fffffe; --card-hi:#fdf6e3;
-    --ink:#17281f; --ink-soft:rgba(23,40,31,.65); --ink-faint:rgba(23,40,31,.45);
-    --gold:#c9a227; --gold-hi:#ffd75e; --yellow:#a5811c;
-    --line:rgba(20,48,31,.1);
-    --shadow-sm:0 4px 14px rgba(20,48,31,.08);
-    --shadow-md:0 14px 34px rgba(20,48,31,.12);
-    --shadow-lg:0 30px 70px rgba(20,48,31,.16);
+    --bg:#122019; --bg2:#17281f; --card:#213627; --card-hi:#2b4634;
+    --ink:#f4efe1; --ink-soft:#adc2b1; --ink-faint:#8fa695;
+    --gold:#c9a227; --gold-hi:#ffd75e; --yellow:#f7c948;
+    --line:rgba(201,162,39,.18);
+    --shadow-sm:0 4px 14px rgba(0,0,0,.28);
+    --shadow-md:0 14px 34px rgba(0,0,0,.4);
+    --shadow-lg:0 30px 70px rgba(0,0,0,.45);
     font-family:'Mukta',system-ui,sans-serif;
     color:var(--ink);
     background:
@@ -236,13 +236,13 @@
 
   .sq-meta{ display:flex; gap:12px; justify-content:center; margin-bottom:26px; flex-wrap:wrap; }
   .sq-chip{ flex:1; min-width:100px; max-width:130px; padding:14px 8px; border-radius:16px;
-    background:rgba(20,48,31,.05); border:1px solid var(--line); box-shadow:var(--shadow-sm); }
+    background:rgba(255,255,255,.05); border:1px solid var(--line); box-shadow:var(--shadow-sm); }
 
   .sq-lang-select{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .sq-lang-pill{
     font-family:'Mukta'; font-weight:600; font-size:14px; text-decoration:none; color:var(--ink);
     padding:8px 16px; border-radius:99px; border:1px solid var(--line);
-    background:rgba(20,48,31,.05); transition:filter .15s, transform .1s;
+    background:rgba(255,255,255,.05); transition:filter .15s, transform .1s;
   }
   .sq-lang-pill:hover{ filter:brightness(0.97); }
   .sq-lang-pill.active{
@@ -260,7 +260,7 @@
   .sq-training-label{ display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:7px; }
   .sq-training-select, .sq-training-other{
     width:100%; padding:11px 13px; border-radius:10px; border:1px solid var(--line);
-    font-size:14px; font-family:inherit; color:var(--ink); background:#fff;
+    font-size:14px; font-family:inherit; color:var(--ink); background:#1a2c21;
   }
   .sq-training-other{ margin-top:8px; }
   .sq-training-select:focus, .sq-training-other:focus{ outline:2px solid var(--gold-hi); outline-offset:1px; border-color:var(--gold); }
@@ -290,7 +290,7 @@
   .sq-share-grid{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
   .sq-share-link{
     font-family:'Mukta'; font-weight:700; font-size:14px; cursor:pointer; color:var(--ink);
-    padding:10px 18px; border-radius:12px; border:1px solid var(--line); background:rgba(20,48,31,.05);
+    padding:10px 18px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.05);
     text-decoration:none; display:inline-flex; align-items:center; transition:filter .2s;
   }
   .sq-share-link:hover{ filter:brightness(1.15); }
@@ -302,9 +302,9 @@
   .sq-choose{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin:6px 0 18px; text-align:left; }
   .sq-choose--one{ grid-template-columns:1fr; max-width:460px; margin-left:auto; margin-right:auto; }
   @media (max-width:640px){ .sq-choose{ grid-template-columns:1fr; } }
-  .sq-choice{ position:relative; display:flex; flex-direction:column; background:#fff; border:1px solid rgba(20,48,31,.12);
+  .sq-choice{ position:relative; display:flex; flex-direction:column; background:var(--card); border:1px solid rgba(255,255,255,.12);
     border-radius:18px; padding:18px 18px 16px; }
-  .sq-choice--group{ background:linear-gradient(165deg,#f3f8f4,#fff); border-color:rgba(26,138,79,.28); }
+  .sq-choice--group{ background:var(--card); border-color:rgba(26,138,79,.28); }
   .sq-choice__icon{ width:46px; height:46px; border-radius:14px; display:flex; align-items:center; justify-content:center;
     background:#d9b23a; color:#10231a; margin-bottom:10px; }
   .sq-choice--group .sq-choice__icon{ background:linear-gradient(180deg,#2f9e63,#1b6b43); color:#fff; }
@@ -324,7 +324,7 @@
   .sq-join-code a{ color:#1a8a4f; font-weight:700; }
   .sq-login-alt{ display:block; text-align:center; margin-top:8px; font-size:13.5px; color:var(--ink-soft); }
   .sq-qrbox{ display:flex; align-items:center; justify-content:center; gap:14px; margin:0 0 14px; font-size:14px; color:var(--ink-soft); }
-  .sq-qrbox img{ border:1px solid rgba(20,48,31,.12); border-radius:10px; padding:4px; background:#fff; }
+  .sq-qrbox img{ border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:4px; background:#fff; }
   .sq-qrbox a{ color:#1a8a4f; font-weight:700; }
 
   /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
