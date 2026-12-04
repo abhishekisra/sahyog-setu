@@ -25,6 +25,7 @@ from .models import GroupQuizShow, Questions, Quizzes, Training
 
 LADDER = [100, 200, 300, 500, 1000, 2000, 3000, 5000, 7500, 10000]
 MAX_GROUPS = 8
+POSITION_WORDS = ("First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth")
 # 2026-12-04 (user design): every group has a type
 GROUP_TYPES = ("SHG", "VO", "CLF", "FPO", "NPO", "Self-created", "Other")
 CERT_PREFIX = "SS-GQS-"
@@ -412,14 +413,23 @@ def certificate_context_group(show, g):
     cid = cert_id(show, g)
     gi = show.groups[g]
     # 2026-12-04 (user design): the place on each certificate is that group's own village, district and state
-    own = ", ".join(x for x in (gi.get("village"), gi.get("district"), gi.get("state")) if x)
+    parts = []
+    for x in (gi.get("village"), gi.get("district"), gi.get("state")):   # "Lakshadweep, Lakshadweep" -> once
+        if x and x.strip().lower() not in [y.lower() for y in parts]:
+            parts.append(x.strip())
+    own = ", ".join(parts)
     where = f" at {escape(own or show.place)}" if (own or show.place) else ""
+    # 2026-12-04 (user's certificate design): position in words, "conducted through the Sahyog Setu platform"
+    word = POSITION_WORDS[rank - 1] if rank <= len(POSITION_WORDS) else _ordinal(rank)
     if rank == 1:
-        tail = "and is hereby awarded this certificate as the <b>winning team</b>."
+        tail = "in recognition of securing <b>First Position as the Winning Team</b>."
+    elif rank <= 3:
+        tail = f"in recognition of securing <b>{word} Position</b>."
     else:
-        tail = "and is hereby awarded this certificate in recognition of the team's achievement."
-    body = (f"participated as a team in the <b>{escape(quiz.title)}</b> Group Quiz Show conducted through Sahyog Setu"
-            f"{where},<br>{tail}")
+        tail = "in recognition of the team's participation."
+    title = quiz.title[:-5] if quiz.title.lower().endswith(" quiz") else quiz.title
+    body = (f"has participated as a team in the <b>{escape(title)} Group Quiz Show</b>, conducted through the Sahyog Setu "
+            f"platform{where}, and is hereby awarded this certificate {tail}")
     from .sessions import trainer_sign_for
     tsig = trainer_sign_for(show.training.trainer if show.training_id else show.host)
     return {**tsig,
@@ -428,7 +438,8 @@ def certificate_context_group(show, g):
         "c_group": True,
         "c_group_body": body,
         "c_points": show.scores()[g],
-        "c_position": position,
+        "c_position": "First (Winner)" if rank == 1 else word,
+        "c_rank": rank,
         "c_score": group_stats(show, g)["pct"],
         "c_grade": grade,
         "c_date": (show.finished_at or timezone.now()).strftime("%d %b %Y"),
