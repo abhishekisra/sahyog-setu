@@ -25,6 +25,8 @@ from .models import GroupQuizShow, Questions, Quizzes, Training
 
 LADDER = [100, 200, 300, 500, 1000, 2000, 3000, 5000, 7500, 10000]
 MAX_GROUPS = 8
+# 2026-12-04 (user design): every group has a type
+GROUP_TYPES = ("SHG", "VO", "CLF", "FPO", "NPO", "Self-created", "Other")
 CERT_PREFIX = "SS-GQS-"
 
 
@@ -174,9 +176,10 @@ def show_home(request):
         "form": request.POST if request.method == "POST" else {"quiz": request.GET.get("quiz", "")},
         "is_staffish": _is_staffish(request.user),
         "geo": geo,
-        "back_rows": [dict(zip(("name", "members", "state", "district", "village", "trained_on", "trained_by"), t))
+        "back_rows": [dict(zip(("name", "members", "state", "district", "village", "trained_on", "trained_by", "type", "custom"), t))
                       for t in zip(*(request.POST.getlist(k) for k in ("g_name", "g_members", "g_state", "g_district",
-                                                                        "g_village", "g_trained_on", "g_trained_by")))]
+                                                                        "g_village", "g_trained_on", "g_trained_by",
+                                                                        "g_type", "g_custom")))]
         if request.method == "POST" else [],
     })
 
@@ -227,7 +230,10 @@ def _create(request):
             raise ValueError(f"Enter the training date of '{name}'.")
         if trained_on > timezone.localdate() or trained_on.year < 2015:
             raise ValueError(f"The training date of '{name}' is not valid.")
-        rows.append({"name": name, "members": members, "village": val("g_village"), "district": di.name,
+        gtype = val("g_type", 20)
+        if gtype not in GROUP_TYPES:
+            gtype = "Other"
+        rows.append({"name": name, "type": gtype, "members": members, "village": val("g_village"), "district": di.name,
                      "district_id": di.id, "state": st.state, "state_id": st.id,
                      "trained_on": trained_on.isoformat(), "trained_by": val("g_trained_by")})
     if not 2 <= len(rows) <= MAX_GROUPS:
@@ -404,7 +410,10 @@ def certificate_context_group(show, g):
     rank = next(r for r, i, s in ranking(show) if i == g)
     position, grade = _position(rank, len(show.groups))
     cid = cert_id(show, g)
-    where = f" at {escape(show.place)}" if show.place else ""
+    gi = show.groups[g]
+    # 2026-12-04 (user design): the place on each certificate is that group's own village, district and state
+    own = ", ".join(x for x in (gi.get("village"), gi.get("district"), gi.get("state")) if x)
+    where = f" at {escape(own or show.place)}" if (own or show.place) else ""
     if rank == 1:
         tail = "and is hereby awarded this certificate as the <b>winning team</b>."
     else:
@@ -491,7 +500,7 @@ def _group_rows(shows):
                     gap = None
             out.append({
                 "show": show.pk, "date": done, "topic": show.quiz.title, "quiz_id": show.quiz_id,
-                "group": g.get("name", ""), "members": int(g.get("members") or 0), "village": g.get("village", ""),
+                "group": g.get("name", ""), "type": g.get("type", ""), "members": int(g.get("members") or 0), "village": g.get("village", ""),
                 "district": g.get("district", ""), "state": g.get("state", ""), "trained_on": g.get("trained_on", ""),
                 "trained_by": g.get("trained_by", ""), "gap": gap, "points": sc[i], "asked": st["asked"],
                 "right": st["right"], "pct": st["pct"], "rank": rk.get(i), "groups_in_show": len(show.groups),
@@ -550,11 +559,11 @@ def show_analysis(request):
         resp["Content-Disposition"] = f'attachment; filename="group_quiz_groups_{_d.today().isoformat()}.csv"'
         resp.write("﻿")
         w = csv.writer(resp)
-        w.writerow(["Date", "Topic", "Group", "Participants", "Village", "District", "State", "Training date",
+        w.writerow(["Date", "Topic", "Group", "Group type", "Participants", "Village", "District", "State", "Training date",
                     "Training given by", "Days after training", "Points", "Correct", "Asked", "Score %", "Position",
                     "Groups in show", "Hosted by", "Certificate No."])
         for r in rows:
-            w.writerow([r["date"], r["topic"], r["group"], r["members"], r["village"], r["district"], r["state"],
+            w.writerow([r["date"], r["topic"], r["group"], r["type"], r["members"], r["village"], r["district"], r["state"],
                         r["trained_on"], r["trained_by"], "" if r["gap"] is None else r["gap"], r["points"], r["right"],
                         r["asked"], r["pct"], r["rank"], r["groups_in_show"], r["host_type"], r["cert"]])
         return resp

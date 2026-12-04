@@ -36,21 +36,30 @@ ULF_WIDE_WHITE = os.path.join(ASSETS, "ulf-logo-wide-white-nt.png")
 
 
 
+ACRONYMS = {"SHG", "VO", "CLF", "FPO", "FPC", "NPO", "NGO", "JLG", "ULF", "CBO", "PG", "PRI", "ICDS", "ASHA", "ANM", "DAY-NRLM", "NRLM"}
+
+
 def proper_name(text):
     """2026-12-04 (user: "certificate name hamesha first letter capital mein auto"): every word starts with a
-    capital letter. 'rinku sharma' / 'RINKU SHARMA' -> 'Rinku Sharma'. Mixed case such as 'McDonald' and short
-    initials such as 'RK' or 'K.' stay as typed; Hindi and other scripts are unchanged."""
+    capital letter. 'rinku sharma' / 'RINKU SHARMA' -> 'Rinku Sharma'; 'lakshmi shg' -> 'Lakshmi SHG'.
+    Capitals the person typed inside a mixed name stay (acronyms, 'McDonald'); short initials such as 'RK' or
+    'K.' stay; Hindi and other scripts are unchanged."""
+    words = " ".join(str(text or "").split()).split(" ")
+    all_caps = all(w.isupper() or not w.isalpha() for w in words) and any(w.isupper() for w in words)
     out = []
-    for w in " ".join(str(text or "").split()).split(" "):
+    for w in words:
         if not w:
             continue
-        if w.isupper() and (len(w) <= 2 or "." in w):
+        if w.upper().strip(".,") in ACRONYMS:
+            out.append(w.upper())
+        elif w.isupper() and (len(w) <= 2 or "." in w or not all_caps):
             out.append(w)
         elif w.islower() or w.isupper():
             out.append("-".join("'".join(x[:1].upper() + x[1:].lower() for x in part.split("'")) for part in w.split("-")))
         else:
             out.append(w[:1].upper() + w[1:])
     return " ".join(out)
+
 
 def path_data_uri(path):
     try:
