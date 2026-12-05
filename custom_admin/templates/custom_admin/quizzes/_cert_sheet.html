@@ -100,7 +100,13 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   {% comment %}2026-12-04 (user: "sahyog setu ka logo sahi jagah place karo"): the Sahyog Setu logo sits
      bottom-left as the platform mark, mirroring the CEO signature block on the right; the top stays the
      Uplift Live Foundation header only.{% endcomment %}
-  {% if c_tsig %}<div class="abs sig" style="left:36mm; top:143mm">
+  {% comment %}2026-12-04 (user: "CEO aur COO dono ka signature group wale mein"): Group Quiz Show certificates
+     carry two signatures, COO on the left and CEO on the right; the Sahyog Setu mark moves bottom-right.{% endcomment %}
+  {% if c_group and c_sig2 %}<div class="abs sig" style="left:36mm; top:143mm">
+    <img src="{{ c_sig2 }}" alt="">
+    <div class="ln"><div class="nm">{{ c_auth2_name }}</div><div class="rl">{{ c_auth2_role }}</div><div class="og">Uplift Live Foundation</div></div>
+  </div>
+  {% elif c_tsig %}<div class="abs sig" style="left:36mm; top:143mm">
     <img src="{{ c_tsig }}" alt="">
     <div class="ln"><div class="nm">{{ c_tname }}</div><div class="rl">Trainer</div><div class="og">{{ c_torg|default:"Sahyog Setu" }}</div></div>
   </div>
@@ -111,7 +117,7 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
 
   {% if c_qr %}<div class="abs qr" style="left:30mm; top:177mm"><img src="{{ c_qr }}" alt="QR code to verify this certificate"></div>{% endif %}
   <div class="abs vtxt" style="left:49mm; top:180.2mm">Scan the QR code to verify the<br>authenticity of this certificate<br><b>{{ c_verify_text }}</b></div>
-  {% if c_tsig and c_logo_right %}<div class="abs vtxt platmini" style="right:30mm; top:178mm"><div>Quiz Platform: <b>Sahyog Setu</b><br>Digitally issued certificate.<br>Its authenticity may be verified online.</div><img src="{{ c_logo_right }}" alt="Sahyog Setu"></div>
+  {% if c_logo_right and c_tsig or c_logo_right and c_group and c_sig2 %}<div class="abs vtxt platmini" style="right:30mm; top:178mm"><div>Quiz Platform: <b>Sahyog Setu</b><br>Digitally issued certificate.<br>Its authenticity may be verified online.</div><img src="{{ c_logo_right }}" alt="Sahyog Setu"></div>
   {% else %}<div class="abs vtxt" style="right:30mm; top:183.5mm; text-align:right">This is a digitally issued certificate.<br>Its authenticity may be verified online.</div>{% endif %}
 </div>
 <script>
