@@ -1,0 +1,18 @@
+{% load ui %}{% comment %}
+2026-12-08 (user: every quiz belongs to one of Uplift's 4 programmes; a light colour shows which thematic area).
+Include with q=<quiz>. Tints the .sq-panel (top glow, border, top line, eyebrow) in the programme colour.
+{% endcomment %}{% with p=q.programme_info %}{% if p %}
+<style>
+  .sq-panel{ --prog:{{ p.color }}; isolation:isolate; border-color:color-mix(in srgb, var(--prog) 34%, transparent) !important; }
+  .sq-panel::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
+    background:radial-gradient(120% 55% at 50% -8%, color-mix(in srgb, var(--prog) 15%, transparent), transparent 62%); }
+  .sq-gold-line{ background:linear-gradient(90deg,transparent,var(--prog),color-mix(in srgb, var(--prog) 60%, #fff),var(--prog),transparent) !important; }
+  .sq-eyebrow{ color:var(--prog) !important; }
+  .sq-prog-chip{ display:inline-flex; align-items:center; gap:8px; margin:0 auto 12px; padding:6px 14px; border-radius:99px;
+    font-size:13px; font-weight:600; line-height:1.3; text-decoration:none; color:#f4efe1;
+    background:color-mix(in srgb, var(--prog) 14%, transparent); border:1px solid color-mix(in srgb, var(--prog) 45%, transparent); }
+  .sq-prog-chip:hover{ background:color-mix(in srgb, var(--prog) 24%, transparent); color:#fff; }
+  .sq-prog-chip i{ width:9px; height:9px; border-radius:50%; background:var(--prog); flex:none; box-shadow:0 0 0 3px color-mix(in srgb, var(--prog) 25%, transparent); }
+  .sq-prog-wrap{ text-align:center; }
+</style>
+{% endif %}{% endwith %}

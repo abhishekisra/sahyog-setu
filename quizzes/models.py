@@ -39,6 +39,14 @@ class Quizzes(models.Model):
     pretest_enabled = models.BooleanField(default=False, db_default=False)
     # 2026-12-01 (user): which quizzes can be played as a Group Quiz Show (and show "Play as a group")
     group_enabled = models.BooleanField(default=False, db_default=False)
+    # 2026-12-08 (user: every quiz belongs to one of Uplift's 4 programmes / thematic areas; colour per area)
+    PROGRAMME_CHOICES = [
+        ("social", "Social Protection & Financial Inclusion"),
+        ("livelihood", "Livelihood Enhancement & Entrepreneurship Development"),
+        ("capacity", "Institutional Strengthening & Community Development"),
+        ("digital", "Digital Empowerment & Cyber Awareness"),
+    ]
+    programme = models.CharField(max_length=20, choices=PROGRAMME_CHOICES, blank=True, default="", db_default="")
     pass_threshold = models.IntegerField(default=60)
     one_attempt_only = models.BooleanField(default=True)
     leaderboard_public = models.BooleanField(default=False)
@@ -158,6 +166,21 @@ class Quizzes(models.Model):
         if cached is not None:
             return next((t for t in cached if t.language_id == lang), None)
         return self.translations.filter(language_id=lang).first()
+
+    # Colours are light tints of the ULF website sector colours, readable on Sahyog's dark-green theme.
+    PROGRAMMES = {
+        "social": {"short": "SAHYOG", "color": "#3ddc84", "url": "https://www.upliftlivefoundation.org/social-protection/"},
+        "livelihood": {"short": "UNNATI", "color": "#f2c94c", "url": "https://www.upliftlivefoundation.org/entrepreneurship-development/"},
+        "capacity": {"short": "UTTKARSH", "color": "#4fd1b8", "url": "https://www.upliftlivefoundation.org/community-capacity-building/"},
+        "digital": {"short": "SAKSHAM", "color": "#b794f6", "url": "https://www.upliftlivefoundation.org/digital-literacy-cyber-security/"},
+    }
+
+    @property
+    def programme_info(self):
+        p = self.PROGRAMMES.get(self.programme or "")
+        if not p:
+            return None
+        return dict(p, key=self.programme, name=dict(self.PROGRAMME_CHOICES)[self.programme])
 
     def title_for(self, lang="en"):
         t = self._translation(lang)

@@ -1,0 +1,1 @@
+{% load ui %}{% with p=q.programme_info %}{% if p %}<div class="sq-prog-wrap"><a class="sq-prog-chip" href="{{ p.url }}" target="_blank" rel="noopener" title="{% ui 'Uplift programme' %}"><i></i><span>{% ui p.name %}</span></a></div>{% endif %}{% endwith %}

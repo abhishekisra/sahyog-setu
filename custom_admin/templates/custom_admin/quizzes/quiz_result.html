@@ -16,6 +16,7 @@
   </header>
 
   <main class="sq-stage">
+    {% include "custom_admin/quizzes/_programme_tint.html" with q=attempt.quiz %}
     <section class="sq-panel sq-result-panel">
       <div class="sq-gold-line"></div>
       <div class="sq-result-body">
@@ -23,6 +24,7 @@
           <div><div class="sq-pct">{{ percentage|floatformat:0 }}%</div><div class="sq-pl">{% ui "Score" %}</div></div>
         </div>
         <h1 class="sq-rtitle">{% if is_pretest %}{% ui "Before-training test done" %}{% elif attempt.passed %}{% ui "Congratulations!" %}{% else %}{% ui "Keep Practicing!" %}{% endif %}</h1>
+        {% include "custom_admin/quizzes/_programme_chip.html" with q=attempt.quiz %}
         <p class="sq-rmsg">{% if lang == 'hi' %}आपने <strong>{{ quiz_title }}</strong> में <strong>{{ marks }}/{{ total_marks }}</strong> अंक प्राप्त किए।{% else %}You scored <strong>{{ marks }}/{{ total_marks }}</strong> marks in <strong>{{ quiz_title }}</strong>.{% endif %}</p>
 
         <div class="sq-breakdown">

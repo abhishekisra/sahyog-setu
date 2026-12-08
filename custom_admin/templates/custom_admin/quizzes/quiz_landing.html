@@ -29,12 +29,14 @@
   </header>
 
   <main class="sq-stage">
+    {% include "custom_admin/quizzes/_programme_tint.html" with q=quiz %}
     <section class="sq-panel sq-land-panel">
       <div class="sq-gold-line"></div>
       <div class="sq-land-body">
         <div class="sq-brand-inline"><div class="sq-seal">स</div><b>Sahyog <span>Setu</span></b></div>
 
-        <div class="sq-eyebrow">{% ui "Government Scheme · Knowledge Test" %}</div>
+        <div class="sq-eyebrow">{% ui eyebrow %}</div>
+        {% include "custom_admin/quizzes/_programme_chip.html" with q=quiz %}
 
         {% if languages|length > 1 %}
         <div class="sq-lang-select" role="group" aria-label="Choose quiz language">
@@ -294,7 +296,7 @@
     text-decoration:none; display:inline-flex; align-items:center; transition:filter .2s;
   }
   .sq-share-link:hover{ filter:brightness(1.15); }
-  .sq-share-link.sq-wa{ background:rgba(53,214,127,.14); border-color:rgba(53,214,127,.4); color:#178a4c; }
+  .sq-share-link.sq-wa{ background:rgba(53,214,127,.14); border-color:rgba(53,214,127,.4); color:#8affc0; }
 
   .sq-page :focus-visible{ outline:3px solid var(--gold-hi); outline-offset:2px; }
 

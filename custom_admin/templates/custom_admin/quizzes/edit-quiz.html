@@ -390,6 +390,15 @@
                                 </div>
 
                                 <div class="col-12 mt-2">
+                                    <label>Uplift Programme (thematic area)</label>
+                                    <select class="form-control" name="programme" id="programme" required>
+                                        <option value="">— choose —</option>
+                                        <option value="social" {% if quiz.programme == "social" %}selected{% endif %}>Social Protection &amp; Financial Inclusion</option><option value="livelihood" {% if quiz.programme == "livelihood" %}selected{% endif %}>Livelihood Enhancement &amp; Entrepreneurship Development</option><option value="capacity" {% if quiz.programme == "capacity" %}selected{% endif %}>Institutional Strengthening &amp; Community Development</option><option value="digital" {% if quiz.programme == "digital" %}selected{% endif %}>Digital Empowerment &amp; Cyber Awareness</option>
+                                    </select>
+                                    <small class="text-muted">Sets the quiz colour and the programme shown on the quiz page and the quiz list.</small>
+                                </div>
+
+                                <div class="col-12 mt-2">
                                     <label>Certificate Text</label>
                                     <textarea name="certificate_text" id="certificate_text" class="form-control">{{ quiz.certificate_text }}</textarea>
                                     <small class="text-muted">Shown inside quotes on the certificate. Keep the quiz name here consistent with the Quiz Title above.</small>

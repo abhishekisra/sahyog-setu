@@ -1,5 +1,6 @@
 import csv
 import html
+import re
 import logging
 import random
 import urllib.parse
@@ -154,6 +155,7 @@ class QuizView(View):
                                     name_top_pct = request.POST.get("name_top_pct") or 42.0,
                                     score_top_pct = request.POST.get("score_top_pct") or 64.0,
                                     certificate_enabled = request.POST.get("certificate_enabled", "1") == "1",
+                                    programme = request.POST.get("programme") if request.POST.get("programme") in dict(Quizzes.PROGRAMME_CHOICES) else "",
                                     certificate_accent_color = request.POST.get("certificate_accent_color") or "#C8A951",
                                     certificate_name_color = request.POST.get("certificate_name_color") or "#1B4332",
                                     certificate_paper_color = request.POST.get("certificate_paper_color") or "#FAF8EF",
@@ -311,6 +313,8 @@ class EditQuizView(View):
                 quiz.certificate_enabled = request.POST.get("certificate_enabled", "1") == "1"
                 quiz.pretest_enabled = request.POST.get("pretest_enabled", "0") == "1"
                 quiz.group_enabled = request.POST.get("group_enabled", "1" if quiz.group_enabled else "0") == "1"
+                if request.POST.get("programme") in dict(Quizzes.PROGRAMME_CHOICES):
+                    quiz.programme = request.POST.get("programme")
                 quiz.status = request.POST.get("status")
                 quiz.quiz_time = request.POST.get("quiz_time")
                 quiz.name_top_pct = request.POST.get("name_top_pct") or quiz.name_top_pct
@@ -990,17 +994,37 @@ QUIZ_ICON_SVGS = {
     ),
 }
 
+QUIZ_ICON_SVGS["leaf"] = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+    'stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/>'
+    '<path d="M5 19c3-4 6-7 10-9"/>'
+    '</svg>'
+)
+QUIZ_ICON_SVGS["flame"] = (
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+    'stroke-linecap="round" stroke-linejoin="round">'
+    '<path d="M12 3c1 3 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 1.6 1 2.5 2 3 .5-2.5-.5-5.5.5-8z"/>'
+    '<path d="M10 21h4"/>'
+    '</svg>'
+)
+
+# 2026-12-08 (user: "quiz ke saare page ka look ek jaisa" -> fix all): every quiz has its own tag/icon and its own
+# eyebrow on the landing page (was "Government Scheme · Knowledge Test" on every quiz). Eyebrows are {% ui %} strings
+# in languages/ui_strings.json.
 QUIZ_LIST_CARD_META = {
     # No "subtitle" here -- quiz.title is already descriptive enough on its
     # own, so appending a second subtitle line just duplicated the same text.
-    "government-welfare-schemes": {"icon": "landmark", "tag": "Yojana", "accent": "#35d67f"},
-    "shg-training-quiz": {"icon": "users", "tag": "SHG", "accent": "#ffd75e"},
-    "cyber-security": {"icon": "shield", "tag": "Cyber", "accent": "#5eb8ff"},
-    "yuvakendra-need-assessment-planning-document-for-startup": {"icon": "rocket", "tag": "Startup", "accent": "#ff9d6e"},
-    "branding-and-marketing": {"icon": "megaphone", "tag": "Marketing", "accent": "#a78bfa"},
-    "pricing-strategies-and-standards": {"icon": "tag", "tag": "Pricing", "accent": "#f472b6"},
+    "government-welfare-schemes": {"icon": "landmark", "tag": "Yojana", "accent": "#35d67f", "eyebrow": "Government Scheme · Knowledge Test"},
+    "shg-training-quiz": {"icon": "users", "tag": "SHG", "accent": "#ffd75e", "eyebrow": "Self-Help Groups · Knowledge Test"},
+    "cyber-security": {"icon": "shield", "tag": "Cyber", "accent": "#5eb8ff", "eyebrow": "Cyber Safety · Knowledge Test"},
+    "yuvakendra-need-assessment-planning-document-for-startup": {"icon": "rocket", "tag": "Startup", "accent": "#ff9d6e", "eyebrow": "Entrepreneurship · Knowledge Test"},
+    "branding-and-marketing": {"icon": "megaphone", "tag": "Marketing", "accent": "#a78bfa", "eyebrow": "Business Skills · Knowledge Test"},
+    "pricing-strategies-and-standards": {"icon": "tag", "tag": "Pricing", "accent": "#f472b6", "eyebrow": "Business Skills · Knowledge Test"},
+    "bio-enzyme-training-quiz": {"icon": "leaf", "tag": "Bio-Enzyme", "accent": "#7bd88f", "eyebrow": "Livelihood Skills · Knowledge Test"},
+    "candle-making-training-quiz": {"icon": "flame", "tag": "Candle", "accent": "#ffb454", "eyebrow": "Livelihood Skills · Knowledge Test"},
 }
-QUIZ_LIST_CARD_DEFAULT = {"icon": "book", "tag": "Quiz", "accent": "#c9a227"}
+QUIZ_LIST_CARD_DEFAULT = {"icon": "book", "tag": "Quiz", "accent": "#c9a227", "eyebrow": "Training · Knowledge Test"}
 
 
 class QuizListView(View):
@@ -1044,14 +1068,18 @@ class QuizListView(View):
             # as "&amp;" on the page) -- unescape() first so what's left
             # is plain text with real "&" characters for autoescape to
             # handle correctly, exactly once.
-            short_desc = html.unescape(strip_tags(quiz.description or ""))
+            # 2026-12-08: the card shows the quiz's own intro line, not the Instructions block (same on every quiz)
+            _d = re.sub(r"(?is)<p>\s*<strong>\s*Instructions:?\s*</strong>\s*</p>\s*<ul>.*?</ul>", " ", quiz.description or "")
+            short_desc = " ".join(html.unescape(strip_tags(_d.replace("</p>", "</p> ").replace("</li>", "</li> "))).split())
             short_desc = Truncator(short_desc.strip()).chars(140)
             my_attempt = my_attempts_by_quiz.get(quiz.id)
             quizzes.append({
                 "quiz": quiz,
                 "icon_svg": QUIZ_ICON_SVGS[meta["icon"]],
                 "tag": meta["tag"],
-                "accent": meta["accent"],
+                # 2026-12-08: colour = the quiz's Uplift programme (thematic area); topic accent only as fallback
+                "accent": (quiz.programme_info or {}).get("color") or meta["accent"],
+                "programme": quiz.programme_info,
                 "question_count": question_count,
                 "total_marks": question_count * MARKS_PER_QUESTION,
                 "short_desc": short_desc,
@@ -1068,8 +1096,17 @@ class QuizListView(View):
                 "locked": bool(my_attempt) and my_attempt.passed and quiz.one_attempt_only,
                 "pending": pending_by_quiz.get(quiz.id),
             })
+        # 2026-12-08: grouped by Uplift programme (same colours together), then the old order; filter chips on top
+        order = list(Quizzes.PROGRAMMES)
+        quizzes.sort(key=lambda it: order.index(it["programme"]["key"]) if it["programme"] else len(order))
+        programmes = []
+        for key in order:
+            n = sum(1 for it in quizzes if it["programme"] and it["programme"]["key"] == key)
+            if n:
+                programmes.append(dict(Quizzes.PROGRAMMES[key], key=key, name=dict(Quizzes.PROGRAMME_CHOICES)[key], count=n))
         return render(request, "custom_admin/quizzes/quiz_list.html", {
             "quizzes": quizzes,
+            "programmes": programmes,
             "is_authenticated": request.user.is_authenticated,
             # Only the top banner is bilingual so far (2026-11-05).
             "lang": clean_language(request.GET.get("lang", "en")),
@@ -1144,6 +1181,7 @@ class QuizLandingView(View):
             "languages": available_languages,
             "quiz_title": quiz.title_for(lang),
             "quiz_description": quiz.description_for(lang),
+            "eyebrow": QUIZ_LIST_CARD_META.get(quiz.slug, QUIZ_LIST_CARD_DEFAULT)["eyebrow"],
             "trainings": trainings,
             "is_pretest": is_pretest,
         })
