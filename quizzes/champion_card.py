@@ -18,7 +18,7 @@ W, H = 1080, 1350
 GOLD, GOLD_HI, INK, SOFT = (201, 162, 39), (255, 215, 94), (244, 239, 225), (173, 194, 177)
 BG_TOP, BG_BOT = (16, 34, 24), (31, 58, 40)
 FDIR = os.path.join(settings.BASE_DIR, "quizzes/fonts")
-SAHYOG_LOGO = os.path.join(settings.BASE_DIR, "public/static/custom_admin/images/logo.png")
+SAHYOG_LOGO = os.path.join(os.path.dirname(__file__), "assets", "sahyog-portal-logo.png")   # 2026-12-09: same logo as the portal header (hands circle)
 ULF_WHITE = os.path.join(settings.BASE_DIR, "quizzes/assets/ulf-logo-wide-white-nt.png")
 
 SCRIPT_FONT = {"hi": "NotoSansDevanagari", "mr": "NotoSansDevanagari", "gu": "NotoSansGujarati",
@@ -184,7 +184,7 @@ def render(name, lang, step, points, quiz_title, date_text, cert_no, play_url, l
     d.rounded_rectangle([38, 38, W - 38, H - 38], radius=28, outline=(201, 162, 39, 110), width=2)
 
     # logos
-    _paste(im, SAHYOG_LOGO, 112, 104, 92, 92, circle_bg=True)
+    _paste(im, SAHYOG_LOGO, 112, 102, 116, 116)
     _paste(im, ULF_WHITE, W - 185, 104, 240, 72)
     d = ImageDraw.Draw(im)
 
