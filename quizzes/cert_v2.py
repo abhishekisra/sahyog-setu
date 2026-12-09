@@ -130,6 +130,8 @@ def certificate_context(attempt, display_name):
         "c_body": (quiz.certificate_text or "").strip(),
         "c_score": round(attempt.percentage or 0),
         "c_grade": grade_for(attempt.percentage),
+        # 2026-12-08 (user "certificate par bhi untimed likho"): played without the per-question timer
+        "c_untimed": bool(getattr(attempt, "untimed", False)),
         "c_date": issued.strftime("%d %b %Y") if issued else "",
         "c_id": cert_id,
         "c_verify_text": "sahyogsetu.in/certificate/verify/" + cert_id,

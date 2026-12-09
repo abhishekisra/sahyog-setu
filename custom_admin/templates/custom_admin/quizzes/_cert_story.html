@@ -77,7 +77,7 @@
   {% with qt=c_quiz|lower %}<div class="quiz">completed the <b>{{ c_quiz }}</b>{% if "quiz" not in qt %} quiz{% endif %} on Sahyog Setu</div>{% endwith %}
 
   <div class="badges">
-    <div class="badge"><small>SCORE</small><span>{{ c_score }}%</span></div>
+    <div class="badge"><small>SCORE{% if c_untimed %} · NO TIMER{% endif %}</small><span>{{ c_score }}%</span></div>
     <div class="badge"><small>GRADE</small><span>{{ c_grade }}</span></div>
   </div>
 

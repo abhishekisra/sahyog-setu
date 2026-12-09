@@ -409,7 +409,7 @@ def render_certificate_image(attempt):
     # and this line was drawn with _draw_centered -- no wrap, no width check --
     # while the description right above it correctly wraps. A long enough
     # real title rendered past the canvas edge.
-    score_text = f"{quiz.title} · Score {score}%"
+    score_text = f"{quiz.title} · Score {score}%" + (" · No timer" if getattr(attempt, "untimed", False) else "")
     score_font = _fit_to_width(draw, score_text, lambda s: _font("Cormorant-Regular.ttf", s),
                                 38, CANVAS_W * 0.8, min_size=20)
     _draw_centered(draw, cx, CANVAS_H * (quiz.score_top_pct / 100.0), score_text, score_font, accent_rgb)

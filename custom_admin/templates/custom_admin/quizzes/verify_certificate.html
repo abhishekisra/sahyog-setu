@@ -42,6 +42,7 @@
           <div class="sq-row"><span class="sq-k">Name</span><span class="sq-v">{{ attempt.name }}</span></div>
           <div class="sq-row"><span class="sq-k">Quiz</span><span class="sq-v">{{ attempt.quiz_title }}</span></div>
           <div class="sq-row"><span class="sq-k">Score</span><span class="sq-v">{{ attempt.percentage|floatformat:0 }}%</span></div>
+          {% if attempt.untimed %}<div class="sq-row"><span class="sq-k">Timer</span><span class="sq-v">Played without timer</span></div>{% endif %}
           <div class="sq-row"><span class="sq-k">Issued</span><span class="sq-v">{{ attempt.issued_at|date:"d M Y" }}</span></div>
           <div class="sq-row"><span class="sq-k">Certificate ID</span><span class="sq-v">{{ cert_id }}</span></div>
         </div>

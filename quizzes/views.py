@@ -2103,6 +2103,7 @@ def verify_certificate(request, cert_id):
             "quiz_title": attempt.quiz.title_for(lang),
             "percentage": attempt.percentage,
             "issued_at": attempt.certificate_issued_at,
+            "untimed": attempt.untimed,
         }
         context["lang"] = lang
         context["languages"] = available_languages

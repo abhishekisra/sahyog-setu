@@ -83,7 +83,7 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   <div class="facts" id="scx-facts">
     {% if c_group %}<div class="fact"><div class="l">Total Points Scored</div><div class="v">{{ c_points }}</div></div>
     <div class="fact w"><div class="l">Position Secured</div><div class="v">{{ c_position }}</div></div>{% else %}
-    <div class="fact"><div class="l">Score</div><div class="v">{{ c_score }}%</div></div>
+    <div class="fact"><div class="l">Score{% if c_untimed %} · No timer{% endif %}</div><div class="v">{{ c_score }}%</div></div>
     <div class="fact"><div class="l">Grade</div><div class="v">{{ c_grade|title }}</div></div>{% endif %}
     <div class="fact w"><div class="l">{% if c_group %}Date of Issue{% else %}Date of certification{% endif %}</div><div class="v">{{ c_date }}</div></div>
     <div class="fact w"><div class="l">Certificate No.</div><div class="v">{{ c_id }}</div></div>
