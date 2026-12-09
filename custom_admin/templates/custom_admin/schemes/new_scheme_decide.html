@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>New schemes — Sahyog Setu</title>
+<style>
+  body{font-family:Arial,sans-serif;background:#eef2ee;color:#17281f;margin:0}
+  .box{max-width:620px;margin:40px auto;background:#fff;border-radius:12px;padding:24px 26px}
+  h1{font-size:19px;margin:0 0 12px} p,li{line-height:1.55}
+  .btn{display:inline-block;border:0;border-radius:8px;padding:11px 22px;font-size:15px;font-weight:700;color:#fff;cursor:pointer}
+  .live{background:#1a8a4f}.reject{background:#b03a2e}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>Sahyog Setu: new schemes</h1>
+  {% if rows %}<ul>{% for s in rows %}<li>{{ s.title }} (#{{ s.id }}){% if done and s.status == 1 %} — live{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if msg %}<p>{{ msg }}</p>
+  {% else %}
+  <form method="post">{% csrf_token %}
+    <input type="hidden" name="t" value="{{ t }}">
+    <button type="submit" class="btn {{ action }}">{{ label }}{% if rows|length > 1 %} ({{ rows|length }}){% endif %}</button>
+  </form>
+  {% endif %}
+</div>
+</body>
+</html>

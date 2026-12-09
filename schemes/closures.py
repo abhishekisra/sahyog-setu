@@ -1,15 +1,14 @@
 """2026-12-09 (user: "band scheme ... auto lagao khud se hi update ho"): find schemes that have closed and
 switch them off on their own.
 
-Two signals switch a scheme off automatically (status -> In Active; never deleted):
-  1. myScheme gives an official close date (basicDetails.schemeCloseDate) that has passed. The monthly
-     check_myscheme_updates run records these in pending.json -> "closes".
-  2. The scheme's own text says the scheme ran only until a date that has passed, e.g. "The scheme remained
+One signal switches a scheme off automatically (status -> In Active; never deleted):
+  * The scheme's own text says the scheme ran only until a date that has passed, e.g. "The scheme remained
      in force until 31st March, 2011" (see TRIGGERS; tested on all 4,642 live schemes 12-09: 8 hits, all real).
      A text that also names a later year (e.g. "extended till 2031") is never flagged.
 
-Weaker signals go on a check list instead: myScheme no longer returns the scheme (could be a new slug), and
-schemes put on WATCH by a person. Every switch-off and every check item is mailed to the CEO with buttons:
+Weaker signals go on a check list instead: a passed myScheme close date (basicDetails.schemeCloseDate -- found
+12-09 to be often only the last application date, e.g. Lakshmir Bhandar), myScheme no longer returning the
+scheme (could be a new slug), PIB news, and schemes put on WATCH by a person. Every switch-off and every check item is mailed to the CEO with buttons:
 "Turn back on" / "Turn off" / "Still running" (the last keeps it off every future list).
 
 Files (owned by the web user sahyog) in /var/lib/sahyogsetu/scheme_closures/:
@@ -149,7 +148,10 @@ def find(today=None):
         except ValueError:
             continue
         if d < today:
-            off.append((s, f"myScheme gives the official close date {d.strftime('%d-%m-%Y')}"))
+            # 2026-12-09: myScheme's close date is often only the last application window (Lakshmir Bhandar, CMEGP
+            # were "closed" this way while running), so it alone never switches a scheme off -- check list only.
+            check.append((s, f"myScheme shows the close date {d.strftime('%d-%m-%Y')} (this can also be only the last "
+                             "application date)"))
             seen.add(s.id)
     for s in live.values():
         if s.id in seen or str(s.id) in keep:
@@ -267,10 +269,12 @@ def _row(s, reason, buttons):
             + "".join(buttons) + "</div>")
 
 
-def mail(switched, check, updated=(), held=()):
+def mail(switched, check, updated=(), held=(), intro="", subject=None):
     from django.core.mail import EmailMultiAlternatives
     parts = ['<div style="font-family:Arial,sans-serif;font-size:14px;color:#17281f;max-width:640px">'
              '<div style="font-size:18px;font-weight:700;margin-bottom:10px">Sahyog Setu: monthly scheme update</div>']
+    if intro:
+        parts.append(f"<p>{intro}</p>")
     if switched:
         parts.append(f"<p><b>{len(switched)} scheme{'s' if len(switched) != 1 else ''} switched off</b> (set to In Active, "
                      "not deleted). Press <i>Turn back on</i> if a scheme is in fact still running.</p>")
@@ -291,7 +295,7 @@ def mail(switched, check, updated=(), held=()):
                  'page that asks once more before anything changes. Automatic monthly message from Sahyog Setu.</p></div>')
     body = "".join(parts)
     text = re.sub(r"<[^>]+>", "", body.replace("<br>", "\n").replace("</div>", "\n").replace("</p>", "\n\n"))
-    subject = (f"Sahyog Setu monthly scheme update: {len(updated)} updated, {len(switched)} closed scheme"
+    subject = subject or (f"Sahyog Setu monthly scheme update: {len(updated)} updated, {len(switched)} closed scheme"
                f"{'s' if len(switched) != 1 else ''} switched off, {len(check)} to check")
     msg = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER, [CEO_EMAIL])
     msg.attach_alternative(body, "text/html")

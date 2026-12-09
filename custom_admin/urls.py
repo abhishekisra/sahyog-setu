@@ -9,6 +9,7 @@ from schemes import views as Schemes
 from schemes import age_review_views as SchemeAgeReview
 from schemes import myscheme_update_views as MySchemeUpdates
 from schemes import closures as SchemeClosures
+from schemes import new_schemes as NewSchemes
 from important_portals import views as ImportantPortals
 from testimonials import views as Testimonials
 from news import views as News
@@ -37,7 +38,8 @@ urlpatterns = [
     # 2026-11-08: fill missing scheme ages from eligibility text (admin approves each)
     path('manage-schemes/age-suggestions', SchemeAgeReview.age_review, name='scheme_age_review'),
     path('manage-schemes/myscheme-updates', MySchemeUpdates.myscheme_updates, name='myscheme_updates'),
-    path('manage-schemes/closure-decide/', SchemeClosures.decide, name='scheme_closure_decide'),   # 2026-12-09 closed-scheme e-mail buttons (signed link)   # 2026-11-08 monthly myScheme check
+    path('manage-schemes/closure-decide/', SchemeClosures.decide, name='scheme_closure_decide'),
+    path('manage-schemes/new-scheme-decide/', NewSchemes.decide, name='new_scheme_decide'),   # 2026-12-09 new myScheme schemes: CEO e-mail approval   # 2026-12-09 closed-scheme e-mail buttons (signed link)   # 2026-11-08 monthly myScheme check
 
     # Forgot password (logged-OUT admin, OTP via email) -- views existed
     # since before but had no urls.py entry at all, so this whole flow
