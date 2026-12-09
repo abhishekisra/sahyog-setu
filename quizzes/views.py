@@ -1326,6 +1326,7 @@ class QuizLandingView(View):
             "short_count": SHORT_QUIZ_QUESTIONS if question_count > SHORT_QUIZ_QUESTIONS else 0,
             "pending": pending,
             "seo_desc": seo_desc,
+            "champ": __import__("quizzes.champion", fromlist=["strings"]).strings(lang),
             "round_mix": round_mix(quiz, lang),
             "fifty_note": "" if is_pretest else quiz_ui_strings(lang)["fifty_once"],
             "focus_opts": focus_options(quiz, lang) if question_count > SHORT_QUIZ_QUESTIONS else [],

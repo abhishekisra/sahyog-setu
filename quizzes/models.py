@@ -337,6 +337,9 @@ class QuizAttempt(models.Model):
     # 2026-12-08 (user "sab karo"): short practice round (10 questions). Hidden from the default manager like
     # pre-tests: never a certificate, never a one-attempt lock, never in analytics/leaderboards.
     KIND_SHORT = "short"
+    # 2026-12-09: "Jaagruk Champion" ladder game (quizzes/champion.py). Hidden from the default manager like short
+    # rounds: no quiz certificate, no one-attempt lock, not in the main analytics.
+    KIND_CHAMP = "champ"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="quiz_attempts")
     quiz = models.ForeignKey(Quizzes, on_delete=models.CASCADE, related_name="attempts")
@@ -424,6 +427,9 @@ class QuizAttempt(models.Model):
     untimed = models.BooleanField(default=False, db_default=False)
     # 2026-12-09 (user "7 karo"): one 50-50 help per attempt -- the question it was used on (half marks if right)
     fifty_qid = models.IntegerField(null=True, blank=True)
+    # 2026-12-09 (user: KBC-style game, name "Jaagruk Champion"): ladder state for kind="champ" attempts --
+    # step, banked points, lifelines used, swap reserve, how it ended. Empty for every other kind.
+    extra = models.JSONField(default=dict, blank=True)
 
     # First manager = default manager (also used by quiz.attempts,
     # user.quiz_attempts, training.attempts). Keep this order.

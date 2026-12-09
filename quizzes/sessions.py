@@ -643,6 +643,14 @@ def trainer_kit(request):
 
 
 # ---------------------------------------------------------------- every quiz's own QR: scan -> quiz, no login (2026-12-04)
+def _go_next(request, quiz, lang):
+    """Where the no-login path continues: the quiz, or the Jaagruk Champion game when the player came from there
+    (sq_next cookie set by quizzes.champion.champion_page, 2026-12-09)."""
+    if request.COOKIES.get("sq_next") == "champion":
+        return redirect(reverse("champion_page", kwargs={"slug": quiz.slug}) + f"?lang={lang}")
+    return redirect(reverse("quiz_take", kwargs={"quiz_id": quiz.id}) + f"?lang={lang}")
+
+
 def quiz_go(request, slug):
     from states.models import District, States
     from .models import QuizGuest
@@ -673,7 +681,7 @@ def quiz_go(request, slug):
                 defaults={"user": u, "name": u.name or u.first_name, "mobile_last4": gi.mobile_last4 if gi else ""})
             from .views import _source_session_key
             request.session[_source_session_key(quiz.id)] = "qr"
-        return redirect(reverse("quiz_take", kwargs={"quiz_id": quiz.id}) + f"?lang={show_lang}")
+        return _go_next(request, quiz, show_lang)
     if request.method != "POST":
         return render(request, "custom_admin/quizzes/quiz_go.html", ctx)
     p = request.POST
@@ -715,7 +723,7 @@ def quiz_go(request, slug):
         login(request, g.user, backend="accounts.EmailBackEnd.EmailBackEnd")
     from .views import _source_session_key
     request.session[_source_session_key(quiz.id)] = "qr"
-    return redirect(reverse("quiz_take", kwargs={"quiz_id": quiz.id}) + f"?lang={show_lang}")
+    return _go_next(request, quiz, show_lang)
 
 
 def quiz_go_qr(request, slug):

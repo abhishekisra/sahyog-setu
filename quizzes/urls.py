@@ -6,6 +6,7 @@ from . import trainer_accounts
 from . import insights
 from . import sessions
 from . import share_image
+from . import champion
 
 urlpatterns = [
     path('quizzes/', views.QuizListView.as_view(), name='quiz_list'),
@@ -85,6 +86,10 @@ urlpatterns = [
     path('quiz/<slug:slug>/poster/', sessions.quiz_go_poster, name='quiz_go_poster'),
     path('quiz/<slug:slug>/qr/', views.quiz_qr_code, name='quiz_qr'),
     path('quiz/<slug:slug>/share.png', share_image.quiz_share_image, name='quiz_share_image'),
+    # 2026-12-09 Jaagruk Champion ladder game
+    path('quiz/<slug:slug>/champion/', champion.champion_page, name='champion_page'),
+    path('quiz/<int:quiz_id>/champion/act/', champion.champion_act, name='champion_act'),
+    path('quiz/champion-card/<str:token>.png', champion.champion_card, name='champion_card'),
     path('quiz/sitemap.xml', share_image.sitemap_quizzes, name='sitemap_quizzes'),
     path('quiz/<slug:slug>/', views.QuizLandingView.as_view(), name='quiz_landing'),
 ]

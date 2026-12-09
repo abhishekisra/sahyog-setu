@@ -1,0 +1,242 @@
+{% extends 'custom_admin/public_base.html' %}
+{% load static %}
+{# 2026-12-09 (user: KBC-style game, name "Jaagruk Champion"): our own ladder game -- rules in quizzes/champion.py #}
+
+{% block title %}{{ s.title }} — {{ quiz.title }} — Sahyog Setu{% endblock %}
+
+{% block head %}
+<meta name="robots" content="noindex">
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-bf58d615ff.css" rel="stylesheet">
+<style>
+  .jc{--bg:#122019;--card:#213627;--card-hi:#2b4634;--ink:#f4efe1;--soft:#adc2b1;--gold:#c9a227;--gold-hi:#ffd75e;
+      --ok:#2ca87f;--bad:#d9534f;--line:rgba(201,162,39,.28);
+      background:radial-gradient(120% 70% at 50% 0%,#1d3527 0%,var(--bg) 60%);color:var(--ink);min-height:80vh;padding:18px 12px 110px}
+  .jc *{box-sizing:border-box}
+  .jc-wrap{max-width:760px;margin:0 auto}
+  .jc-head{text-align:center;margin-bottom:12px}
+  .jc-head h1{font-family:Fraunces,serif;font-size:28px;margin:0;color:var(--gold-hi);letter-spacing:.3px}
+  .jc-head p{margin:4px 0 0;color:var(--soft);font-size:14px}
+  .jc-quiz{font-size:13px;color:var(--soft);margin-top:2px}
+  .jc-ladder{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 10px;scrollbar-width:thin}
+  .jc-rung{flex:0 0 auto;min-width:64px;text-align:center;border:1px solid var(--line);border-radius:10px;padding:5px 6px;
+           background:#1a2e22;font-size:12px;color:var(--soft);line-height:1.25}
+  .jc-rung b{display:block;font-size:13px;color:var(--ink)}
+  .jc-rung.safe{border-color:var(--gold)}
+  .jc-rung.safe::after{content:"🛡";display:block;font-size:11px}
+  .jc-rung.done{background:rgba(201,162,39,.22);color:var(--ink)}
+  .jc-rung.cur{background:var(--gold);color:#13261b;border-color:var(--gold-hi)}
+  .jc-rung.cur b{color:#13261b}
+  .jc-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:4px 0 12px;font-size:14px;color:var(--soft)}
+  .jc-bar b{color:var(--gold-hi);font-size:16px}
+  .jc-card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 16px}
+  .jc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .jc-tag{font-size:12px;border-radius:20px;padding:3px 10px;background:#2a4433;color:var(--ink)}
+  .jc-tag.easy{background:#24583f}.jc-tag.medium{background:#6b5714}.jc-tag.hard{background:#6d2b28}.jc-tag.prac{background:#4b3c74}
+  .jc-q{font-size:20px;line-height:1.45;margin:4px 0 12px;font-weight:600}
+  .jc-img{display:block;max-width:100%;max-height:220px;margin:0 auto 12px;border-radius:10px}
+  .jc-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media (max-width:560px){.jc-opts{grid-template-columns:1fr}}
+  .jc-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-size:16px;line-height:1.35;color:var(--ink);
+          background:#18291f;border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;min-height:56px}
+  .jc-opt i{flex:0 0 32px;height:32px;border-radius:50%;background:var(--gold);color:#13261b;font-style:normal;font-weight:800;
+            display:flex;align-items:center;justify-content:center}
+  .jc-opt:disabled{cursor:default}
+  .jc-opt.pick{border-color:var(--gold-hi);background:#3a3413}
+  .jc-opt.ok{border-color:var(--ok);background:rgba(44,168,127,.25)}
+  .jc-opt.bad{border-color:var(--bad);background:rgba(217,83,79,.22)}
+  .jc-opt.gone{visibility:hidden}
+  .jc-opt .pc{margin-left:auto;font-size:13px;color:var(--gold-hi);font-weight:700}
+  .jc-helps{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+  .jc-help{flex:1 1 0;min-width:96px;font-size:14px;font-weight:700;color:var(--ink);background:#1d3326;border:1.5px solid var(--gold);
+           border-radius:12px;padding:10px 6px;cursor:pointer}
+  .jc-help:disabled{opacity:.4;cursor:default;text-decoration:line-through}
+  .jc-note{font-size:13px;color:var(--soft);margin:6px 0 0;min-height:18px}
+  .jc-stop{display:block;width:100%;margin-top:12px;font-size:15px;font-weight:700;color:var(--gold-hi);background:transparent;
+           border:1.5px dashed var(--gold);border-radius:12px;padding:11px;cursor:pointer}
+  .jc-confirm,.jc-reveal{margin-top:14px;border-radius:14px;padding:14px;background:#1a2e22;border:1px solid var(--line)}
+  .jc-confirm p{margin:0 0 10px;font-size:17px;font-weight:700}
+  .jc-btn{display:inline-block;border:0;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none}
+  .jc-go{background:var(--gold);color:#13261b}.jc-alt{background:#2b4634;color:var(--ink)}
+  .jc-reveal h3{margin:0 0 6px;font-size:19px}.jc-reveal.ok h3{color:#6fe0b4}.jc-reveal.bad h3{color:#ff9b96}
+  .jc-reveal p{margin:4px 0;line-height:1.5;color:#e1e9e3}
+  .jc-end{text-align:center}
+  .jc-end h2{font-family:Fraunces,serif;color:var(--gold-hi);font-size:26px;margin:4px 0}
+  .jc-end .big{font-size:30px;font-weight:800;margin:6px 0}
+  .jc-end img{width:100%;max-width:560px;border-radius:12px;margin:12px auto;display:block;border:1px solid var(--line)}
+  .jc-end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .jc-small{font-size:12px;color:var(--soft);text-align:center;margin-top:14px}
+  [hidden]{display:none!important}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="jc" id="jc">
+  <div class="jc-wrap">
+    <div class="jc-head">
+      <h1>{{ s.title }}</h1>
+      <div class="jc-quiz">{{ quiz.title }}</div>
+      <p>{{ s.tag }}</p>
+    </div>
+
+    <div class="jc-ladder" id="jcLadder" aria-label="{{ s.step }}"></div>
+
+    <div id="jcPlay">
+      <div class="jc-bar"><span>{{ s.step }} <b id="jcStep"></b> {{ s.of }} 12</span><span>{{ s.now }}: <b id="jcBank"></b></span></div>
+      <div class="jc-card">
+        <div class="jc-tags" id="jcTags"></div>
+        <div class="jc-q" id="jcQ"></div>
+        <img class="jc-img" id="jcImg" alt="" hidden>
+        <div class="jc-opts" id="jcOpts"></div>
+        <div class="jc-helps">
+          <button type="button" class="jc-help" data-act="fifty">{{ s.fifty }}</button>
+          <button type="button" class="jc-help" data-act="poll">{{ s.poll }}</button>
+          <button type="button" class="jc-help" data-act="swap">{{ s.swap }}</button>
+        </div>
+        <p class="jc-note" id="jcNote" role="status"></p>
+        <div class="jc-confirm" id="jcConfirm" hidden>
+          <p>{{ s.sure }}</p>
+          <button type="button" class="jc-btn jc-go" id="jcYes">{{ s.yes }}</button>
+          <button type="button" class="jc-btn jc-alt" id="jcNo">{{ s.no }}</button>
+        </div>
+        <div class="jc-reveal" id="jcReveal" hidden>
+          <h3 id="jcRevH"></h3>
+          <p id="jcRevA"></p>
+          <p id="jcRevE"></p>
+          <button type="button" class="jc-btn jc-go" id="jcNext" hidden>{{ s.next }}</button>
+        </div>
+        <button type="button" class="jc-stop" id="jcStop"></button>
+      </div>
+    </div>
+
+    <div class="jc-card jc-end" id="jcEnd" hidden>
+      <h2 id="jcEndH"></h2>
+      <div class="big" id="jcEndP"></div>
+      <p id="jcEndS"></p>
+      <img id="jcCard" alt="{{ s.title }}">
+      <div class="row">
+        <a class="jc-btn jc-go" id="jcCardDl" href="#">{{ s.card }}</a>
+        <a class="jc-btn jc-alt" href="{{ again }}">{{ s.again }}</a>
+        <a class="jc-btn jc-alt" href="{{ landing }}?lang={{ lang }}">{{ s.back }}</a>
+      </div>
+    </div>
+
+    <p class="jc-small">{{ s.points_only }}</p>
+  </div>
+  {% csrf_token %}
+</div>
+{{ st|json_script:"jcState" }}
+{{ s|json_script:"jcStr" }}
+<script>
+(function(){
+  "use strict";
+  var ST = JSON.parse(document.getElementById('jcState').textContent);
+  var S = JSON.parse(document.getElementById('jcStr').textContent);
+  var ACT = "{{ act_url }}";
+  var CSRF = document.querySelector('#jc [name=csrfmiddlewaretoken]').value;
+  var $ = function(id){ return document.getElementById(id); };
+  var pick = 0, busy = false;
+  function fmt(n){ return Number(n || 0).toLocaleString('en-IN'); }
+  function post(data){
+    busy = true;
+    var fd = new FormData(); Object.keys(data).forEach(function(k){ fd.append(k, data[k]); });
+    return fetch(ACT, {method:'POST', body:fd, headers:{'X-CSRFToken':CSRF}, credentials:'same-origin'})
+      .then(function(r){ return r.json(); })
+      .finally(function(){ busy = false; });
+  }
+  function ladder(){
+    var h = '';
+    ST.ladder.forEach(function(p, i){
+      var n = i + 1, c = 'jc-rung';
+      if (ST.safe.indexOf(n) >= 0) c += ' safe';
+      if (n <= ST.step) c += ' done';
+      if (!ST.ended && n === ST.step + 1) c += ' cur';
+      h += '<div class="' + c + '"><b>' + n + '</b>' + fmt(p) + '</div>';
+    });
+    $('jcLadder').innerHTML = h;
+    var cur = $('jcLadder').querySelector('.cur'); if (cur) cur.scrollIntoView({block:'nearest', inline:'center'});
+  }
+  function draw(){
+    ladder();
+    if (ST.ended) return end();
+    var q = ST.q;
+    $('jcStep').textContent = ST.step + 1; $('jcBank').textContent = fmt(ST.banked);
+    $('jcTags').innerHTML = '<span class="jc-tag ' + q.level + '">' + S['level_' + q.level] + '</span>' +
+      (q.practical ? '<span class="jc-tag prac">' + S.practical + '</span>' : '') +
+      (ST.safe.indexOf(ST.step + 1) >= 0 ? '<span class="jc-tag">🛡 ' + S.safe + '</span>' : '');
+    $('jcQ').textContent = q.text;
+    var img = $('jcImg'); if (q.image) { img.src = q.image; img.hidden = false; } else { img.hidden = true; }
+    var h = '';
+    q.options.forEach(function(o, i){
+      var gone = (ST.hide || []).indexOf(i + 1) >= 0;
+      var pc = ST.poll ? '<span class="pc">' + ST.poll.pct[i] + '%</span>' : '';
+      h += '<button type="button" class="jc-opt' + (gone ? ' gone' : '') + '" data-n="' + (i + 1) + '"' + (gone ? ' disabled' : '') +
+           '><i>' + (i + 1) + '</i><span></span>' + pc + '</button>';
+    });
+    $('jcOpts').innerHTML = h;
+    [].forEach.call($('jcOpts').querySelectorAll('.jc-opt'), function(b, i){ b.querySelector('span').textContent = q.options[i]; });
+    [].forEach.call(document.querySelectorAll('.jc-help'), function(b){
+      var u = ST.used && ST.used[b.getAttribute('data-act')];
+      b.disabled = !!u; b.title = u ? S.used : '';
+    });
+    $('jcNote').textContent = ST.poll ? S.poll_note + ' (' + ST.poll.n + ')' : '';
+    $('jcStop').textContent = S.stop.replace('{p}', fmt(ST.banked));
+    $('jcStop').hidden = ST.step === 0;
+    $('jcConfirm').hidden = true; $('jcReveal').hidden = true; $('jcNext').hidden = true; pick = 0;
+  }
+  function end(){
+    $('jcPlay').hidden = true; $('jcEnd').hidden = false;
+    $('jcEndH').textContent = ST.ended === 'won' ? S.won : (ST.ended === 'stop' ? S.stopped : S.out);
+    $('jcEndP').textContent = S.you_got.replace('{p}', fmt(ST.points));
+    $('jcEndS').textContent = S.reached.replace('{s}', ST.step) + (ST.ended === 'wrong' && ST.points ? ' ' + S.safe_kept : '');
+    if (ST.card) { $('jcCard').src = ST.card; $('jcCardDl').href = ST.card + '?dl=1'; }
+  }
+  $('jcOpts').addEventListener('click', function(e){
+    var b = e.target.closest('.jc-opt'); if (!b || b.disabled || busy || !$('jcReveal').hidden) return;
+    [].forEach.call(this.querySelectorAll('.jc-opt'), function(x){ x.classList.remove('pick'); });
+    b.classList.add('pick'); pick = +b.getAttribute('data-n'); $('jcConfirm').hidden = false;
+  });
+  $('jcNo').addEventListener('click', function(){
+    $('jcConfirm').hidden = true; pick = 0;
+    [].forEach.call($('jcOpts').querySelectorAll('.jc-opt'), function(x){ x.classList.remove('pick'); });
+  });
+  $('jcYes').addEventListener('click', function(){
+    if (!pick || busy) return;
+    $('jcConfirm').hidden = true; $('jcNote').textContent = S.loading;
+    [].forEach.call($('jcOpts').querySelectorAll('.jc-opt'), function(x){ x.disabled = true; });
+    document.querySelectorAll('.jc-help').forEach(function(x){ x.disabled = true; }); $('jcStop').hidden = true;
+    var chosen = pick;
+    post({act:'answer', qid:ST.q.id, choice:chosen}).then(function(r){
+      if (!r.ok) { $('jcNote').textContent = S.error; return; }
+      setTimeout(function(){                                     // a short pause before the reveal
+        var opts = $('jcOpts').querySelectorAll('.jc-opt');
+        opts[r.correct - 1].classList.add('ok');
+        if (!r.isCorrect) opts[chosen - 1].classList.add('bad');
+        $('jcNote').textContent = '';
+        var rv = $('jcReveal'); rv.hidden = false; rv.className = 'jc-reveal ' + (r.isCorrect ? 'ok' : 'bad');
+        $('jcRevH').textContent = r.isCorrect ? S.right : S.wrong;
+        $('jcRevA').textContent = r.isCorrect ? '' : S.answer_was + ' ' + ST.q.options[r.correct - 1];
+        $('jcRevE').textContent = r.explanation || '';
+        var nx = $('jcNext'); nx.hidden = false;
+        nx.textContent = r.st.ended ? '→' : S.next;
+        nx.onclick = function(){ ST = r.st; draw(); window.scrollTo({top:0, behavior:'smooth'}); };
+      }, 1800);
+    }).catch(function(){ $('jcNote').textContent = S.error; });
+  });
+  document.querySelectorAll('.jc-help').forEach(function(b){
+    b.addEventListener('click', function(){
+      if (busy || b.disabled || !$('jcReveal').hidden) return;
+      post({act:b.getAttribute('data-act'), qid:ST.q.id}).then(function(r){
+        if (!r.ok) { $('jcNote').textContent = S.error; return; }
+        ST = r.st; draw();
+        if (r.poll_few) $('jcNote').textContent = S.poll_few;
+      }).catch(function(){ $('jcNote').textContent = S.error; });
+    });
+  });
+  $('jcStop').addEventListener('click', function(){
+    if (busy) return;
+    post({act:'stop', qid:ST.q.id}).then(function(r){ if (r.ok) { ST = r.st; draw(); } });
+  });
+  draw();
+})();
+</script>
+{% endblock %}
