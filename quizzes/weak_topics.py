@@ -113,6 +113,33 @@ def question_report(training):
             "weak": sum(1 for r in rows if r["level"] == "weak")}
 
 
+PREP_TOP = 5
+
+
+def prep_sheet(training, rep=None):
+    """2026-12-09: one printable page for the next session -- the 5 questions most often answered wrong
+    (enough answers, under 80% right), the right answer, the usual wrong answer, the explanation to teach
+    from, and a real-life question from the same topic to discuss in class."""
+    rep = rep or question_report(training)
+    picked = [r for r in rep["rows"] if r["level"] in ("weak", "ok")][:PREP_TOP]
+    qmap = {q.id: q for q in Questions.objects.filter(id__in=[r["id"] for r in picked])}
+    used = {r["id"] for r in picked}
+    items = []
+    for r in picked:
+        topic = qmap[r["id"]].topic
+        ex = None
+        if not r["practical"] and topic:
+            ex = (Questions.objects.filter(quiz=training.quiz, topic=topic, practical=True)
+                  .exclude(id__in=used).order_by("id").first())
+            if ex:
+                used.add(ex.id)
+        items.append(dict(r, topic=topic, example=ex and {
+            "text": ex.question, "right": dict(ex.options_list).get(ex.correct_option, ""),
+            "explanation": ex.explanation or ""}))
+    return {"training": training, "items": items, "people": rep["people"], "groups": rep["groups"],
+            "by_level": rep["by_level"]}
+
+
 def _allowed(request, training):
     u = request.user
     if not u.is_authenticated:
@@ -138,6 +165,8 @@ def training_weak_topics(request, pk):
             w.writerow([r["text"], r["answers"], r["correct"], "" if r["pct"] is None else r["pct"], r["skipped"],
                         r["top_wrong"], r["top_wrong_n"] or "", r["right_answer"], label[r["level"]]])
         return resp
+    if request.GET.get("format") == "prep":
+        return render(request, "custom_admin/quizzes/trainer_prep_sheet.html", prep_sheet(training, rep))
     from .insights import trainer_360
     return render(request, "custom_admin/quizzes/trainer_weak_topics.html", {
         "training": training, "rep": rep, "weak_below": WEAK_BELOW, "min_answers": MIN_ANSWERS,

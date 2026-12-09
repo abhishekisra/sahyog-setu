@@ -17,6 +17,7 @@ Only counts an attempt that is:
 old row and starts a fresh attempt, so the strip says "phir se shuru karein"
 instead of promising they continue where they left off.
 """
+from django.urls import reverse
 from django.utils import timezone
 
 from .models import QuizAttempt, QuestionResponse
@@ -58,6 +59,8 @@ def pending_quizzes(user):
         out.append({
             "quiz": quiz,
             "attempt_id": a.id,
+            # 2026-12-09: 'Complete' opens the quiz itself (same language), not the landing page
+            "take_url": reverse("quiz_take", kwargs={"quiz_id": quiz.id}) + f"?lang={a.language or 'en'}&len=full",
             "answered": answered,
             "total": total,
             "resumable": (now - a.started_at).total_seconds() <= budget,

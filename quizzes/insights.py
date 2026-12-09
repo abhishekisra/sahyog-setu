@@ -412,6 +412,44 @@ def thin_topics(quiz_id=None):
             for r in rows if r["n"] < 3]
 
 
+def dropoff(quiz_id=None):
+    """2026-12-09: who starts a quiz and does not finish it, and where they stop. Real participants only
+    (staff left out). 'Left' = still open after its time ran out, or closed by the app because time ran
+    out (those rows are hidden from every other report as is_demo with no score)."""
+    from datetime import timedelta
+    qs = QuizAttempt.all_objects.filter(user__is_staff=False, kind=QuizAttempt.KIND_MAIN)
+    if quiz_id:
+        qs = qs.filter(quiz_id=quiz_id)
+    recent = timezone.now() - timedelta(hours=3)
+    rows = list(qs.annotate(n=Count("responses")).values(
+        "id", "user_id", "quiz_id", "language", "question_ids", "completed_at", "is_demo", "total_questions",
+        "started_at", "n"))
+    done = [r for r in rows if r["completed_at"] and not r["is_demo"]]
+    left = [r for r in rows if (r["completed_at"] is None and r["started_at"] < recent)
+            or (r["completed_at"] and r["is_demo"] and not r["total_questions"])]
+    finished_pairs = {(r["user_id"], r["quiz_id"]) for r in done}
+    came_back = sum(1 for r in left if (r["user_id"], r["quiz_id"]) in finished_pairs)
+    stages = [["Before the first answer", 0], ["After 1 to 3 answers", 0], ["Midway", 0], ["Near the end", 0]]
+    for r in left:
+        tot = len(r["question_ids"] or []) or 25
+        i = 0 if r["n"] == 0 else 1 if r["n"] <= 3 else 2 if r["n"] < tot * 0.8 else 3
+        stages[i][1] += 1
+    by_lang = defaultdict(lambda: [0, 0])
+    for r in done:
+        by_lang[r["language"] or "en"][0] += 1
+    for r in left:
+        by_lang[r["language"] or "en"][1] += 1
+    started = len(done) + len(left)
+    return {
+        "started": started, "finished": len(done), "left": len(left), "came_back": came_back,
+        "never_finished": len({(r["user_id"], r["quiz_id"]) for r in left} - finished_pairs),
+        "left_pct": _pct(len(left), started),
+        "stages": [{"label": a, "n": b} for a, b in stages],
+        "by_lang": sorted(({"lang": k, "started": v[0] + v[1], "left_pct": _pct(v[1], v[0] + v[1])}
+                           for k, v in by_lang.items() if v[0] + v[1] >= 10), key=lambda x: -x["started"]),
+    }
+
+
 def alerts(o):
     """Things the CEO/CDO should know at once."""
     out = []
@@ -555,6 +593,7 @@ def mis_summary():
                        "pct": x["pct"], "avg": x["base_pct"], "tips": x["tips"]} for x in o["trainings"]],
         "proposal_points": o["proposal_points"],
         "alerts": o["alerts"],
+        "dropoff": dropoff(),
         "question_checks": o["question_checks"][:10],
         "thin_topics": o["thin_topics"],
         "scorecard": trainer_scorecard(),
@@ -603,7 +642,7 @@ def insights_page(request):
                         r["worst"]["text"], r["worst"]["top_wrong"], r["worst"]["right"], r["action"]])
         return resp
     return render(request, "custom_admin/quizzes/quiz_insights.html", {
-        "o": o, "f": {"quiz": qid, "from": request.GET.get("from", ""), "to": request.GET.get("to", "")},
+        "o": o, "drop": dropoff(qid), "f": {"quiz": qid, "from": request.GET.get("from", ""), "to": request.GET.get("to", "")},
         "weak_below": WEAK_BELOW, "revise_below": REVISE_BELOW, "min_answers": MIN_ANSWERS,
         "query": request.GET.urlencode(),
     })

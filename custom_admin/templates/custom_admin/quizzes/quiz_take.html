@@ -448,8 +448,8 @@
     document.getElementById('sqTtsOfferText').textContent = S.tts_offer;
     var y = document.getElementById('sqTtsYes'), n = document.getElementById('sqTtsNo');
     y.textContent = S.tts_yes; n.textContent = S.tts_no; box.hidden = false;
-    y.addEventListener('click', function(){ on = true; try { localStorage.setItem('sq_tts', '1'); } catch (e) {} box.hidden = true; draw(); read(last); });
-    n.addEventListener('click', function(){ try { localStorage.setItem('sq_tts', '0'); } catch (e) {} box.hidden = true; });
+    y.addEventListener('click', function(){ on = true; try { localStorage.setItem('sq_tts', '1'); } catch (e) {} box.hidden = true; draw(); read(last); if (window.sqOfferDone) window.sqOfferDone(); });
+    n.addEventListener('click', function(){ try { localStorage.setItem('sq_tts', '0'); } catch (e) {} box.hidden = true; if (window.sqOfferDone) window.sqOfferDone(); });
   }
 })();
 </script>
@@ -644,9 +644,22 @@
     var d = document.createElement('div'); d.textContent = s; return d.innerHTML;
   }
 
+  var offerWaited = false;
   function startTimer(){
     clearInterval(timer);
     if(!T) return;   // relaxed play: no countdown
+    // 2026-12-09 drop-off fix: on the first question the clock waits until the read-aloud offer is answered;
+    // from the next question on the offer is simply closed.
+    var ob = document.getElementById('sqTtsOffer');
+    if(ob && !ob.hidden){
+      if(!offerWaited){
+        offerWaited = true;
+        $('sqRingNum').textContent = T; $('sqRingProg').style.strokeDashoffset = '0';
+        window.sqOfferDone = function(){ window.sqOfferDone = null; if(!answered && !pending) startTimer(); };
+        return;
+      }
+      ob.hidden = true;
+    }
     var ring = document.querySelector('.sq-ring'); if(ring) ring.classList.remove('sq-low');
     $('sqRingNum').textContent = T;
     $('sqRingProg').style.strokeDashoffset = '0';

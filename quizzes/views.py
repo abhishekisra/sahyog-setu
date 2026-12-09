@@ -56,7 +56,8 @@ UNTIMED_SERVER_BUDGET = 900
 def attempt_budget(attempt):
     """Whole-attempt server time budget in seconds (timed: 40 s/question; relaxed/no-timer: 15 min/question)."""
     per = UNTIMED_SERVER_BUDGET if getattr(attempt, "untimed", False) else PER_QUESTION_SERVER_BUDGET
-    return (len(attempt.question_ids or []) or 1) * per
+    # + 2 minutes (2026-12-09): the first question's clock now waits for the read-aloud offer to be answered
+    return (len(attempt.question_ids or []) or 1) * per + 120
 
 
 def attempt_kind_from(request):
@@ -1246,8 +1247,16 @@ class QuizLandingView(View):
         request.session[_source_session_key(quiz.id)] = src
 
         share_url = request.build_absolute_uri(reverse("quiz_landing", kwargs={"slug": quiz.slug}))
-        og_image = request.build_absolute_uri(quiz.image.url) if quiz.image else None
+        # 2026-12-09: real quiz picture if there is one, else the drawn 1200x630 share picture (share_image.py)
+        from .share_image import has_real_image
+        og_image = (request.build_absolute_uri(quiz.image.url) if has_real_image(quiz)
+                    else request.build_absolute_uri(reverse("quiz_share_image", kwargs={"slug": quiz.slug})))
         whatsapp_text = f"Try the \"{quiz.title}\" quiz on Sahyog Setu: {share_url}?src=whatsapp"
+        # 2026-12-09: Google description = first paragraph of the quiz description, without the instructions list
+        import re as _re
+        from django.utils.html import strip_tags as _strip
+        _first = _re.split(r"(?i)</p>|<br\s*/?>|<ul|<ol|instructions\s*:", quiz.description or "", maxsplit=1)[0]
+        seo_desc = " ".join(_strip(_first).split())[:155] or f"Free {quiz.title} quiz on Sahyog Setu with a certificate."
 
         # How many questions THIS attempt will actually contain, not the
         # size of the full bank -- quiz.questions.count() (e.g. 100) was
@@ -1291,6 +1300,9 @@ class QuizLandingView(View):
         # newest first, so a trainer who just set up today's batch sees it
         # offered to participants right away.
         trainings = list(Training.objects.filter(quiz=quiz).order_by("-created_at").values("id", "name"))
+        # 2026-12-09: tell a returning participant about their unfinished attempt right on this page
+        from .reminder import pending_quizzes
+        pending = next((p for p in pending_quizzes(request.user) if p["quiz"].id == quiz.id), None)
 
         return render(request, "custom_admin/quizzes/quiz_landing.html", {
             "quiz": quiz,
@@ -1312,6 +1324,8 @@ class QuizLandingView(View):
             "trainings": trainings,
             "is_pretest": is_pretest,
             "short_count": SHORT_QUIZ_QUESTIONS if question_count > SHORT_QUIZ_QUESTIONS else 0,
+            "pending": pending,
+            "seo_desc": seo_desc,
             "round_mix": round_mix(quiz, lang),
             "fifty_note": "" if is_pretest else quiz_ui_strings(lang)["fifty_once"],
             "focus_opts": focus_options(quiz, lang) if question_count > SHORT_QUIZ_QUESTIONS else [],

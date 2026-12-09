@@ -6,12 +6,16 @@
 {% block title %}{{ quiz.title }} — Sahyog Setu{% endblock %}
 
 {% block head %}
+{# 2026-12-09: Google -- description, canonical and Quiz structured data #}
+<meta name="description" content="{{ seo_desc }}">
+<link rel="canonical" href="{{ share_url }}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"{{ quiz.title|escapejs }}","description":"{{ seo_desc|escapejs }}","url":"{{ share_url }}","inLanguage":["en","hi"],"isAccessibleForFree":true,"educationalLevel":"Beginner","provider":{"@type":"Organization","name":"Uplift Live Foundation","url":"https://sahyogsetu.in/"}{% if og_image %},"image":"{{ og_image }}"{% endif %}}</script>
 <meta property="og:title" content="{{ quiz.title }} — Sahyog Setu">
 <meta property="og:description" content="{{ quiz.description|striptags|default:"Play this quiz on Sahyog Setu and test your knowledge."|truncatechars:110 }}">
 {% if og_image %}
 <meta property="og:image" content="{{ og_image }}">
 <meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="750">
+<meta property="og:image:height" content="630">
 {% endif %}
 <meta property="og:url" content="{{ share_url }}">
 <meta property="og:type" content="website">
@@ -71,9 +75,20 @@
             <div class="sq-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
             <h2 class="sq-choice__title">{% if is_pretest %}{% ui "Before-training test" %}{% else %}{% ui "Play alone" %}{% endif %}</h2>
             <p class="sq-choice__text">{% ui "Your own score, every answer explained, and a certificate in your name." %}</p>
+            {% if pending and not is_pretest %}
+            <div class="sq-pending" role="status">
+              {% if pending.resumable %}<b>{% ui "You have an unfinished attempt" %}</b> · {{ pending.answered }}/{{ pending.total }} {% ui "answered" %}<br>
+              <a href="{{ pending.take_url }}" class="sq-btn sq-pending-go">{% ui "Continue where you left off →" %}</a>
+              {% else %}<b>{% ui "Your last attempt ran out of time." %}</b> {% ui "Start again below." %}{% endif %}
+            </div>
+            {% endif %}
             {% if not is_pretest %}
             <!-- 2026-12-08 (user "sab karo"): choose length + timer (remembered on this phone in the sq_play cookie,
                  read by QuizTakeView -- also on the no-login path), and one practice question that does not count -->
+            <!-- 2026-12-09: drop-off fix -- the Start button sat ~2.5 phone screens down under all the options.
+                 Options now stay folded (opened automatically when a non-default choice is saved). -->
+            <details class="sq-more" id="sqMore">
+            <summary>{% ui "More options: short round, no timer, practice" %}</summary>
             <div class="sq-playopts" id="sqPlayOpts">
               {% if short_count %}
               <div class="sq-po-row" role="group" aria-label="{% ui 'Quiz length' %}">
@@ -110,6 +125,7 @@
               <p class="sq-try-res" data-r="1" hidden>{% ui "Right answer! You are ready to start." %}</p>
               <p class="sq-try-res" data-r="0" hidden>{% ui "Not this one. The right answer is shown in green. Try the real quiz now." %}</p>
             </details>
+            </details>
             <script>
             (function(){
               var box = document.getElementById('sqPlayOpts'); if (!box) return;
@@ -136,6 +152,7 @@
                 else st.pace = b.getAttribute('data-pace');
                 draw(); }); });
               draw();
+              if (st.len !== 'full' || st.pace !== 'timed' || st.focus) document.getElementById('sqMore').open = true;
               var t = document.getElementById('sqTry');
               try { if (localStorage.getItem('sq_tried') !== '1') t.open = true; } catch (e) {}
               [].forEach.call(t.querySelectorAll('.sq-try-opt'), function(b){ b.addEventListener('click', function(){
@@ -447,5 +464,12 @@
   .sq-mix-hard{background:rgba(255,120,120,.16);color:#ffb0b0}
   .sq-mix-practical{background:rgba(183,148,246,.18);color:#d6c2ff}
   .sq-mix-note{text-align:center;font-size:13px;opacity:.8;margin:6px auto 0;max-width:560px}
+  .sq-more{margin:4px 0 14px;border:1px dashed rgba(201,162,39,.45);border-radius:12px;padding:0 12px}
+  .sq-more>summary{cursor:pointer;padding:11px 0;font-size:14px;font-weight:600;color:var(--gold-hi,#f2c94c);list-style:none}
+  .sq-more>summary::-webkit-details-marker{display:none}
+  .sq-more>summary::before{content:"＋ ";font-weight:700}
+  .sq-more[open]>summary::before{content:"－ "}
+  .sq-pending{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.45);line-height:1.6;font-size:14px}
+  .sq-pending-go{display:inline-block;margin-top:8px}
 </style>
 {% endblock %}

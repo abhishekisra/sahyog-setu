@@ -177,6 +177,21 @@
     </div>
   </div>
 
+  {% if drop.started %}
+  <div class="card2">
+    <h6>Who starts but does not finish</h6>
+    <p class="sub">Individual quiz attempts by participants (staff left out). {{ drop.left }} of {{ drop.started }} started attempts ({{ drop.left_pct }}%) were not finished; {{ drop.came_back }} of these people came back later and finished the same quiz, and {{ drop.never_finished }} never did.</p>
+    <div class="seg">
+      <div><b style="font-size:13px">Where they stopped</b>
+        {% for r in drop.stages %}<div class="row1"><span>{{ r.label }}</span><div class="bar"><i class="b-revise" style="width:{% widthratio r.n drop.left 100 %}%"></i></div><b>{{ r.n }}</b></div>{% endfor %}
+      </div>
+      <div><b style="font-size:13px">Not finished, by quiz language</b>
+        {% for r in drop.by_lang %}<div class="row1"><span>{{ r.lang|upper }} <span class="muted">({{ r.started }} started)</span></span><div class="bar"><i class="b-weak" style="width:{{ r.left_pct }}%"></i></div><b>{{ r.left_pct }}%</b></div>{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
   <div class="card2">
     <h6>Who is behind</h6>
     <p class="sub">Correct % by group of people. Use it to decide where and for whom the next sessions should be.</p>

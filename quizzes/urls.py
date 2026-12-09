@@ -5,6 +5,7 @@ from . import weak_topics
 from . import trainer_accounts
 from . import insights
 from . import sessions
+from . import share_image
 
 urlpatterns = [
     path('quizzes/', views.QuizListView.as_view(), name='quiz_list'),
@@ -83,5 +84,7 @@ urlpatterns = [
     path('quiz/<slug:slug>/go/qr.png', sessions.quiz_go_qr, name='quiz_go_qr'),
     path('quiz/<slug:slug>/poster/', sessions.quiz_go_poster, name='quiz_go_poster'),
     path('quiz/<slug:slug>/qr/', views.quiz_qr_code, name='quiz_qr'),
+    path('quiz/<slug:slug>/share.png', share_image.quiz_share_image, name='quiz_share_image'),
+    path('quiz/sitemap.xml', share_image.sitemap_quizzes, name='sitemap_quizzes'),
     path('quiz/<slug:slug>/', views.QuizLandingView.as_view(), name='quiz_landing'),
 ]
