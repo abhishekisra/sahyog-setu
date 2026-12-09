@@ -139,6 +139,7 @@
 </div>
 {{ st|json_script:"jcState" }}
 {{ s|json_script:"jcStr" }}
+{{ voice_lines|json_script:"jcVoice" }}
 {{ quiz.title|truncatechars:60|json_script:"jcQt" }}
 <script>
 (function(){
@@ -174,35 +175,29 @@
   function drawMute(){ $('jcMute').setAttribute('aria-pressed', muted ? 'false' : 'true'); $('jcMute').firstChild.nodeValue = muted ? '🔕 ' : '🔔 '; }
   $('jcMute').addEventListener('click', function(){ muted = !muted; try { localStorage.setItem('sq_muted', muted ? '1' : '0'); } catch (e) {} drawMute(); if (!muted) { ac(); SND.pick(); } });
   drawMute();
-  /* Read aloud (2026-12-09): the phone's own voice (Web Speech API), nothing sent anywhere. Same on/off choice as the
-     quiz page (localStorage sq_tts). Reads each question with its options, and the right/wrong result. */
-  var TTS = window.speechSynthesis, LANG = "{{ lang|escapejs }}", ttsOn = false, ttsAsked = false;
+  /* Voice (2026-12-09, user: "AI awaaz nahi" -> AI4Bharat IndicF5 female voice, "bolchal ki bhasha"): ready-made MP3
+     clips from our server (quizzes/voice.py). The phone's robot voice is never used. The question is read only when
+     it and its 4 options have clips; host lines (right / wrong / safe ...) play with sound on, else the short tone. */
+  var VL = JSON.parse(document.getElementById('jcVoice').textContent || '{}'), HAS = {{ has_voice|yesno:"true,false" }};
+  var LANG = "{{ lang|escapejs }}", ttsOn = false, ttsAsked = false, player = new Audio(), queue = [], firstQ = true;
   try { var tv = localStorage.getItem('sq_tts'); ttsOn = tv === '1'; ttsAsked = tv !== null; } catch (e) {}
-  function voiceFor(code){
-    var want = (code === 'en' ? 'en-in' : code + '-in'), vs = TTS.getVoices();
-    return vs.filter(function(v){ return v.lang.toLowerCase().replace('_','-') === want; })[0] ||
-           vs.filter(function(v){ return v.lang.toLowerCase().indexOf(code) === 0; })[0] || null;
-  }
-  function end_(t){ t = String(t || '').trim(); return /[.?!।]$/.test(t) ? t : t + '.'; }
-  function say(text, force){
-    if (!TTS || !(ttsOn || force) || !text) return;
-    TTS.cancel();
-    var u = new SpeechSynthesisUtterance(text), v = voiceFor(LANG);
-    u.lang = v ? v.lang : (LANG === 'en' ? 'en-IN' : LANG + '-IN'); if (v) u.voice = v; u.rate = 0.92;
-    TTS.speak(u);
-  }
-  function readQ(){
-    if (!ST.q) return;
-    var parts = [end_(ST.q.text)];
-    ST.q.options.forEach(function(o, i){
-      if ((ST.hide || []).indexOf(i + 1) < 0) parts.push(end_((S.option_word || 'Option') + ' ' + (i + 1) + '. ' + o));
+  function stopVoice(){ queue = []; try { player.pause(); } catch (e) {} }
+  function playNext(){ if (!queue.length) return; player.src = queue.shift(); var p = player.play(); if (p && p.catch) p.catch(function(){ queue = []; }); }
+  player.addEventListener('ended', playNext);
+  function playSeq(urls){ stopVoice(); queue = urls.filter(Boolean); playNext(); }
+  function line(key, fallback){ if (!muted && VL[key]) { playSeq([VL[key]]); return true; } if (fallback) fallback(); return false; }
+  function readQ(lead){
+    if (!ttsOn || !ST.q || !ST.q.voice) { if (lead) line(lead); return; }
+    var seq = [lead && VL[lead] ? VL[lead] : null, ST.q.voice.q];
+    ST.q.voice.opts.forEach(function(u, i){
+      if ((ST.hide || []).indexOf(i + 1) < 0) { seq.push(VL['opt' + (i + 1)]); seq.push(u); }
     });
-    say(parts.join(' '));
+    playSeq(seq);
   }
-  function ttsDraw(){ var b = $('jcTts'); b.setAttribute('aria-pressed', ttsOn ? 'true' : 'false'); }
+  function ttsDraw(){ $('jcTts').setAttribute('aria-pressed', ttsOn ? 'true' : 'false'); }
   function ttsSet(v){ ttsOn = v; try { localStorage.setItem('sq_tts', v ? '1' : '0'); } catch (e) {} ttsDraw(); $('jcOffer').hidden = true;
-                      if (v) readQ(); else if (TTS) TTS.cancel(); }
-  if (!TTS || !window.SpeechSynthesisUtterance) { $('jcTts').hidden = true; }
+                      if (v) readQ(); else stopVoice(); }
+  if (!HAS) { $('jcTts').hidden = true; }
   else {
     $('jcTts').addEventListener('click', function(){ ttsSet(!ttsOn); });
     $('jcOfferYes').addEventListener('click', function(){ ttsSet(true); });
@@ -257,7 +252,7 @@
     $('jcStop').textContent = S.stop.replace('{p}', fmt(ST.banked));
     $('jcStop').hidden = ST.step === 0;
     $('jcConfirm').hidden = true; $('jcReveal').hidden = true; $('jcNext').hidden = true; pick = 0;
-    readQ();
+    readQ(firstQ ? null : 'next'); firstQ = false;
   }
   function end(){
     $('jcPlay').hidden = true; $('jcEnd').hidden = false;
@@ -277,12 +272,12 @@
         window.open($('jcShare').href, '_blank');
       }).catch(function(){ window.open($('jcShare').href, '_blank'); });
     };
-    say([$('jcEndH').textContent, $('jcEndP').textContent].map(end_).join(' '));
+    if (ST.ended === 'stop') line('stopped'); else if (ST.ended === 'wrong') line('out');
   }
   $('jcOpts').addEventListener('click', function(e){
     var b = e.target.closest('.jc-opt'); if (!b || b.disabled || busy || !$('jcReveal').hidden) return;
     [].forEach.call(this.querySelectorAll('.jc-opt'), function(x){ x.classList.remove('pick'); });
-    b.classList.add('pick'); pick = +b.getAttribute('data-n'); $('jcConfirm').hidden = false; SND.pick();
+    b.classList.add('pick'); pick = +b.getAttribute('data-n'); $('jcConfirm').hidden = false; SND.pick(); line('sure');
   });
   $('jcNo').addEventListener('click', function(){
     $('jcConfirm').hidden = true; pick = 0;
@@ -293,7 +288,7 @@
     $('jcConfirm').hidden = true; $('jcNote').textContent = S.loading;
     [].forEach.call($('jcOpts').querySelectorAll('.jc-opt'), function(x){ x.disabled = true; });
     document.querySelectorAll('.jc-help').forEach(function(x){ x.disabled = true; }); $('jcStop').hidden = true;
-    var chosen = pick; SND.wait();
+    var chosen = pick; stopVoice(); SND.wait();
     post({act:'answer', qid:ST.q.id, choice:chosen}).then(function(r){
       if (!r.ok) { $('jcNote').textContent = S.error; return; }
       setTimeout(function(){                                     // a short pause before the reveal
@@ -301,12 +296,15 @@
         opts[r.correct - 1].classList.add('ok');
         if (!r.isCorrect) opts[chosen - 1].classList.add('bad');
         $('jcNote').textContent = '';
-        if (r.isCorrect) { if (r.st.ended === 'won') SND.win(); else { SND.right(); if (ST.safe.indexOf(r.st.step) >= 0) SND.safe(); } } else SND.wrong();
+        if (r.isCorrect) {
+          if (r.st.ended === 'won') line('won', SND.win);
+          else if (ST.safe.indexOf(r.st.step) >= 0) { if (!line('safe')) { SND.right(); SND.safe(); } }
+          else line('right', SND.right);
+        } else line('wrong', SND.wrong);
         var rv = $('jcReveal'); rv.hidden = false; rv.className = 'jc-reveal ' + (r.isCorrect ? 'ok' : 'bad');
         $('jcRevH').textContent = r.isCorrect ? S.right : S.wrong;
         $('jcRevA').textContent = r.isCorrect ? '' : S.answer_was + ' ' + ST.q.options[r.correct - 1];
         $('jcRevE').textContent = r.explanation || '';
-        say([$('jcRevH').textContent, $('jcRevA').textContent, r.explanation || ''].filter(Boolean).map(end_).join(' '));
         var nx = $('jcNext'); nx.hidden = false;
         nx.textContent = r.st.ended ? '→' : S.next;
         nx.onclick = function(){ ST = r.st; draw(); window.scrollTo({top:0, behavior:'smooth'}); };

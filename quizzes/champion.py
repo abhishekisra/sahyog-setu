@@ -240,9 +240,13 @@ def _question(a):
     qid = a.question_ids[ex["step"]]
     q = Questions.objects.get(id=qid)
     opts = dict(q.options_for(a.language))
+    from .voice import VOICE_LANGS, question_voice
+    order = v.option_order(a, q.id)
+    qv = question_voice(q, a.language) if a.language in VOICE_LANGS else None
     return {"id": q.id, "text": q.text_for(a.language), "level": q.difficulty, "practical": q.practical,
             "image": q.image.url if q.image else "",
-            "options": [opts[n] for n in v.option_order(a, q.id)]}
+            "options": [opts[n] for n in order],
+            "voice": {"q": qv["q"], "opts": [qv["o"][n] for n in order]} if qv else None}
 
 
 def state(a):
@@ -282,9 +286,17 @@ def champion_page(request, slug):
         "act_url": reverse("champion_act", kwargs={"quiz_id": quiz.id}),
         "landing": reverse("quiz_landing", kwargs={"slug": quiz.slug}),
         "again": reverse("champion_page", kwargs={"slug": quiz.slug}) + f"?lang={a.language}&new=1",
+        **_voice_ctx(quiz, a.language),
     })
     resp.delete_cookie("sq_next")
     return resp
+
+
+def _voice_ctx(quiz, lang):
+    from .voice import VOICE_LANGS, lines_for, quiz_has_voice
+    if lang not in VOICE_LANGS:
+        return {"voice_lines": {}, "has_voice": False}
+    return {"voice_lines": lines_for(lang), "has_voice": quiz_has_voice(quiz, lang)}
 
 
 @login_required

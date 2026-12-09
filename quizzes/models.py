@@ -676,3 +676,22 @@ class DailyAnswer(models.Model):
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["day", "player"], name="daily_one_answer_per_day")]
+
+
+class VoiceClip(models.Model):
+    """2026-12-09 (user: "AI awaaz nahi, real voice chahiye"): a real person's recording, used by Jaagruk Champion
+    instead of any computer voice. kind q = question text, o = one option (option 1-4 as authored), line = a fixed
+    host line (quizzes/voice.py LINES). Recorded by staff on /quiz-analytics/voice/."""
+    KINDS = (("q", "Question"), ("o", "Option"), ("line", "Host line"))
+    language = models.CharField(max_length=8, db_index=True)
+    kind = models.CharField(max_length=4, choices=KINDS)
+    question = models.ForeignKey(Questions, on_delete=models.CASCADE, null=True, blank=True, related_name="voice_clips")
+    option = models.PositiveSmallIntegerField(default=0)
+    line_key = models.CharField(max_length=20, blank=True, default="")
+    file = models.FileField(upload_to="voice/%Y/%m")
+    text_snapshot = models.TextField(blank=True, default="")
+    recorded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["language", "kind", "question"])]
