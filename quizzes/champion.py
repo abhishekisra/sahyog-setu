@@ -161,24 +161,34 @@ def _views():
 
 # ------------------------------------------------------------------ building a game
 
-def _pick(bank, level, n, avoid):
-    """2026-12-09 (user: real-life questions, "sidhe sidhe nahi"): Champion's own real-life questions first,
-    then the quiz's real-life ones, then the rest."""
-    pool = [q for q in bank if q.difficulty == level and q.id not in avoid]
+REAL_PER_BLOCK = (1, 1, 2)     # 2026-12-09 (user): about 30% real-life -> 4 of the 12 steps, at least one per level
+
+
+def _real(q):
+    return q.practical or q.champ_only
+
+
+def _pick(bank, level, n, avoid, real=None):
+    """real=True/False limits to real-life / direct questions; None takes any."""
+    pool = [q for q in bank if q.difficulty == level and q.id not in avoid and (real is None or _real(q) == real)]
     random.shuffle(pool)
-    pool.sort(key=lambda q: 0 if q.champ_only else 1 if q.practical else 2)
     return pool[:n]
 
 
 def _build(quiz):
-    """12 ladder ids (easy -> hard) + one reserve per level for 'Change question'."""
+    """12 ladder ids (easy -> hard) + one reserve per level for 'Change question'.
+    Each block of 4 has REAL_PER_BLOCK real-life questions, the rest direct; a short pool tops up from any."""
     bank = list(Questions.all_objects.filter(quiz=quiz).only("id", "difficulty", "practical", "champ_only"))
     used, ladder, reserve = set(), [], {}
     order = (("easy", "medium"), ("medium", "easy"), ("hard", "medium"))   # fall back to a near level if short
     for block, (lvl, alt) in enumerate(order):
-        got = _pick(bank, lvl, 4, used)
-        if len(got) < 4:
-            got += _pick(bank, alt, 4 - len(got), used | {q.id for q in got})
+        want_real = REAL_PER_BLOCK[block]
+        got = _pick(bank, lvl, want_real, used, real=True)
+        got += _pick(bank, lvl, 4 - len(got), used | {q.id for q in got}, real=False)
+        for lv in (lvl, alt):
+            if len(got) < 4:
+                got += _pick(bank, lv, 4 - len(got), used | {q.id for q in got})
+        got.sort(key=_real)                                                  # real-life ones later in each block
         ladder += [q.id for q in got]
         used |= {q.id for q in got}
     for lvl in ("easy", "medium", "hard"):

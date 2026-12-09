@@ -303,10 +303,9 @@ def _create(request):
         raise ValueError("Questions per group and seconds must be numbers.")
     bank = list(Questions.objects.filter(quiz=quiz).values_list("id", "difficulty", "practical"))
     if p.get("mode") == "champ":
-        # 2026-12-09: Champion style asks Champion's own real-life questions; the quiz's questions only top up
-        champ = list(Questions.all_objects.filter(quiz=quiz, champ_only=True).values_list("id", "difficulty", "practical"))
-        need = max(1, min(int(p.get("per_group") or 5), len(LADDER))) * len(names) + 3 * len(names)
-        bank = champ if len(champ) >= need else champ + bank
+        # 2026-12-09: Champion style also uses Champion's own real-life questions; mixed_question_sample keeps
+        # real-life to about a quarter-third of the game (user: ~30%, not all)
+        bank += list(Questions.all_objects.filter(quiz=quiz, champ_only=True).values_list("id", "difficulty", "practical"))
     if len(bank) < len(names):
         raise ValueError("This quiz does not have enough questions for that many groups.")
     per_group = min(per_group, len(bank) // len(names))
