@@ -66,6 +66,12 @@
   .jc-end .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
   .jc-small{font-size:12px;color:var(--soft);text-align:center;margin-top:14px}
   [hidden]{display:none!important}
+  .jc-head{position:relative}
+  .jc-tts{float:right;margin:-4px 0 6px 8px;font-size:13px;font-weight:700;color:var(--ink);background:#1d3326;border:1.5px solid var(--line);
+          border-radius:20px;padding:6px 12px;cursor:pointer;opacity:.6}
+  .jc-tts[aria-pressed="true"]{opacity:1;border-color:var(--gold);color:var(--gold-hi)}
+  .jc-offer{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin:0 0 10px;padding:10px;border-radius:12px;
+            background:rgba(201,162,39,.12);border:1px solid var(--line);font-size:14px}
 </style>
 {% endblock %}
 
@@ -73,10 +79,15 @@
 <div class="jc" id="jc">
   <div class="jc-wrap">
     <div class="jc-head">
+      <button type="button" class="jc-tts" id="jcTts" aria-pressed="false" title="{{ s.read }}">🔊 <span>{{ s.read }}</span></button>
       <h1>{{ s.title }}</h1>
       <div class="jc-quiz">{{ quiz.title }}</div>
       <p>{{ s.tag }}</p>
     </div>
+
+    <div class="jc-offer" id="jcOffer" hidden><span>{{ s.tts_offer }}</span>
+      <button type="button" class="jc-btn jc-go" id="jcOfferYes">{{ s.tts_yes }}</button>
+      <button type="button" class="jc-btn jc-alt" id="jcOfferNo">{{ s.tts_no }}</button></div>
 
     <div class="jc-ladder" id="jcLadder" aria-label="{{ s.step }}"></div>
 
@@ -135,6 +146,42 @@
   var CSRF = document.querySelector('#jc [name=csrfmiddlewaretoken]').value;
   var $ = function(id){ return document.getElementById(id); };
   var pick = 0, busy = false;
+  /* Read aloud (2026-12-09): the phone's own voice (Web Speech API), nothing sent anywhere. Same on/off choice as the
+     quiz page (localStorage sq_tts). Reads each question with its options, and the right/wrong result. */
+  var TTS = window.speechSynthesis, LANG = "{{ lang|escapejs }}", ttsOn = false, ttsAsked = false;
+  try { var tv = localStorage.getItem('sq_tts'); ttsOn = tv === '1'; ttsAsked = tv !== null; } catch (e) {}
+  function voiceFor(code){
+    var want = (code === 'en' ? 'en-in' : code + '-in'), vs = TTS.getVoices();
+    return vs.filter(function(v){ return v.lang.toLowerCase().replace('_','-') === want; })[0] ||
+           vs.filter(function(v){ return v.lang.toLowerCase().indexOf(code) === 0; })[0] || null;
+  }
+  function end_(t){ t = String(t || '').trim(); return /[.?!।]$/.test(t) ? t : t + '.'; }
+  function say(text, force){
+    if (!TTS || !(ttsOn || force) || !text) return;
+    TTS.cancel();
+    var u = new SpeechSynthesisUtterance(text), v = voiceFor(LANG);
+    u.lang = v ? v.lang : (LANG === 'en' ? 'en-IN' : LANG + '-IN'); if (v) u.voice = v; u.rate = 0.92;
+    TTS.speak(u);
+  }
+  function readQ(){
+    if (!ST.q) return;
+    var parts = [end_(ST.q.text)];
+    ST.q.options.forEach(function(o, i){
+      if ((ST.hide || []).indexOf(i + 1) < 0) parts.push(end_((S.option_word || 'Option') + ' ' + (i + 1) + '. ' + o));
+    });
+    say(parts.join(' '));
+  }
+  function ttsDraw(){ var b = $('jcTts'); b.setAttribute('aria-pressed', ttsOn ? 'true' : 'false'); }
+  function ttsSet(v){ ttsOn = v; try { localStorage.setItem('sq_tts', v ? '1' : '0'); } catch (e) {} ttsDraw(); $('jcOffer').hidden = true;
+                      if (v) readQ(); else if (TTS) TTS.cancel(); }
+  if (!TTS || !window.SpeechSynthesisUtterance) { $('jcTts').hidden = true; }
+  else {
+    $('jcTts').addEventListener('click', function(){ ttsSet(!ttsOn); });
+    $('jcOfferYes').addEventListener('click', function(){ ttsSet(true); });
+    $('jcOfferNo').addEventListener('click', function(){ ttsSet(false); });
+    if (!ttsAsked && S.tts_offer && !ST.ended) $('jcOffer').hidden = false;
+    ttsDraw();
+  }
   function fmt(n){ return Number(n || 0).toLocaleString('en-IN'); }
   function post(data){
     busy = true;
@@ -182,6 +229,7 @@
     $('jcStop').textContent = S.stop.replace('{p}', fmt(ST.banked));
     $('jcStop').hidden = ST.step === 0;
     $('jcConfirm').hidden = true; $('jcReveal').hidden = true; $('jcNext').hidden = true; pick = 0;
+    readQ();
   }
   function end(){
     $('jcPlay').hidden = true; $('jcEnd').hidden = false;
@@ -189,6 +237,7 @@
     $('jcEndP').textContent = S.you_got.replace('{p}', fmt(ST.points));
     $('jcEndS').textContent = S.reached.replace('{s}', ST.step) + (ST.ended === 'wrong' && ST.points ? ' ' + S.safe_kept : '');
     if (ST.card) { $('jcCard').src = ST.card; $('jcCardDl').href = ST.card + '?dl=1'; }
+    say([$('jcEndH').textContent, $('jcEndP').textContent].map(end_).join(' '));
   }
   $('jcOpts').addEventListener('click', function(e){
     var b = e.target.closest('.jc-opt'); if (!b || b.disabled || busy || !$('jcReveal').hidden) return;
@@ -216,6 +265,7 @@
         $('jcRevH').textContent = r.isCorrect ? S.right : S.wrong;
         $('jcRevA').textContent = r.isCorrect ? '' : S.answer_was + ' ' + ST.q.options[r.correct - 1];
         $('jcRevE').textContent = r.explanation || '';
+        say([$('jcRevH').textContent, $('jcRevA').textContent, r.explanation || ''].filter(Boolean).map(end_).join(' '));
         var nx = $('jcNext'); nx.hidden = false;
         nx.textContent = r.st.ended ? '→' : S.next;
         nx.onclick = function(){ ST = r.st; draw(); window.scrollTo({top:0, behavior:'smooth'}); };

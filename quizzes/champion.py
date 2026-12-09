@@ -40,6 +40,7 @@ CARD_SALT = "champ-card"
 
 S = {
     "en": {
+        "read": "Read aloud",
         "title": "Jaagruk Champion", "tag": "Climb 12 steps of knowledge. Every right answer takes you one step up.",
         "step": "Step", "of": "of", "points": "Gyan Ank", "safe": "Safe step", "now": "Points now",
         "fifty": "50-50", "poll": "People's choice", "swap": "Change question",
@@ -55,6 +56,7 @@ S = {
         "safe_kept": "Your safe-step points are kept.", "loading": "Please wait…", "error": "Something went wrong. Please try again.",
     },
     "hi": {
+        "read": "पढ़कर सुनाएँ",
         "title": "जागरूक चैंपियन", "tag": "ज्ञान की 12 सीढ़ियाँ चढ़ें। हर सही जवाब आपको एक सीढ़ी ऊपर ले जाता है।",
         "step": "सीढ़ी", "of": "/", "points": "ज्ञान अंक", "safe": "सुरक्षित पड़ाव", "now": "अभी के अंक",
         "fifty": "50-50", "poll": "लोगों की राय", "swap": "सवाल बदलें",
@@ -70,6 +72,7 @@ S = {
         "safe_kept": "आपके सुरक्षित पड़ाव के अंक पक्के हैं।", "loading": "कृपया रुकें…", "error": "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
     },
     "ta": {
+        "read": "வாசித்துக் காட்டு",
         "title": "விழிப்புணர்வு சாம்பியன்", "tag": "அறிவின் 12 படிகளில் ஏறுங்கள். ஒவ்வொரு சரியான பதிலும் உங்களை ஒரு படி மேலே கொண்டு செல்லும்.",
         "step": "படி", "of": "/", "points": "அறிவு மதிப்பெண்", "safe": "பாதுகாப்பான படி", "now": "இப்போதைய மதிப்பெண்",
         "fifty": "50-50", "poll": "மக்களின் கருத்து", "swap": "கேள்வியை மாற்று",
@@ -85,6 +88,7 @@ S = {
         "safe_kept": "உங்கள் பாதுகாப்பான படி மதிப்பெண் உங்களிடமே உள்ளது.", "loading": "காத்திருக்கவும்…", "error": "ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.",
     },
     "te": {
+        "read": "చదివి వినిపించు",
         "title": "జాగృత ఛాంపియన్", "tag": "జ్ఞానపు 12 మెట్లు ఎక్కండి. ప్రతి సరైన జవాబు మిమ్మల్ని ఒక మెట్టు పైకి తీసుకెళ్తుంది.",
         "step": "మెట్టు", "of": "/", "points": "జ్ఞాన పాయింట్లు", "safe": "సురక్షిత మెట్టు", "now": "ఇప్పటి పాయింట్లు",
         "fifty": "50-50", "poll": "ప్రజల అభిప్రాయం", "swap": "ప్రశ్న మార్చు",
@@ -100,6 +104,7 @@ S = {
         "safe_kept": "మీ సురక్షిత మెట్టు పాయింట్లు మీకే ఉంటాయి.", "loading": "దయచేసి వేచి ఉండండి…", "error": "ఏదో పొరపాటు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
     },
     "gu": {
+        "read": "વાંચીને સંભળાવો",
         "title": "જાગૃત ચેમ્પિયન", "tag": "જ્ઞાનની 12 સીડી ચઢો. દરેક સાચો જવાબ તમને એક સીડી ઉપર લઈ જાય છે.",
         "step": "સીડી", "of": "/", "points": "જ્ઞાન અંક", "safe": "સુરક્ષિત પડાવ", "now": "હાલના અંક",
         "fifty": "50-50", "poll": "લોકોનો મત", "swap": "પ્રશ્ન બદલો",
@@ -115,6 +120,7 @@ S = {
         "safe_kept": "તમારા સુરક્ષિત પડાવના અંક પાકા છે.", "loading": "કૃપા કરી રાહ જુઓ…", "error": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
     },
     "mr": {
+        "read": "वाचून दाखवा",
         "title": "जागरूक चॅम्पियन", "tag": "ज्ञानाच्या 12 पायऱ्या चढा. प्रत्येक बरोबर उत्तर तुम्हाला एक पायरी वर नेते.",
         "step": "पायरी", "of": "/", "points": "ज्ञान गुण", "safe": "सुरक्षित टप्पा", "now": "सध्याचे गुण",
         "fifty": "50-50", "poll": "लोकांचे मत", "swap": "प्रश्न बदला",
@@ -133,7 +139,11 @@ S = {
 
 
 def strings(lang):
-    return dict(S["en"], **S.get(lang, {}))
+    out = dict(S["en"], **S.get(lang, {}))
+    from .views import quiz_ui_strings          # read-aloud words shared with the quiz page
+    ui = quiz_ui_strings(lang)
+    out.update({k: ui.get(k, "") for k in ("option_word", "tts_offer", "tts_yes", "tts_no")})
+    return out
 
 
 def _views():
