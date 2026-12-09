@@ -109,7 +109,17 @@ def _question_payload(q, lang, hidden=()):
         "id": q.id,
         "text": q.text_for(lang),
         "options": [{"n": n, "text": t, "hidden": n in hidden} for n, t in q.options_for(lang)],
+        "level": q.difficulty,
+        "practical": q.practical,
+        "image": q.image.url if q.image else "",
+        "level_label": _lvl_strings(lang).get("lvl_" + (q.difficulty or "medium"), ""),
+        "practical_label": _lvl_strings(lang).get("lvl_practical", "") if q.practical else "",
     }
+
+
+def _lvl_strings(lang):
+    from .views import quiz_ui_strings
+    return quiz_ui_strings(lang)
 
 
 def _state_payload(show):
@@ -245,11 +255,21 @@ def _create(request):
         seconds = max(10, min(int(p.get("seconds") or 30), 120))
     except ValueError:
         raise ValueError("Questions per group and seconds must be numbers.")
-    ids = list(Questions.objects.filter(quiz=quiz).values_list("id", flat=True))
-    if len(ids) < len(names):
+    bank = list(Questions.objects.filter(quiz=quiz).values_list("id", "difficulty", "practical"))
+    if len(bank) < len(names):
         raise ValueError("This quiz does not have enough questions for that many groups.")
-    per_group = min(per_group, len(ids) // len(names))
-    random.shuffle(ids)
+    per_group = min(per_group, len(bank) // len(names))
+    # 2026-12-09: same easy/medium/hard + real-life mix as the single-player quiz, and the rounds get
+    # harder as the points go up: round 1 easiest, last round hardest. All groups in one round get the
+    # same level, so it stays fair.
+    from .views import mixed_question_sample
+    level_of = {b[0]: {"easy": 0, "medium": 1, "hard": 2}.get(b[1], 1) for b in bank}
+    ids = mixed_question_sample(bank, per_group * len(names))
+    ids.sort(key=lambda i: (level_of[i], random.random()))
+    rounds = [ids[r * len(names):(r + 1) * len(names)] for r in range(per_group)]
+    for r in rounds:
+        random.shuffle(r)
+    ids = [i for r in rounds for i in r]
     from .views import available_languages_for
     lang = p.get("lang") or "en"
     if lang != "en" and lang not in available_languages_for(quiz)[1]:
@@ -680,7 +700,16 @@ def fo_feed(request):
                            "state": str(g.get("state") or "")[:80], "trainedOn": g.get("trained_on") or "",
                            "trainedBy": str(g.get("trained_by") or "")[:120], "points": scores[i] if i < len(scores) else 0,
                            "correctPct": st["pct"]})
-        out.append({"id": show.pk, "finishedAt": timezone.localtime(show.finished_at).strftime("%Y-%m-%d %H:%M"),
+        # 2026-12-09: correct % by question level (Easy / Medium / Hard / Real-life) for the session report
+        main = [e for e in (show.log or []) if isinstance(e, dict) and e.get("kind", "main") == "main" and e.get("q")]
+        qinfo = dict((i, (d, p)) for i, d, p in Questions.objects.filter(id__in={e["q"] for e in main})
+                     .values_list("id", "difficulty", "practical"))
+        by_level = []
+        for key, label in (("easy", "Easy"), ("medium", "Medium"), ("hard", "Hard"), ("practical", "Real-life")):
+            hit = [e for e in main if e["q"] in qinfo and (qinfo[e["q"]][1] if key == "practical" else qinfo[e["q"]][0] == key)]
+            if hit:
+                by_level.append({"label": label, "asked": len(hit), "pct": round(sum(1 for e in hit if e.get("ok")) * 100 / len(hit))})
+        out.append({"id": show.pk, "byLevel": by_level, "finishedAt": timezone.localtime(show.finished_at).strftime("%Y-%m-%d %H:%M"),
                     "date": timezone.localtime(show.finished_at).date().isoformat(),
                     "quiz": show.quiz.title, "title": show.title or "", "place": show.place or "",
                     "training": show.training.name if show.training_id else "",

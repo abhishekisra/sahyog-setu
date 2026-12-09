@@ -3,6 +3,7 @@ import html
 import re
 import logging
 import random
+from collections import Counter
 import urllib.parse
 from datetime import date, timedelta
 import difflib
@@ -71,6 +72,25 @@ def play_options(request):
     ln = request.GET.get("len") or (ck[0] if ck else "")
     pace = request.GET.get("pace") or (ck[1] if len(ck) > 1 else "")
     return ln == "short", pace == "relaxed"
+
+
+FOCUS_CHOICES = ("easy", "medium", "hard", "practical")
+
+
+def play_focus(request):
+    """2026-12-09: 'practise only one level' for the short round: ?focus=hard / practical, or the 3rd part of sq_play."""
+    ck = (request.COOKIES.get("sq_play") or "").split("-")
+    f = request.GET.get("focus") or (ck[2] if len(ck) > 2 else "")
+    return f if f in FOCUS_CHOICES else ""
+
+
+def focus_filter(bank, focus):
+    """bank rows (id, difficulty, practical) of one level, or all of them when no focus."""
+    if focus == "practical":
+        return [b for b in bank if b[2]]
+    if focus in ("easy", "medium", "hard"):
+        return [b for b in bank if b[1] == focus]
+    return bank
 
 # Each question is worth a flat 10 marks -- attempt.score/total_questions
 # stay as raw correct-answer COUNTS everywhere internally (percentage,
@@ -1292,7 +1312,34 @@ class QuizLandingView(View):
             "trainings": trainings,
             "is_pretest": is_pretest,
             "short_count": SHORT_QUIZ_QUESTIONS if question_count > SHORT_QUIZ_QUESTIONS else 0,
+            "round_mix": round_mix(quiz, lang),
+            "fifty_note": "" if is_pretest else quiz_ui_strings(lang)["fifty_once"],
+            "focus_opts": focus_options(quiz, lang) if question_count > SHORT_QUIZ_QUESTIONS else [],
         })
+
+
+def round_mix(quiz, lang):
+    """2026-12-09: what one full round will contain, for the landing page ('10 easy, 9 medium ...').
+    Same targets as mixed_question_sample; the real counts can differ by one or two if a level runs short."""
+    bank = list(quiz.questions.values_list("id", "difficulty", "practical"))
+    n = min(quiz.questions_per_attempt, len(bank))
+    if not n:
+        return []
+    have = Counter(b[1] for b in bank)
+    strings = quiz_ui_strings(lang)
+    out = [{"key": lv, "label": strings["lvl_" + lv], "n": min(round(n * share), have.get(lv, 0))}
+           for lv, share in DIFFICULTY_SHARE]
+    prac = min(sum(1 for b in bank if b[2]), -(-n // 4))
+    if prac:
+        out.append({"key": "practical", "label": strings["lvl_practical"], "n": prac})
+    return [o for o in out if o["n"]]
+
+
+def focus_options(quiz, lang):
+    bank = list(quiz.questions.values_list("id", "difficulty", "practical"))
+    strings = quiz_ui_strings(lang)
+    return [{"key": f, "label": strings["lvl_" + f]} for f in ("easy", "hard", "practical")
+            if len(focus_filter(bank, f)) >= 3]
 
 
 @staff_member_required(login_url="adminLogin")
@@ -1403,7 +1450,7 @@ class QuizTakeView(View):
         attempt = self._get_or_create_attempt(
             request, quiz, lang, training_obj, training_other,
             kind=QuizAttempt.KIND_PRE if is_pretest else (QuizAttempt.KIND_SHORT if is_short else QuizAttempt.KIND_MAIN),
-            untimed=untimed,
+            untimed=untimed, focus=play_focus(request) if is_short else "",
         )
 
         # Resolve against attempt.question_ids -- NEVER request.session.
@@ -1495,7 +1542,7 @@ class QuizTakeView(View):
             "per_question_seconds": PER_QUESTION_SECONDS,
         })
 
-    def _get_or_create_attempt(self, request, quiz, lang="en", training=None, training_other="", kind="main", untimed=False):
+    def _get_or_create_attempt(self, request, quiz, lang="en", training=None, training_other="", kind="main", untimed=False, focus=""):
         # Reusing an in-progress attempt (rather than always creating a new
         # one) is what makes the timer un-resettable by just reloading the
         # page, AND is what makes a resubmit idempotent later in
@@ -1595,11 +1642,18 @@ class QuizTakeView(View):
                 # their row instead of erroring out.
                 attempt = live.get()
 
-        if created or not attempt.question_ids:
+        # A short (practice) round not yet answered is re-drawn each time, so a newly chosen
+        # "practise only" level takes effect even if an earlier short round was left open.
+        redraw = (not created and attempt.kind == QuizAttempt.KIND_SHORT and attempt.question_ids
+                  and not attempt.responses.exists())
+        if created or not attempt.question_ids or redraw:
             bank = list(quiz.questions.values_list("id", "difficulty", "practical"))
             sample_size = min(quiz.questions_per_attempt, len(bank))
             if attempt.kind == QuizAttempt.KIND_SHORT:
                 sample_size = min(SHORT_QUIZ_QUESTIONS, sample_size)
+                picked = focus_filter(bank, focus)
+                if focus and len(picked) >= 3:
+                    bank, sample_size = picked, min(SHORT_QUIZ_QUESTIONS, len(picked))
             attempt.question_ids = mixed_question_sample(bank, sample_size)
             attempt.save(update_fields=["question_ids"])
 

@@ -77,6 +77,14 @@
     .act{padding:12px 14px;font-size:15px;flex:1}
     .life{flex:1}
   }
+  .gtags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:8px}
+  .gtags span{font-size:15px;font-weight:700;padding:4px 14px;border-radius:999px}
+  .gt-easy{background:rgba(61,220,132,.18);color:#8ff0b8}
+  .gt-medium{background:rgba(242,201,76,.18);color:#f6d77a}
+  .gt-hard{background:rgba(255,120,120,.18);color:#ffb0b0}
+  .gt-practical{background:rgba(183,148,246,.2);color:#d6c2ff}
+  .gimg[hidden]{display:none}
+  .gimg{display:block;max-width:100%;max-height:32vh;margin:10px auto;border-radius:14px;border:3px solid rgba(201,162,39,.5);background:#fff;object-fit:contain}
 </style>
 </head>
 <body>
@@ -94,7 +102,9 @@
       <div class="who" id="who"></div>
       <div class="timer"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="44" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="8"/><circle id="ring" cx="50" cy="50" r="44" fill="none" stroke="#ffd75e" stroke-width="8" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><span id="sec"></span></div>
     </div>
+    <div class="gtags" id="gtags"></div>
     <div class="q" id="q"></div>
+    <img class="gimg" id="gimg" alt="" hidden>
     <div class="opts" id="opts"></div>
     <div class="result" id="result"></div>
     <div class="bar">
@@ -175,6 +185,10 @@
     $('who').innerHTML = 'Question ' + (S.turn + 1) + ' of ' + S.total + ' · <b>' + esc(S.groups[g].name) + '</b>' +
       (bonus ? '<span class="bonus">Bonus · ' + fmt(S.points / 2) + ' points</span>' : ' · ' + fmt(S.points) + ' points');
     $('q').textContent = S.question.text;
+    var lv = S.question.level || 'medium';
+    $('gtags').innerHTML = (S.question.level_label ? '<span class="gt-' + lv + '">' + esc(S.question.level_label) + '</span>' : '') +
+      (S.question.practical_label ? '<span class="gt-practical">' + esc(S.question.practical_label) + '</span>' : '');
+    var gi = $('gimg'); if (S.question.image) { if (gi.getAttribute('src') !== S.question.image) gi.src = S.question.image; gi.hidden = false; } else { gi.hidden = true; gi.removeAttribute('src'); }
     var rv = S.reveal || null;
     $('opts').innerHTML = S.question.options.map(function(o){
       var cls = 'opt' + (o.hidden ? ' gone' : '');

@@ -213,6 +213,22 @@ def segment_table(ev, qmap, key):
     return rows
 
 
+def level_segment(ev, qmap):
+    """2026-12-09: correct % by question level (Easy / Medium / Hard) plus a Real-life (practical) row."""
+    names = {"easy": "Easy", "medium": "Medium", "hard": "Hard"}
+    agg = defaultdict(lambda: [0, 0])
+    for e in ev:
+        q = qmap.get(e["q"])
+        if not q:
+            continue
+        for k in [names.get(q.difficulty, "Medium")] + (["Real-life (practical)"] if q.practical else []):
+            agg[k][0] += 1
+            agg[k][1] += e["ok"]
+    order = ["Easy", "Medium", "Hard", "Real-life (practical)"]
+    return [{"label": k, "n": agg[k][0], "pct": _pct(agg[k][1], agg[k][0]), "level": level_of(agg[k][0], _pct(agg[k][1], agg[k][0]))}
+            for k in order if agg[k][0]]
+
+
 def training_effect(ev, qmap):
     """Per topic: correct % of people who came from a training vs people who took the quiz directly."""
     agg = defaultdict(lambda: {"t": [0, 0], "d": [0, 0]})
@@ -354,6 +370,7 @@ def overview(quiz_id=None, date_from=None, date_to=None):
             ("Age group", segment_table(ev, qmap, "age")),
             ("Quiz language", segment_table(ev, qmap, "lang")),
             ("Played", segment_table(ev, qmap, "mode")),
+            ("Question level", level_segment(ev, qmap)),
             ("Came from a training", [dict(r, label="Yes" if r["label"] else "No")
                                       for r in segment_table(ev, qmap, "trained")]),
         ],
@@ -433,6 +450,11 @@ def proposal_points(o):
                      "which shows a need for focused training on this topic.")
         pts.append(line)
     seg = dict(o["segments"])
+    lv = {r["label"]: r for r in seg.get("Question level", [])}
+    rl = lv.get("Real-life (practical)")
+    if rl and rl["n"] >= 50 and rl["pct"] is not None:
+        pts.append(f"On real-life (practical) questions, which test whether people can apply what they learnt, "
+                   f"{rl['pct']}% of {rl['n']:,} answers were correct.")
     for name in ("Gender", "Age group", "Quiz language"):
         rows = [r for r in seg.get(name, []) if r["n"] >= 100 and r["pct"] is not None and r["label"] != "Not given"]
         if len(rows) >= 2:

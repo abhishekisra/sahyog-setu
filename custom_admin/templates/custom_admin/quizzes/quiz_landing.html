@@ -57,6 +57,11 @@
           <div class="sq-chip"><div class="n">{{ total_marks }}</div><div class="l">{% ui "Total Marks" %}</div></div>
           <div class="sq-chip"><div class="n">{{ quiz.pass_threshold }}%</div><div class="l">{% ui "to Pass" %}</div></div>
         </div>
+        {% if round_mix and not is_pretest %}
+        <!-- 2026-12-09: what one round contains, so nobody is surprised by the hard ones -->
+        <div class="sq-mix"><span class="sq-mix-l">{% ui "In one round:" %}</span>{% for m in round_mix %}<span class="sq-mix-{{ m.key }}">{{ m.n }} {{ m.label }}</span>{% endfor %}</div>
+        {% if fifty_note %}<p class="sq-mix-note">{{ fifty_note }}</p>{% endif %}
+        {% endif %}
 
         {% if not quiz.is_live %}
         <div class="sq-land-warning">{% ui "This quiz is not available right now." %}</div>
@@ -77,6 +82,13 @@
                 <button type="button" class="sq-po" data-len="short">{% ui "Short round" %} · {{ short_count }}</button>
               </div>
               <p class="sq-po-note" data-for="short" hidden>{% ui "Short round: 10 questions for practice, no certificate." %}</p>
+              {% if focus_opts %}
+              <div class="sq-po-row" role="group" aria-label="{% ui 'Practise only' %}">
+                <span class="sq-po-label">{% ui "Practise only" %}</span>
+                {% for f in focus_opts %}<button type="button" class="sq-po" data-focus="{{ f.key }}">{{ f.label }}</button>{% endfor %}
+              </div>
+              <p class="sq-po-note" data-for="focus" hidden>{% ui "Practice round: up to 10 questions of this kind only, no certificate." %}</p>
+              {% endif %}
               {% endif %}
               <div class="sq-po-row" role="group" aria-label="{% ui 'Timer' %}">
                 <span class="sq-po-label">{% ui "Timer" %}</span>
@@ -101,22 +113,28 @@
             <script>
             (function(){
               var box = document.getElementById('sqPlayOpts'); if (!box) return;
-              var st = {len: 'full', pace: 'timed'};
-              var m = document.cookie.match(/(?:^|;\s*)sq_play=([a-z]+)-([a-z]+)/);
-              if (m) { st.len = m[1] === 'short' ? 'short' : 'full'; st.pace = m[2] === 'relaxed' ? 'relaxed' : 'timed'; }
+              var st = {len: 'full', pace: 'timed', focus: ''};
+              var m = document.cookie.match(/(?:^|;\s*)sq_play=([a-z]+)-([a-z]+)(?:-([a-z]+))?/);
+              if (m) { st.len = m[1] === 'short' ? 'short' : 'full'; st.pace = m[2] === 'relaxed' ? 'relaxed' : 'timed';
+                       st.focus = (st.len === 'short' && box.querySelector('[data-focus="' + (m[3] || '') + '"]')) ? m[3] : ''; }
               if (!box.querySelector('[data-len]')) st.len = 'full';
               function draw(){
                 [].forEach.call(box.querySelectorAll('.sq-po'), function(b){
-                  var on = b.getAttribute('data-len') ? b.getAttribute('data-len') === st.len : b.getAttribute('data-pace') === st.pace;
+                  var on = b.getAttribute('data-focus') ? b.getAttribute('data-focus') === st.focus
+                    : b.getAttribute('data-len') ? (b.getAttribute('data-len') === st.len && !st.focus) : b.getAttribute('data-pace') === st.pace;
                   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
                 });
                 [].forEach.call(box.querySelectorAll('.sq-po-note'), function(p){
-                  var k = p.getAttribute('data-for'); p.hidden = !(k === st.len || k === st.pace);
+                  var k = p.getAttribute('data-for');
+                  p.hidden = !(k === 'focus' ? !!st.focus : (k === st.len && !st.focus) || k === st.pace);
                 });
-                document.cookie = 'sq_play=' + st.len + '-' + st.pace + '; path=/; max-age=2592000; samesite=lax';
+                document.cookie = 'sq_play=' + st.len + '-' + st.pace + (st.focus ? '-' + st.focus : '') + '; path=/; max-age=2592000; samesite=lax';
               }
               [].forEach.call(box.querySelectorAll('.sq-po'), function(b){ b.addEventListener('click', function(){
-                if (b.getAttribute('data-len')) st.len = b.getAttribute('data-len'); else st.pace = b.getAttribute('data-pace'); draw(); }); });
+                if (b.getAttribute('data-focus')) { st.focus = st.focus === b.getAttribute('data-focus') ? '' : b.getAttribute('data-focus'); if (st.focus) st.len = 'short'; }
+                else if (b.getAttribute('data-len')) { st.len = b.getAttribute('data-len'); st.focus = ''; }
+                else st.pace = b.getAttribute('data-pace');
+                draw(); }); });
               draw();
               var t = document.getElementById('sqTry');
               try { if (localStorage.getItem('sq_tried') !== '1') t.open = true; } catch (e) {}
@@ -421,5 +439,13 @@
   .sq-try-opt.ok{ background:#159a55; border-color:#35d67f; color:#fff; }
   .sq-try-opt.bad{ background:rgba(255,92,92,.22); border-color:#ff5c5c; }
   .sq-try-res{ margin:10px 0 0; font-weight:600; }
+  .sq-mix{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:14px 0 4px}
+  .sq-mix-l{font-size:14px;opacity:.85;margin-right:2px}
+  .sq-mix span:not(.sq-mix-l){font-size:13px;font-weight:700;padding:4px 11px;border-radius:999px}
+  .sq-mix-easy{background:rgba(61,220,132,.16);color:#8ff0b8}
+  .sq-mix-medium{background:rgba(242,201,76,.16);color:#f6d77a}
+  .sq-mix-hard{background:rgba(255,120,120,.16);color:#ffb0b0}
+  .sq-mix-practical{background:rgba(183,148,246,.18);color:#d6c2ff}
+  .sq-mix-note{text-align:center;font-size:13px;opacity:.8;margin:6px auto 0;max-width:560px}
 </style>
 {% endblock %}
