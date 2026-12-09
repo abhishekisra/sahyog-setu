@@ -66,6 +66,71 @@
             <div class="sq-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
             <h2 class="sq-choice__title">{% if is_pretest %}{% ui "Before-training test" %}{% else %}{% ui "Play alone" %}{% endif %}</h2>
             <p class="sq-choice__text">{% ui "Your own score, every answer explained, and a certificate in your name." %}</p>
+            {% if not is_pretest %}
+            <!-- 2026-12-08 (user "sab karo"): choose length + timer (remembered on this phone in the sq_play cookie,
+                 read by QuizTakeView -- also on the no-login path), and one practice question that does not count -->
+            <div class="sq-playopts" id="sqPlayOpts">
+              {% if short_count %}
+              <div class="sq-po-row" role="group" aria-label="{% ui 'Quiz length' %}">
+                <span class="sq-po-label">{% ui "Quiz length" %}</span>
+                <button type="button" class="sq-po on" data-len="full">{% ui "Full quiz" %} · {{ question_count }}</button>
+                <button type="button" class="sq-po" data-len="short">{% ui "Short round" %} · {{ short_count }}</button>
+              </div>
+              <p class="sq-po-note" data-for="short" hidden>{% ui "Short round: 10 questions for practice, no certificate." %}</p>
+              {% endif %}
+              <div class="sq-po-row" role="group" aria-label="{% ui 'Timer' %}">
+                <span class="sq-po-label">{% ui "Timer" %}</span>
+                <button type="button" class="sq-po on" data-pace="timed">{% ui "35 seconds per question" %}</button>
+                <button type="button" class="sq-po" data-pace="relaxed">{% ui "No timer" %}</button>
+              </div>
+              <p class="sq-po-note" data-for="relaxed" hidden>{% ui "No timer: same marks and certificate, take your time." %}</p>
+            </div>
+            <details class="sq-try" id="sqTry">
+              <summary>{% ui "Try a practice question first" %}</summary>
+              <p class="sq-try-note">{% ui "This one does not count. It only shows how answering works." %}</p>
+              <div class="sq-try-q">{% ui "Which of these is a fruit?" %}</div>
+              <div class="sq-try-opts">
+                <button type="button" class="sq-try-opt" data-ok="0"><b>1</b>{% ui "Brick" %}</button>
+                <button type="button" class="sq-try-opt" data-ok="1"><b>2</b>{% ui "Mango" %}</button>
+                <button type="button" class="sq-try-opt" data-ok="0"><b>3</b>{% ui "Spoon" %}</button>
+                <button type="button" class="sq-try-opt" data-ok="0"><b>4</b>{% ui "Shoe" %}</button>
+              </div>
+              <p class="sq-try-res" data-r="1" hidden>{% ui "Right answer! You are ready to start." %}</p>
+              <p class="sq-try-res" data-r="0" hidden>{% ui "Not this one. The right answer is shown in green. Try the real quiz now." %}</p>
+            </details>
+            <script>
+            (function(){
+              var box = document.getElementById('sqPlayOpts'); if (!box) return;
+              var st = {len: 'full', pace: 'timed'};
+              var m = document.cookie.match(/(?:^|;\s*)sq_play=([a-z]+)-([a-z]+)/);
+              if (m) { st.len = m[1] === 'short' ? 'short' : 'full'; st.pace = m[2] === 'relaxed' ? 'relaxed' : 'timed'; }
+              if (!box.querySelector('[data-len]')) st.len = 'full';
+              function draw(){
+                [].forEach.call(box.querySelectorAll('.sq-po'), function(b){
+                  var on = b.getAttribute('data-len') ? b.getAttribute('data-len') === st.len : b.getAttribute('data-pace') === st.pace;
+                  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                [].forEach.call(box.querySelectorAll('.sq-po-note'), function(p){
+                  var k = p.getAttribute('data-for'); p.hidden = !(k === st.len || k === st.pace);
+                });
+                document.cookie = 'sq_play=' + st.len + '-' + st.pace + '; path=/; max-age=2592000; samesite=lax';
+              }
+              [].forEach.call(box.querySelectorAll('.sq-po'), function(b){ b.addEventListener('click', function(){
+                if (b.getAttribute('data-len')) st.len = b.getAttribute('data-len'); else st.pace = b.getAttribute('data-pace'); draw(); }); });
+              draw();
+              var t = document.getElementById('sqTry');
+              try { if (localStorage.getItem('sq_tried') !== '1') t.open = true; } catch (e) {}
+              [].forEach.call(t.querySelectorAll('.sq-try-opt'), function(b){ b.addEventListener('click', function(){
+                if (t.classList.contains('done')) return; t.classList.add('done');
+                var ok = b.getAttribute('data-ok') === '1';
+                b.classList.add(ok ? 'ok' : 'bad');
+                t.querySelector('.sq-try-opt[data-ok="1"]').classList.add('ok');
+                t.querySelector('.sq-try-res[data-r="' + (ok ? 1 : 0) + '"]').hidden = false;
+                try { localStorage.setItem('sq_tried', '1'); } catch (e) {}
+              }); });
+            })();
+            </script>
+            {% endif %}
             {% if request.user.is_authenticated %}
         <!-- Training question -- user-requested: ask once, right before
              Start Quiz, whether this attempt follows a training, and if so
@@ -337,5 +402,24 @@
   .sq-lang-pill{box-shadow:none!important;transform:none!important}.sq-lang-pill.active{background:#d9b23a!important}
   .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
   .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
+  /* 2026-12-08 play options + practice question */
+  .sq-playopts{ margin:4px 0 14px; display:grid; gap:8px; text-align:left; }
+  .sq-po-row{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .sq-po-label{ flex:0 0 100%; font-size:13px; font-weight:700; color:var(--ink-soft); letter-spacing:.3px; }
+  .sq-po{ flex:1 1 140px; min-height:46px; padding:8px 12px; border-radius:12px; cursor:pointer; font:inherit; font-size:15px; font-weight:600;
+    color:var(--ink); background:rgba(0,0,0,.2); border:1px solid var(--line); }
+  .sq-po.on{ background:rgba(255,215,94,.16); border-color:var(--gold-hi); color:#fff; }
+  .sq-po-note{ margin:0; font-size:13px; color:var(--ink-soft); }
+  .sq-try{ margin:0 0 14px; padding:10px 12px; border-radius:14px; border:1px dashed rgba(255,215,94,.45); text-align:left; background:rgba(0,0,0,.14); }
+  .sq-try summary{ cursor:pointer; font-weight:700; color:var(--gold-hi); min-height:28px; }
+  .sq-try-note{ margin:8px 0 6px; font-size:13px; color:var(--ink-soft); }
+  .sq-try-q{ font-weight:700; font-size:17px; margin:6px 0 10px; }
+  .sq-try-opts{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .sq-try-opt{ display:flex; align-items:center; gap:10px; min-height:54px; padding:8px 10px; border-radius:12px; cursor:pointer; font:inherit; font-size:16px; font-weight:600;
+    color:var(--ink); background:rgba(255,255,255,.05); border:1px solid var(--line); text-align:left; }
+  .sq-try-opt b{ flex:none; width:32px; height:32px; border-radius:50%; display:grid; place-items:center; background:var(--gold-hi); color:#122019; }
+  .sq-try-opt.ok{ background:#159a55; border-color:#35d67f; color:#fff; }
+  .sq-try-opt.bad{ background:rgba(255,92,92,.22); border-color:#ff5c5c; }
+  .sq-try-res{ margin:10px 0 0; font-weight:600; }
 </style>
 {% endblock %}

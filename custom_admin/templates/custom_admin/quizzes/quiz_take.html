@@ -26,6 +26,14 @@
     <section class="sq-panel" id="sqQuiz">
       <div class="sq-gold-line"></div>
 
+      {% if is_short %}
+      <div class="sq-pre-badge">{% ui "Short practice round — 10 questions, no certificate. Play the full quiz for a certificate." %}</div>
+      {% endif %}
+      <div class="sq-tts-offer" id="sqTtsOffer" hidden>
+        <span id="sqTtsOfferText"></span>
+        <button type="button" class="sq-btn" id="sqTtsYes"></button>
+        <button type="button" class="sq-btn sq-skip" id="sqTtsNo"></button>
+      </div>
       {% if is_pretest %}
       <div class="sq-pre-badge">{% ui "Before-training test — right/wrong isn't shown here; just answer as best you can." %}</div>
       {% endif %}
@@ -53,6 +61,11 @@
           </div>
           <div class="sq-qhi" id="sqQHi"></div>
           <div class="sq-opts" id="sqOpts"></div>
+          <div class="sq-change" id="sqChange" hidden>
+            <i class="sq-change-fill" id="sqChangeFill"></i>
+            <span id="sqChangeText"></span>
+            <button type="button" id="sqChangeBtn"></button>
+          </div>
           <div class="sq-submitting" id="sqSubmitStatus" hidden><span class="sq-submitting-spinner"></span><span id="sqSubmitStatusText">{% ui "Submitting your answer…" %}</span></div>
           <div class="sq-explain" id="sqExplain"></div>
           <div class="sq-neterr" id="sqNetErr" hidden>
@@ -67,7 +80,8 @@
         <button type="button" class="sq-btn sq-skip" id="sqSkipBtn">{% ui "Skip ⏭" %}</button>
         <button type="button" class="sq-btn" id="sqNextBtn" style="display:none">{% ui "Next →" %}</button>
       </div>
-      <p class="sq-forward-note">{% ui "35 seconds per question, 10 marks for every correct answer — once you move ahead you cannot go back." %}</p>
+      <p class="sq-forward-note">{% if untimed %}{% ui "No timer — take your time. 10 marks for every correct answer — once you move ahead you cannot go back." %}{% else %}{% ui "35 seconds per question, 10 marks for every correct answer — once you move ahead you cannot go back." %}{% endif %}</p>
+      <div class="sq-toast" id="sqToast" aria-hidden="true"></div>
     </section>
 
     <form method="post" action="{% url 'quiz_submit' attempt.id %}" id="sqSubmitForm" style="display:none">
@@ -345,6 +359,29 @@
   }
   @media (prefers-reduced-motion:reduce){ .sq-page *{animation:none!important; transition:none!important;} }
   #sqSaveBtn{margin-left:6px}
+  /* 2026-12-08 (user "sab karo"): big 1-2-3-4 answer buttons, 2-second "Change" window, progress toast, read-aloud offer */
+  .sq-opt{ min-height:64px; font-size:18px; padding:16px 44px 16px 70px; line-height:1.35; display:flex; align-items:center; }
+  .sq-opt .sq-key{ width:42px; height:42px; border-radius:50%; font-size:20px; left:14px; color:#122019; background:var(--gold-hi); border:0; }
+  .sq-opt.sq-wait{ border-color:var(--gold-hi)!important; box-shadow:0 0 0 3px rgba(255,215,94,.55)!important; background:linear-gradient(180deg,#3a5a3f,#2b4634); }
+  .sq-change{ position:relative; overflow:hidden; margin-top:12px; padding:10px 12px; border-radius:12px; display:flex; align-items:center; gap:10px;
+    background:rgba(255,215,94,.10); border:1px solid rgba(255,215,94,.4); font-size:15px; }
+  .sq-change[hidden]{ display:none; }
+  .sq-change span{ flex:1; position:relative; }
+  .sq-change button{ position:relative; min-height:44px; padding:6px 18px; border-radius:10px; border:1px solid var(--gold-hi); background:transparent; color:var(--gold-hi); font-weight:700; font-size:16px; cursor:pointer; }
+  .sq-change-fill{ position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,215,94,.16); }
+  .sq-change.sq-run .sq-change-fill{ animation:sqFill 2s linear forwards; }
+  @keyframes sqFill{ from{width:0} to{width:100%} }
+  .sq-toast{ position:fixed; left:50%; top:86px; transform:translate(-50%,-10px); z-index:120; pointer-events:none; opacity:0;
+    padding:10px 18px; border-radius:99px; background:#ffd75e; color:#122019; font-weight:700; font-size:16px; box-shadow:0 8px 24px rgba(0,0,0,.35);
+    transition:opacity .25s, transform .25s; max-width:calc(100vw - 32px); text-align:center; }
+  .sq-toast.sq-on{ opacity:1; transform:translate(-50%,0); }
+  .sq-tts-offer{ margin:0 0 12px; padding:10px 12px; border-radius:12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    background:rgba(255,255,255,.06); border:1px solid var(--line); font-size:15px; }
+  .sq-tts-offer[hidden]{ display:none; }
+  .sq-tts-offer span{ flex:1 1 100%; }
+  .sq-tts-offer .sq-btn{ flex:1 1 0; min-height:44px; padding:8px 12px; font-size:15px; white-space:nowrap; width:auto; }
+  @media (min-width:700px){ .sq-tts-offer span{ flex:1 1 auto; } .sq-tts-offer .sq-btn{ flex:0 0 auto; } }
+  .sq-untimed .sq-ring-row{ display:none; }
   .sq-opt.sq-saved{outline:3px dashed #c9a227;outline-offset:2px}
 
   /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
@@ -363,9 +400,9 @@
   var TTS = window.speechSynthesis, btn = document.getElementById('sqTtsBtn');
   if (!btn) return;
   if (!TTS || !window.SpeechSynthesisUtterance) { btn.style.display = 'none'; return; }
-  var LANG = "{{ lang|default:'en'|escapejs }}", on = false, last = null;
-  var OPT = {en: 'Option', hi: 'विकल्प', ta: 'விருப்பம்', te: 'ఎంపిక', gu: 'વિકલ્પ'};
-  try { on = localStorage.getItem('sq_tts') === '1'; } catch (e) {}
+  var LANG = "{{ lang|default:'en'|escapejs }}", on = false, last = null, asked = false;
+  var S = {}; try { S = JSON.parse(document.getElementById('sq-quiz-data').textContent).strings || {}; } catch (e) {}
+  try { var st = localStorage.getItem('sq_tts'); on = st === '1'; asked = st !== null; } catch (e) {}
   function voiceFor(code){
     var want = (code === 'en' ? 'en-in' : code + '-in'), vs = TTS.getVoices();
     return vs.filter(function(v){ return v.lang.toLowerCase().replace('_','-') === want; })[0] ||
@@ -381,7 +418,7 @@
   function read(q){
     if (!q) return;
     var parts = [end(q.text)];
-    (q.options || []).forEach(function(o, i){ parts.push(end((OPT[LANG] || OPT.en) + ' ' + 'ABCD'[i] + '. ' + o)); });
+    (q.options || []).forEach(function(o, i){ parts.push(end((S.option_word || 'Option') + ' ' + (i + 1) + '. ' + o)); });
     say(parts.join(' '));
   }
   function draw(){ btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.style.opacity = on ? '1' : '.55'; }
@@ -389,8 +426,18 @@
     on = !on; try { localStorage.setItem('sq_tts', on ? '1' : '0'); } catch (e) {}
     draw(); if (on) read(last); else TTS.cancel();
   });
-  window.sqTTS = { question: function(q){ last = q; if (on) read(q); }, stop: function(){ TTS.cancel(); } };
+  window.sqTTS = { question: function(q){ last = q; if (on) read(q); }, stop: function(){ TTS.cancel(); },
+                  say: function(t){ if (on && t) say(t); } };
   draw();
+  // 2026-12-08: first visit -- ask once whether to read aloud (the answer is remembered on this phone)
+  var box = document.getElementById('sqTtsOffer');
+  if (box && !asked && S.tts_offer) {
+    document.getElementById('sqTtsOfferText').textContent = S.tts_offer;
+    var y = document.getElementById('sqTtsYes'), n = document.getElementById('sqTtsNo');
+    y.textContent = S.tts_yes; n.textContent = S.tts_no; box.hidden = false;
+    y.addEventListener('click', function(){ on = true; try { localStorage.setItem('sq_tts', '1'); } catch (e) {} box.hidden = true; draw(); read(last); });
+    n.addEventListener('click', function(){ try { localStorage.setItem('sq_tts', '0'); } catch (e) {} box.hidden = true; });
+  }
 })();
 </script>
 <script>
@@ -398,12 +445,14 @@
   "use strict";
   var data = JSON.parse(document.getElementById("sq-quiz-data").textContent);
   var QUESTIONS = data.questions;
-  var T = data.perQuestionSeconds || 35;
+  var T = data.perQuestionSeconds;   // 0 = no timer (relaxed play)
   var RING_LEN = 138.2;
 
   var idx = data.resumeIndex || 0;
   var score = 0, shownScore = 0, streak = 0, right = 0, answered = false, pending = false;
   var timer = null, questionEndTime = 0, announced = {};
+  var pick = null, pickTimer = null, autoNext = null;
+  if(!T) document.getElementById('sqPage').classList.add('sq-untimed');
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -539,7 +588,7 @@
 
     var c = $('sqQcard'); c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
 
-    var keys = ['A','B','C','D'];
+    var keys = ['1','2','3','4'];
     $('sqOpts').innerHTML = q.options.map(function(o,i){
       return '<button type="button" class="sq-opt" data-i="'+i+'">' +
              '<span class="sq-key">'+keys[i]+'</span>'+escapeHtml(o)+'<span class="sq-ic"></span></button>';
@@ -550,7 +599,19 @@
       el.addEventListener('click', function(){ choose(i); });
     });
 
+    progressToast();
     startTimer();
+  }
+  function toast(t){
+    var el = $('sqToast'); if(!el || !t) return;
+    el.textContent = t; el.classList.add('sq-on'); $('sqAnnouncer').textContent = t;
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('sq-on'); }, 2300);
+  }
+  function progressToast(){
+    var n = QUESTIONS.length;
+    if(n >= 8 && idx === Math.floor(n/2)) toast(data.strings.half_done);
+    else if(n >= 10 && n - idx === 5) toast(data.strings.five_left);
+    else if(n > 1 && idx === n - 1) toast(data.strings.last_q);
   }
   function escapeHtml(s){
     var d = document.createElement('div'); d.textContent = s; return d.innerHTML;
@@ -558,6 +619,7 @@
 
   function startTimer(){
     clearInterval(timer);
+    if(!T) return;   // relaxed play: no countdown
     var ring = document.querySelector('.sq-ring'); if(ring) ring.classList.remove('sq-low');
     $('sqRingNum').textContent = T;
     $('sqRingProg').style.strokeDashoffset = '0';
@@ -588,8 +650,30 @@
   }
   function hideSubmitStatus(){ $('sqSubmitStatus').hidden = true; }
 
+  // 2026-12-08: a tap first marks the answer; it is sent after 2 seconds, so a wrong tap can still be changed
   function choose(i){
+    if(answered || pending) return;
     if (window.sqTTS) window.sqTTS.stop();
+    var btns = document.querySelectorAll('#sqOpts .sq-opt');
+    btns.forEach(function(b){ b.classList.remove('sq-wait'); });
+    if(!btns[i]) return;
+    btns[i].classList.add('sq-wait'); pick = i;
+    var bar = $('sqChange'); bar.hidden = false; bar.classList.remove('sq-run'); void bar.offsetWidth; bar.classList.add('sq-run');
+    $('sqChangeText').textContent = data.strings.change_hint; $('sqChangeBtn').textContent = data.strings.change;
+    clearTimeout(pickTimer); pickTimer = setTimeout(commitPick, 2000);
+  }
+  function cancelPick(){
+    clearTimeout(pickTimer); pick = null;
+    document.querySelectorAll('#sqOpts .sq-opt').forEach(function(b){ b.classList.remove('sq-wait'); });
+    $('sqChange').hidden = true;
+  }
+  function commitPick(){
+    clearTimeout(pickTimer); var i = pick; pick = null; $('sqChange').hidden = true;
+    document.querySelectorAll('#sqOpts .sq-opt').forEach(function(b){ b.classList.remove('sq-wait'); });
+    if(i !== null) sendChoice(i);
+  }
+  $('sqChangeBtn').addEventListener('click', cancelPick);
+  function sendChoice(i){
     if(answered || pending) return;
     pending = true;
     clearInterval(timer);
@@ -623,7 +707,7 @@
       }
       pending = false;
       $('sqNetErr').hidden = false;
-      $('sqRetryBtn').onclick = function(){ $('sqNetErr').hidden = true; choose(i); };
+      $('sqRetryBtn').onclick = function(){ $('sqNetErr').hidden = true; sendChoice(i); };
       // 2026-12-04 weak network: keep the answer on the phone, move on, send it later (no reveal for it)
       var sb = $('sqSaveBtn'); sb.textContent = data.strings.save_continue;
       sb.onclick = function(){ $('sqNetErr').hidden = true; sqQueueAdd(q.id, String(i+1)); answered = true;
@@ -632,11 +716,12 @@
     });
   }
 
-  function skipQ(){ if(!answered && !pending) timeUp(true); }
+  function skipQ(){ if(!answered && !pending){ cancelPick(); timeUp(true); } }
   $('sqSkipBtn').addEventListener('click', skipQ);
 
   function timeUp(manual){
     if(answered || pending) return;
+    if(!manual && pick !== null){ commitPick(); return; }   // time ran out during the change window: keep the picked answer
     pending = true;
     clearInterval(timer);
     lockOptions();
@@ -694,12 +779,16 @@
       floatPoints(btns[chosenIdx], '+10', '#178a4c');
       if(streak >= 3) streakPop(streak);
       verdict('green', data.strings.correct_answer_exclaim, explanation);
+      if (window.sqTTS) window.sqTTS.say(data.strings.correct_answer_exclaim.replace(/[^\p{L}\p{N}\s!.]/gu, ''));
+      // correct: move on by itself after a moment (Next still works at once)
+      if(idx < QUESTIONS.length - 1){ var at = idx; clearTimeout(autoNext); autoNext = setTimeout(function(){ if(idx === at && answered) nextQ(); }, 2600); }
     } else {
       btns[chosenIdx].classList.add('sq-wrong');
       btns[chosenIdx].querySelector('.sq-ic').textContent = '✕';
       streak = 0;
       playBuzz(); flash('sq-redflash'); pulse('var(--red)'); stamp('✕','var(--red)');
       verdict('red', data.strings.wrong_answer, explanation, correctText);
+      if (window.sqTTS) window.sqTTS.say(data.strings.correct_answer_prefix + correctText);
     }
     updateStats();
     showNext();
@@ -727,6 +816,7 @@
     $('sqSRight').textContent = right;
   }
   function nextQ(){
+    clearTimeout(autoNext);
     idx++;
     if(idx >= QUESTIONS.length){ finish(); return; }
     loadQ();
@@ -829,6 +919,7 @@
       if(map[k] !== undefined) choose(map[k]);
       if(k === 's') skipQ();
     }
+    if(e.key === 'Enter' && pick !== null){ commitPick(); return; }
     if(e.key === 'Enter' && $('sqNextBtn').style.display !== 'none') nextQ();
   });
 

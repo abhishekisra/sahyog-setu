@@ -25,7 +25,7 @@ from .models import QuizAttempt, QuestionResponse
 def pending_quizzes(user):
     if not getattr(user, "is_authenticated", False):
         return []
-    from .views import PER_QUESTION_SERVER_BUDGET  # avoid import cycle
+    from .views import attempt_budget  # avoid import cycle
 
     open_rows = (
         QuizAttempt.objects.filter(
@@ -54,7 +54,7 @@ def pending_quizzes(user):
             continue
         total = len(a.question_ids) or 0
         answered = QuestionResponse.objects.filter(attempt=a).count()
-        budget = (total or 1) * PER_QUESTION_SERVER_BUDGET
+        budget = attempt_budget(a)
         out.append({
             "quiz": quiz,
             "attempt_id": a.id,

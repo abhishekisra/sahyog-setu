@@ -47,6 +47,30 @@ logger = logging.getLogger("django.request")
 # below; the client-side 35s countdown is what actually paces the user.
 PER_QUESTION_SECONDS = 35
 PER_QUESTION_SERVER_BUDGET = 40
+# 2026-12-08 (user "sab karo"): short round size, and the server budget per question when there is no timer
+SHORT_QUIZ_QUESTIONS = 10
+UNTIMED_SERVER_BUDGET = 900
+
+
+def attempt_budget(attempt):
+    """Whole-attempt server time budget in seconds (timed: 40 s/question; relaxed/no-timer: 15 min/question)."""
+    per = UNTIMED_SERVER_BUDGET if getattr(attempt, "untimed", False) else PER_QUESTION_SERVER_BUDGET
+    return (len(attempt.question_ids or []) or 1) * per
+
+
+def attempt_kind_from(request):
+    """Which kind of live attempt a request is about: ?mode=pre / ?mode=short, else the real quiz."""
+    m = request.GET.get("mode")
+    return {"pre": QuizAttempt.KIND_PRE, "short": QuizAttempt.KIND_SHORT}.get(m, QuizAttempt.KIND_MAIN)
+
+
+def play_options(request):
+    """(short, untimed) chosen on the landing page: ?len=short / ?pace=relaxed, else the sq_play cookie the landing
+    page sets (needed because the no-login path goes through quiz_go, which drops extra query params)."""
+    ck = (request.COOKIES.get("sq_play") or "").split("-")
+    ln = request.GET.get("len") or (ck[0] if ck else "")
+    pace = request.GET.get("pace") or (ck[1] if len(ck) > 1 else "")
+    return ln == "short", pace == "relaxed"
 
 # Each question is worth a flat 10 marks -- attempt.score/total_questions
 # stay as raw correct-answer COUNTS everywhere internally (percentage,
@@ -854,6 +878,25 @@ def _source_session_key(quiz_id):
 # context var directly via {% if lang == 'hi' %}, matching how the
 # language-pill selector in quiz_landing.html already branches on `lang`.
 QUIZ_UI_STRINGS = {
+    # 2026-12-08 (user "sab karo"): change window, progress, read-aloud offer, practice, share card
+    "change": {"en": "Change", "hi": "बदलें", "ta": "மாற்று", "te": "మార్చు", "gu": "બદલો", "mr": "बदला"},
+    "change_hint": {"en": "Saving your answer… tap Change to pick again", "hi": "आपका उत्तर सेव हो रहा है… दोबारा चुनने के लिए 'बदलें' दबाएँ", "ta": "உங்கள் விடை சேமிக்கப்படுகிறது… மீண்டும் தேர்வு செய்ய 'மாற்று' அழுத்தவும்", "te": "మీ సమాధానం సేవ్ అవుతోంది… మళ్ళీ ఎంచుకోవడానికి 'మార్చు' నొక్కండి", "gu": "તમારો જવાબ સેવ થઈ રહ્યો છે… ફરી પસંદ કરવા 'બદલો' દબાવો", "mr": "तुमचे उत्तर सेव्ह होत आहे… पुन्हा निवडण्यासाठी 'बदला' दाबा"},
+    "half_done": {"en": "Half done! Keep going 💪", "hi": "आधा हो गया! ऐसे ही आगे बढ़ें 💪", "ta": "பாதி முடிந்தது! தொடருங்கள் 💪", "te": "సగం పూర్తయింది! ఇలాగే కొనసాగించండి 💪", "gu": "અડધું થઈ ગયું! આગળ વધો 💪", "mr": "अर्धे झाले! असेच पुढे चला 💪"},
+    "five_left": {"en": "Only 5 questions left!", "hi": "बस 5 प्रश्न बाकी!", "ta": "இன்னும் 5 கேள்விகள் மட்டுமே!", "te": "ఇంకా 5 ప్రశ్నలు మాత్రమే!", "gu": "હવે ફક્ત 5 પ્રશ્નો બાકી!", "mr": "फक्त 5 प्रश्न बाकी!"},
+    "last_q": {"en": "Last question!", "hi": "आखिरी प्रश्न!", "ta": "கடைசி கேள்வி!", "te": "చివరి ప్రశ్న!", "gu": "છેલ્લો પ્રશ્ન!", "mr": "शेवटचा प्रश्न!"},
+    "no_timer": {"en": "No timer", "hi": "टाइमर नहीं", "ta": "நேர வரம்பு இல்லை", "te": "టైమర్ లేదు", "gu": "ટાઈમર નથી", "mr": "टायमर नाही"},
+    "tts_offer": {"en": "Shall we read each question aloud for you?", "hi": "क्या हम हर प्रश्न आपको पढ़कर सुनाएँ?", "ta": "ஒவ்வொரு கேள்வியையும் உங்களுக்கு வாசித்துக் காட்டவா?", "te": "ప్రతి ప్రశ్నను మీకు చదివి వినిపించమంటారా?", "gu": "શું દરેક પ્રશ્ન તમને વાંચીને સંભળાવીએ?", "mr": "प्रत्येक प्रश्न तुम्हाला वाचून दाखवू का?"},
+    "tts_yes": {"en": "Yes, read aloud", "hi": "हाँ, पढ़कर सुनाएँ", "ta": "ஆம், வாசியுங்கள்", "te": "అవును, చదవండి", "gu": "હા, વાંચી સંભળાવો", "mr": "हो, वाचून दाखवा"},
+    "tts_no": {"en": "No, thanks", "hi": "नहीं, धन्यवाद", "ta": "வேண்டாம், நன்றி", "te": "వద్దు, ధన్యవాదాలు", "gu": "ના, આભાર", "mr": "नको, धन्यवाद"},
+    "option_word": {"en": "Option", "hi": "विकल्प", "ta": "விருப்பம்", "te": "ఎంపిక", "gu": "વિકલ્પ", "mr": "पर्याय"},
+    "practice_title": {"en": "Practice: the ones you got wrong", "hi": "अभ्यास: जो प्रश्न गलत हुए", "ta": "பயிற்சி: தவறிய கேள்விகள்", "te": "సాధన: తప్పిన ప్రశ్నలు", "gu": "અભ્યાસ: જે પ્રશ્નો ખોટા થયા", "mr": "सराव: चुकलेले प्रश्न"},
+    "practice_done": {"en": "Practice done! Right: {n} of {t}", "hi": "अभ्यास पूरा! सही: {t} में से {n}", "ta": "பயிற்சி முடிந்தது! சரி: {t} இல் {n}", "te": "సాధన పూర్తయింది! సరైనవి: {t} లో {n}", "gu": "અભ્યાસ પૂરો! સાચા: {t} માંથી {n}", "mr": "सराव पूर्ण! बरोबर: {t} पैकी {n}"},
+    "practice_again": {"en": "Practise again", "hi": "फिर से अभ्यास करें", "ta": "மீண்டும் பயிற்சி", "te": "మళ్ళీ సాధన చేయండి", "gu": "ફરી અભ્યાસ કરો", "mr": "पुन्हा सराव करा"},
+    "close": {"en": "Close", "hi": "बंद करें", "ta": "மூடு", "te": "మూసివేయి", "gu": "બંધ કરો", "mr": "बंद करा"},
+    "card_score": {"en": "My score", "hi": "मेरा स्कोर", "ta": "என் மதிப்பெண்", "te": "నా స్కోరు", "gu": "મારો સ્કોર", "mr": "माझा स्कोअर"},
+    "card_cta": {"en": "You can play too:", "hi": "आप भी खेलें:", "ta": "நீங்களும் விளையாடலாம்:", "te": "మీరు కూడా ఆడండి:", "gu": "તમે પણ રમો:", "mr": "तुम्हीही खेळा:"},
+    "card_passed": {"en": "Passed ✓", "hi": "उत्तीर्ण ✓", "ta": "தேர்ச்சி ✓", "te": "ఉత్తీర్ణత ✓", "gu": "પાસ ✓", "mr": "उत्तीर्ण ✓"},
+    "card_share_text": {"en": "I scored {p}% in the \"{q}\" quiz on Sahyog Setu. You can play too:", "hi": "मैंने सहयोग सेतु पर \"{q}\" क्विज़ में {p}% अंक पाए। आप भी खेलें:", "ta": "சஹயோக் சேதுவில் \"{q}\" வினாடி வினாவில் நான் {p}% பெற்றேன். நீங்களும் விளையாடலாம்:", "te": "సహయోగ్ సేతులో \"{q}\" క్విజ్‌లో నాకు {p}% వచ్చింది. మీరు కూడా ఆడండి:", "gu": "મેં સહયોગ સેતુ પર \"{q}\" ક્વિઝમાં {p}% મેળવ્યા. તમે પણ રમો:", "mr": "मी सहयोग सेतूवर \"{q}\" क्विझमध्ये {p}% मिळवले. तुम्हीही खेळा:"},
     "submitting": {"en": "Submitting your answer…", "hi": "आपका उत्तर सबमिट हो रहा है…", "ta": "உங்கள் விடை சமர்ப்பிக்கப்படுகிறது…", "te": "మీ సమాధానం సమర్పిస్తున్నాం…", "gu": "તમારો જવાબ મોકલાઈ રહ્યો છે…", "mr": "तुमचे उत्तर पाठवले जात आहे…"},
     "still_trying": {"en": "Still trying — checking your connection…", "hi": "फिर से कोशिश कर रहे हैं — आपका कनेक्शन जांच रहे हैं…", "ta": "மீண்டும் முயற்சிக்கிறோம் — உங்கள் இணைப்பைச் சரிபார்க்கிறோம்…", "te": "మళ్లీ ప్రయత్నిస్తున్నాం — మీ కనెక్షన్ తనిఖీ చేస్తున్నాం…", "gu": "ફરી પ્રયાસ કરી રહ્યા છીએ — તમારું કનેક્શન તપાસી રહ્યા છીએ…", "mr": "पुन्हा प्रयत्न करत आहोत — तुमचे कनेक्शन तपासत आहोत…"},
     "network_error": {"en": "Answer could not be saved — check your network.", "hi": "उत्तर सेव नहीं हो सका — अपना नेटवर्क जांचें।", "ta": "விடையைச் சேமிக்க முடியவில்லை — உங்கள் இணைய இணைப்பைச் சரிபார்க்கவும்.", "te": "సమాధానం సేవ్ కాలేదు — మీ నెట్‌వర్క్‌ను తనిఖీ చేయండి.", "gu": "જવાબ સેવ થઈ શક્યો નહીં — તમારું નેટવર્ક તપાસો.", "mr": "उत्तर जतन होऊ शकले नाही — तुमचे नेटवर्क तपासा."},
@@ -1140,7 +1183,16 @@ class QuizLandingView(View):
 
         available_languages, translated_codes = available_languages_for(quiz)
 
-        lang = clean_language(request.GET.get("lang", "en"))
+        # 2026-12-08 (user "sab karo"): no ?lang= -> the visitor's own language: the site language they picked
+        # (ss_lang cookie), else the phone/browser language, when this quiz is translated into it.
+        raw_lang = request.GET.get("lang")
+        if not raw_lang:
+            accept = (request.META.get("HTTP_ACCEPT_LANGUAGE") or "").split(",")[0].split(";")[0].strip().lower()[:2]
+            for cand in (request.COOKIES.get("ss_lang") or "", accept):
+                if cand in translated_codes or cand == "en":
+                    raw_lang = cand
+                    break
+        lang = clean_language(raw_lang or "en")
         if lang != "en" and lang not in translated_codes:
             lang = "en"
 
@@ -1184,6 +1236,7 @@ class QuizLandingView(View):
             "eyebrow": QUIZ_LIST_CARD_META.get(quiz.slug, QUIZ_LIST_CARD_DEFAULT)["eyebrow"],
             "trainings": trainings,
             "is_pretest": is_pretest,
+            "short_count": SHORT_QUIZ_QUESTIONS if question_count > SHORT_QUIZ_QUESTIONS else 0,
         })
 
 
@@ -1256,7 +1309,12 @@ class QuizTakeView(View):
                 messages.info(request, "You have already taken this quiz, so the before-training test is closed for you.")
                 return redirect("quiz_list")
 
-        if quiz.one_attempt_only and not is_pretest:
+        want_short, untimed = play_options(request)
+        bank_size = quiz.questions.count()
+        is_short = (not is_pretest and want_short
+                    and min(quiz.questions_per_attempt, bank_size) > SHORT_QUIZ_QUESTIONS)
+
+        if quiz.one_attempt_only and not is_pretest and not is_short:
             existing = completed_attempts.filter(user=request.user).order_by('-completed_at').first()
             # Only a PASSED attempt locks retakes -- one_attempt_only exists
             # to stop someone re-rolling for a better score/another
@@ -1289,7 +1347,8 @@ class QuizTakeView(View):
 
         attempt = self._get_or_create_attempt(
             request, quiz, lang, training_obj, training_other,
-            kind=QuizAttempt.KIND_PRE if is_pretest else QuizAttempt.KIND_MAIN,
+            kind=QuizAttempt.KIND_PRE if is_pretest else (QuizAttempt.KIND_SHORT if is_short else QuizAttempt.KIND_MAIN),
+            untimed=untimed,
         )
 
         # Resolve against attempt.question_ids -- NEVER request.session.
@@ -1313,7 +1372,7 @@ class QuizTakeView(View):
         # the client now runs its own fixed 30s-per-question timer (see
         # quiz_take.html), reset locally on every question change.
         elapsed = (timezone.now() - attempt.started_at).total_seconds()
-        remaining_seconds = max(0, len(questions) * PER_QUESTION_SERVER_BUDGET - int(elapsed))
+        remaining_seconds = max(0, attempt_budget(attempt) - int(elapsed))
 
         avg_percentage = completed_attempts.aggregate(avg=Avg('percentage'))['avg'] or 0
 
@@ -1334,9 +1393,13 @@ class QuizTakeView(View):
         # question is already locked in, same secure boundary as before.
         quiz_data = {
             "attemptId": attempt.id,
-            "answerUrl": reverse("quiz_answer", kwargs={"quiz_id": quiz.id}) + ("?mode=pre" if is_pretest else ""),
+            "answerUrl": reverse("quiz_answer", kwargs={"quiz_id": quiz.id}) + (
+                "?mode=pre" if is_pretest else ("?mode=short" if attempt.kind == QuizAttempt.KIND_SHORT else "")),
             "isPretest": is_pretest,
-            "perQuestionSeconds": PER_QUESTION_SECONDS,
+            "isShort": attempt.kind == QuizAttempt.KIND_SHORT,
+            "untimed": attempt.untimed,
+            # 0 = no visible timer (relaxed play); the server still has a generous budget (attempt_budget)
+            "perQuestionSeconds": 0 if attempt.untimed else PER_QUESTION_SECONDS,
             "resumeIndex": resume_index,
             "strings": quiz_ui_strings(attempt.language),
             "questions": [
@@ -1364,9 +1427,12 @@ class QuizTakeView(View):
             "lang": attempt.language,
             "languages": available_languages,
             "is_pretest": is_pretest,
+            "is_short": attempt.kind == QuizAttempt.KIND_SHORT,
+            "untimed": attempt.untimed,
+            "per_question_seconds": PER_QUESTION_SECONDS,
         })
 
-    def _get_or_create_attempt(self, request, quiz, lang="en", training=None, training_other="", kind="main"):
+    def _get_or_create_attempt(self, request, quiz, lang="en", training=None, training_other="", kind="main", untimed=False):
         # Reusing an in-progress attempt (rather than always creating a new
         # one) is what makes the timer un-resettable by just reloading the
         # page, AND is what makes a resubmit idempotent later in
@@ -1396,8 +1462,7 @@ class QuizTakeView(View):
         # exclusion seeded/demo rows already get) to free live_lock, then
         # fall through and create a genuinely fresh attempt below.
         if attempt:
-            stale_budget = (len(attempt.question_ids) or 1) * PER_QUESTION_SERVER_BUDGET
-            if (timezone.now() - attempt.started_at).total_seconds() > stale_budget:
+            if (timezone.now() - attempt.started_at).total_seconds() > attempt_budget(attempt):
                 attempt.completed_at = timezone.now()
                 attempt.is_demo = True
                 # Same release quiz_submit does on a normal finish (see
@@ -1421,6 +1486,9 @@ class QuizTakeView(View):
         # remaining unanswered questions render fresh via text_for(attempt.
         # language) every time anyway, nothing about already-answered ones
         # (frozen in their QuestionResponse snapshots) changes retroactively.
+        if attempt and untimed and not attempt.untimed:
+            attempt.untimed = True
+            attempt.save(update_fields=["untimed"])
         if attempt and attempt.language != lang:
             attempt.language = lang
             attempt.save(update_fields=["language"])
@@ -1433,7 +1501,8 @@ class QuizTakeView(View):
                     attempt = QuizAttempt.objects.create(
                         user=request.user, quiz=quiz, kind=kind,
                         # pre-tests get their own lock so they never collide with a real attempt
-                        live_lock=("pre_" if kind == QuizAttempt.KIND_PRE else "") + f"{request.user.id}_{quiz.id}",
+                        live_lock={QuizAttempt.KIND_PRE: "pre_", QuizAttempt.KIND_SHORT: "short_"}.get(kind, "") + f"{request.user.id}_{quiz.id}",
+                        untimed=bool(untimed),
                         source=clean_source(request.session.get(_source_session_key(quiz.id), "direct")),
                         language=lang,
                         # Set once, at creation, same as source above -- a
@@ -1466,6 +1535,8 @@ class QuizTakeView(View):
         if created or not attempt.question_ids:
             bank_ids = list(quiz.questions.values_list("id", flat=True))
             sample_size = min(quiz.questions_per_attempt, len(bank_ids))
+            if attempt.kind == QuizAttempt.KIND_SHORT:
+                sample_size = min(SHORT_QUIZ_QUESTIONS, sample_size)
             attempt.question_ids = random.sample(bank_ids, sample_size) if bank_ids else []
             attempt.save(update_fields=["question_ids"])
 
@@ -1518,7 +1589,7 @@ def quiz_answer(request, quiz_id):
         return JsonResponse({"ok": False, "error": "post_required"}, status=405)
 
     quiz = get_object_or_404(Quizzes, id=quiz_id, status=True)
-    kind = QuizAttempt.KIND_PRE if request.GET.get("mode") == "pre" else QuizAttempt.KIND_MAIN
+    kind = attempt_kind_from(request)
     attempt = QuizAttempt.all_objects.filter(kind=kind, user=request.user, quiz=quiz, completed_at__isnull=True).first()
     if not attempt:
         return JsonResponse({"ok": False, "error": "no_active_attempt"}, status=409)
@@ -1533,7 +1604,7 @@ def quiz_answer(request, quiz_id):
     # (quiz_submit re-derives elapsed time independently too; this is just
     # the earliest point an over-time answer can be caught.)
     elapsed = (timezone.now() - attempt.started_at).total_seconds()
-    if elapsed > len(attempt.question_ids) * PER_QUESTION_SERVER_BUDGET:
+    if elapsed > attempt_budget(attempt):
         return JsonResponse({"ok": False, "error": "time_up"}, status=403)
 
     try:
@@ -1722,6 +1793,23 @@ class QuizResultView(View):
         marks = attempt.score * MARKS_PER_QUESTION
         total_marks = attempt.total_questions * MARKS_PER_QUESTION
 
+        # 2026-12-08 (user "sab karo"): "Play only the wrong ones again" -- practice on this page, nothing saved.
+        # Options in authored order; the right answer is already shown in the review below, so nothing new leaks.
+        from languages.templatetags.ui import ui_text
+        practice = []
+        if not is_pretest:
+            for r in responses:
+                if r.is_correct or not r.question:
+                    continue
+                opts = [t for _, t in r.question.options_for(attempt.language)]
+                try:
+                    ci = int(r.correct_option) - 1
+                except (TypeError, ValueError):
+                    continue
+                if 0 <= ci < len(opts):
+                    practice.append({"text": r.question_text_snapshot, "options": opts, "correct": ci,
+                                     "explanation": r.explanation_snapshot or ""})
+
         # Share the QUIZ landing page, never this result page -- /quiz/result/<id>/
         # is private and guessable by id; sharing it would leak this user's
         # score to whoever clicks the link.
@@ -1763,6 +1851,14 @@ class QuizResultView(View):
             "languages": available_languages,
             "quiz_title": quiz_title,
             "is_pretest": is_pretest,
+            "is_short": attempt.kind == QuizAttempt.KIND_SHORT,
+            "practice": practice,
+            "practice_strings": quiz_ui_strings(lang),
+            "share_card": {
+                "title": quiz_title, "pct": round(attempt.percentage or 0), "passed": bool(attempt.passed),
+                "url": re.sub(r"^https?://", "", share_url), "color": (attempt.quiz.programme_info or {}).get("color") or "#ffd75e",
+                "programme": ui_text((attempt.quiz.programme_info or {}).get("name", ""), lang) if attempt.quiz.programme_info else "",
+            },
         })
 
 

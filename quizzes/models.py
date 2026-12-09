@@ -328,6 +328,9 @@ class RealAttemptManager(models.Manager):
 class QuizAttempt(models.Model):
     KIND_MAIN = "main"
     KIND_PRE = "pre"
+    # 2026-12-08 (user "sab karo"): short practice round (10 questions). Hidden from the default manager like
+    # pre-tests: never a certificate, never a one-attempt lock, never in analytics/leaderboards.
+    KIND_SHORT = "short"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="quiz_attempts")
     quiz = models.ForeignKey(Quizzes, on_delete=models.CASCADE, related_name="attempts")
@@ -411,6 +414,8 @@ class QuizAttempt(models.Model):
     training_other_text = models.CharField(max_length=255, blank=True, default="", db_default="")
 
     kind = models.CharField(max_length=8, default="main", db_default="main", db_index=True)
+    # 2026-12-08: "relaxed" play -- no per-question timer (same questions, same marks, same certificate)
+    untimed = models.BooleanField(default=False, db_default=False)
 
     # First manager = default manager (also used by quiz.attempts,
     # user.quiz_attempts, training.attempts). Keep this order.

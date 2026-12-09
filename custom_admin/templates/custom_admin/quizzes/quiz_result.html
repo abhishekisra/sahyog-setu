@@ -23,10 +23,11 @@
         <div class="sq-rseal">
           <div><div class="sq-pct">{{ percentage|floatformat:0 }}%</div><div class="sq-pl">{% ui "Score" %}</div></div>
         </div>
-        <h1 class="sq-rtitle">{% if is_pretest %}{% ui "Before-training test done" %}{% elif attempt.passed %}{% ui "Congratulations!" %}{% else %}{% ui "Keep Practicing!" %}{% endif %}</h1>
+        <h1 class="sq-rtitle">{% if is_pretest %}{% ui "Before-training test done" %}{% elif is_short %}{% ui "Short round done" %}{% elif attempt.passed %}{% ui "Congratulations!" %}{% else %}{% ui "Keep Practicing!" %}{% endif %}</h1>
         {% include "custom_admin/quizzes/_programme_chip.html" with q=attempt.quiz %}
         <p class="sq-rmsg">{% if lang == 'hi' %}आपने <strong>{{ quiz_title }}</strong> में <strong>{{ marks }}/{{ total_marks }}</strong> अंक प्राप्त किए।{% else %}You scored <strong>{{ marks }}/{{ total_marks }}</strong> marks in <strong>{{ quiz_title }}</strong>.{% endif %}</p>
 
+        {% if attempt.untimed %}<p class="sq-untimed-note">⏸ {% ui "Played without timer" %}</p>{% endif %}
         <div class="sq-breakdown">
           <div class="sq-bd sq-g"><div class="bn">{{ correct }}</div><div class="bl">{% ui "Correct" %}</div></div>
           <div class="sq-bd sq-r"><div class="bn">{{ wrong }}</div><div class="bl">{% ui "Wrong" %}</div></div>
@@ -40,6 +41,11 @@
         <div class="sq-notice">
           <p>{% ui "This was the before-training test, so answers and certificates aren't shown. Take this quiz again after the training to see how much you learnt." %}</p>
           <a href="/quizzes/" class="sq-btn-outline">{% ui "See all quizzes" %}</a>
+        </div>
+        {% elif is_short %}
+        <div class="sq-notice">
+          <p>{% ui "This was a short practice round. Play the full quiz to earn a certificate." %}</p>
+          <a href="{% url 'quiz_take' attempt.quiz.id %}?lang={{ lang }}&len=full" class="sq-btn-outline">{% ui "Play the full quiz →" %}</a>
         </div>
         {% elif attempt.passed %}
         <div class="sq-notice sq-notice-pass">
@@ -55,6 +61,22 @@
         </div>
         {% endif %}
 
+        {% if practice %}
+        <!-- 2026-12-08 (user "sab karo"): play only the wrong/missed questions again, right here; nothing is saved -->
+        <div class="sq-notice sq-practice-box">
+          <button type="button" class="sq-btn-outline" id="sqPracticeBtn">🔁 {% ui "Practise the wrong ones again" %} ({{ practice|length }})</button>
+          <p class="sq-practice-sub">{% ui "Nothing is saved here — it is only practice." %}</p>
+          <div class="sq-practice" id="sqPractice" hidden>
+            <div class="sq-pr-top"><b id="sqPrTitle"></b><span id="sqPrCount"></span></div>
+            <div class="sq-pr-q" id="sqPrQ"></div>
+            <div class="sq-pr-opts" id="sqPrOpts"></div>
+            <div class="sq-pr-exp" id="sqPrExp" hidden></div>
+            <div class="sq-pr-foot"><button type="button" class="sq-btn-outline" id="sqPrNext" hidden></button><button type="button" class="sq-pr-close" id="sqPrClose"></button></div>
+          </div>
+        </div>
+        {{ practice|json_script:"sq-practice-data" }}
+        {% endif %}
+
         {% if not is_pretest %}
         {# 2026-11-08 (user: "5 karo"): point quiz-takers to "Schemes for me" #}
         <div class="sq-notice" style="margin-top:14px">
@@ -67,6 +89,7 @@
         <div class="sq-share-section">
           <span class="sq-share-title">{% ui "Share Quiz" %}</span>
           <div class="sq-share-grid">
+            <button type="button" class="sq-share-link sq-card-btn" id="sqCardBtn"><span>🖼 {% ui "Share my result card" %}</span></button>
             <a href="https://api.whatsapp.com/send?text={{ whatsapp_text|urlencode }}" target="_blank" class="sq-share-link sq-wa">
               <span>WhatsApp</span>
             </a>
@@ -80,6 +103,8 @@
           </div>
         </div>
 
+        {{ share_card|json_script:"sq-card-data" }}
+        {{ practice_strings|json_script:"sq-practice-strings" }}
         {% endif %}{# not is_pretest (share) #}
 
         {% if responses and not is_pretest %}
@@ -312,6 +337,23 @@
   .sq-page :focus-visible{ outline:3px solid var(--gold-hi); outline-offset:2px; }
 
   @media (max-width:600px){ .sq-result-body{ padding:28px 18px 24px; } }
+  /* 2026-12-08 practice + result card */
+  .sq-untimed-note{ margin:-2px 0 10px; font-size:14px; color:var(--ink-soft); }
+  .sq-practice-box button.sq-btn-outline, .sq-pr-foot button.sq-btn-outline{ background:transparent; cursor:pointer; }
+  .sq-practice-box button.sq-btn-outline:hover, .sq-pr-foot button.sq-btn-outline:hover{ background:var(--gold-hi); }
+  .sq-practice-sub{ margin:6px 0 0; font-size:13px; opacity:.8; }
+  .sq-practice{ margin-top:14px; text-align:left; }
+  .sq-pr-top{ display:flex; justify-content:space-between; gap:10px; font-size:14px; margin-bottom:8px; }
+  .sq-pr-q{ font-weight:700; font-size:18px; line-height:1.4; margin-bottom:12px; }
+  .sq-pr-opts{ display:grid; gap:8px; }
+  .sq-pr-opt{ display:flex; align-items:center; gap:12px; min-height:58px; padding:10px 12px; border-radius:12px; cursor:pointer; font:inherit; font-size:17px; font-weight:600;
+    text-align:left; color:inherit; background:rgba(255,255,255,.05); border:1px solid rgba(201,162,39,.3); }
+  .sq-pr-opt b{ flex:none; width:38px; height:38px; border-radius:50%; display:grid; place-items:center; background:#ffd75e; color:#122019; font-size:18px; }
+  .sq-pr-opt.ok{ background:#159a55; border-color:#35d67f; color:#fff; }
+  .sq-pr-opt.bad{ background:rgba(255,92,92,.22); border-color:#ff5c5c; }
+  .sq-pr-exp{ margin-top:10px; padding:10px 12px; border-radius:12px; background:rgba(255,255,255,.06); line-height:1.5; }
+  .sq-pr-foot{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+  .sq-pr-close{ background:none; border:0; color:inherit; text-decoration:underline; cursor:pointer; font:inherit; min-height:44px; }
 </style>
 
 <script>
@@ -321,5 +363,79 @@
     item.classList.add('sq-rv-open');
     item.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+</script>
+<script>
+/* 2026-12-08 (user "sab karo"): practice the wrong ones (nothing saved) + result card picture for WhatsApp */
+(function(){
+  var pd = document.getElementById('sq-practice-data'), btn = document.getElementById('sqPracticeBtn');
+  if (pd && btn) {
+    var Q = JSON.parse(pd.textContent), S = JSON.parse(document.getElementById('sq-practice-strings').textContent);
+    var box = document.getElementById('sqPractice'), i = 0, right = 0, done = false;
+    var $ = function(id){ return document.getElementById(id); };
+    function esc(s){ var d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+    function show(){
+      done = false; var q = Q[i];
+      $('sqPrTitle').textContent = S.practice_title; $('sqPrCount').textContent = (i + 1) + ' / ' + Q.length;
+      $('sqPrQ').textContent = q.text; $('sqPrExp').hidden = true; $('sqPrNext').hidden = true;
+      $('sqPrOpts').innerHTML = q.options.map(function(o, k){ return '<button type="button" class="sq-pr-opt" data-k="' + k + '"><b>' + (k + 1) + '</b>' + esc(o) + '</button>'; }).join('');
+      [].forEach.call($('sqPrOpts').children, function(b){ b.addEventListener('click', function(){
+        if (done) return; done = true; var k = +b.getAttribute('data-k');
+        $('sqPrOpts').children[q.correct].classList.add('ok');
+        if (k === q.correct) right++; else b.classList.add('bad');
+        var e = $('sqPrExp'); e.innerHTML = '<b>' + esc(k === q.correct ? S.correct_answer_exclaim : S.correct_answer_prefix + q.options[q.correct]) + '</b>' + (q.explanation ? '<br>' + esc(q.explanation) : ''); e.hidden = false;
+        var n = $('sqPrNext'); n.hidden = false; n.textContent = i < Q.length - 1 ? S.next : S.view_results;
+      }); });
+    }
+    function finish(){
+      $('sqPrQ').textContent = S.practice_done.replace('{n}', right).replace('{t}', Q.length);
+      $('sqPrOpts').innerHTML = ''; $('sqPrExp').hidden = true; $('sqPrCount').textContent = '';
+      var n = $('sqPrNext'); n.textContent = S.practice_again; n.hidden = false; i = Q.length;
+    }
+    $('sqPrNext').addEventListener('click', function(){ if (i >= Q.length) { i = 0; right = 0; show(); return; } i++; if (i < Q.length) show(); else finish(); });
+    $('sqPrClose').textContent = S.close;
+    $('sqPrClose').addEventListener('click', function(){ box.hidden = true; btn.hidden = false; });
+    btn.addEventListener('click', function(){ i = 0; right = 0; box.hidden = false; btn.hidden = true; show(); box.scrollIntoView({behavior: 'smooth', block: 'start'}); });
+  }
+
+  var cd = document.getElementById('sq-card-data'), cb = document.getElementById('sqCardBtn');
+  if (!cd || !cb) return;
+  var C = JSON.parse(cd.textContent), PS = {};
+  try { PS = JSON.parse(document.getElementById('sq-practice-strings').textContent); } catch (e) {}
+  if (!PS.card_score) { cb.style.display = 'none'; return; }
+  function wrap(ctx, text, x, y, maxW, lh, maxLines){
+    var words = String(text).split(' '), line = '', lines = [];
+    words.forEach(function(w){ var t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t; });
+    if (line) lines.push(line); lines = lines.slice(0, maxLines);
+    lines.forEach(function(l, k){ ctx.fillText(l, x, y + k * lh); }); return y + lines.length * lh;
+  }
+  function draw(){
+    var W = 1080, H = 1080, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1d3227'); g.addColorStop(1, '#0f1d16'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.fillStyle = C.color; x.fillRect(0, 0, W, 16); x.fillRect(0, H - 16, W, 16);
+    x.textAlign = 'center'; x.fillStyle = '#ffd75e'; x.font = '600 46px Georgia, serif'; x.fillText('Sahyog Setu', W / 2, 110);
+    if (C.programme) { x.fillStyle = C.color; x.font = '600 30px sans-serif'; wrap(x, C.programme, W / 2, 165, 900, 38, 2); }
+    x.fillStyle = '#f4efe1'; x.font = '700 54px sans-serif'; wrap(x, C.title, W / 2, 300, 920, 66, 3);
+    x.beginPath(); x.arc(W / 2, 600, 150, 0, Math.PI * 2); x.fillStyle = 'rgba(255,215,94,.12)'; x.fill();
+    x.lineWidth = 12; x.strokeStyle = C.color; x.stroke();
+    x.fillStyle = '#ffd75e'; x.font = '700 110px sans-serif'; x.fillText(C.pct + '%', W / 2, 635);
+    x.fillStyle = '#adc2b1'; x.font = '600 34px sans-serif'; x.fillText(PS.card_score + (C.passed ? '  ·  ' + PS.card_passed : ''), W / 2, 820);
+    x.fillStyle = '#f4efe1'; x.font = '600 36px sans-serif'; x.fillText(PS.card_cta, W / 2, 920);
+    x.fillStyle = '#ffd75e'; x.font = '700 38px sans-serif'; x.fillText(C.url, W / 2, 975);
+    return c;
+  }
+  cb.addEventListener('click', function(){
+    var c = draw(), text = PS.card_share_text.replace('{p}', C.pct).replace('{q}', C.title) + ' https://' + C.url + '?src=whatsapp';
+    c.toBlob(function(blob){
+      var file = null; try { file = new File([blob], 'sahyog-quiz-result.png', {type: 'image/png'}); } catch (e) {}
+      if (file && navigator.canShare && navigator.canShare({files: [file]})) {
+        navigator.share({files: [file], text: text}).catch(function(){});
+        return;
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sahyog-quiz-result.png';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(text), '_blank'); }, 600);
+    }, 'image/png');
+  });
+})();
 </script>
 {% endblock %}
