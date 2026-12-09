@@ -496,7 +496,9 @@ def state_photo_credits(request):
 MERGED_SCHEMES = {2059: 2632, 3310: 2632,
                   # 2026-11-25 (user "karo"): old hand-entered copies of schemes that were later added again with
                   # fuller text -- PM-JAY, PM Vishwakarma, NPS Traders, ADIP, National Youth Corps, Mumkin, Ladakh IGSSS x3
-                  25: 3726, 22: 3581, 12: 2264, 54: 4240, 56: 906, 97: 410, 92: 474, 93: 1159, 94: 1872}
+                  25: 3726, 22: 3581, 12: 2264, 54: 4240, 56: 906, 97: 410, 92: 474, 93: 1159, 94: 1872,
+                  # 2026-12-09: Uttarakhand MSY + MSY (Nano) merged into MSY 2.0 (kept as #755)
+                  49: 755, 2768: 755}
 
 
 def scheme_finder(request):

@@ -68,7 +68,7 @@ def build_fields(slug):
             for r in (content.get("references") or []) if r.get("url")]
     links = "".join(refs) or (f'<p><a href="https://www.myscheme.gov.in/schemes/{slug}" target="_blank">'
                                f'View Official Scheme Details (Government of India)</a></p>')
-    return {'title': basic.get('schemeName') or '', 'description': description, 'eligibility': eligibility,
+    return {'_close': basic.get('schemeCloseDate') or '', 'title': basic.get('schemeName') or '', 'description': description, 'eligibility': eligibility,
             'required_documents': documents, 'mode_of_application': mode, 'web_links': links}
 
 
@@ -87,6 +87,7 @@ class Command(BaseCommand):
         if o['limit']:
             qs = qs[:o['limit']]
         pending, gone, same, errors, started = [], [], 0, 0, time.time()
+        closes = []   # 2026-12-09: official myScheme close dates, used by check_closed_schemes
         try:
             with open(os.path.join(STATE_DIR, 'ignored.json'), encoding='utf-8') as f:
                 ignored = json.load(f)
@@ -104,6 +105,8 @@ class Command(BaseCommand):
             except Exception:
                 errors += 1
                 continue
+            if new.get('_close'):
+                closes.append({'id': s.id, 'slug': s.myscheme_slug, 'close': new['_close']})
             ign = ignored.get(str(s.id), {})
             changed = {f: new[f] for f in FIELDS if new.get(f) and _norm(new[f]) != _norm(getattr(s, f, ''))
                        and ign.get(f) != _hash(new[f])}       # an admin already said "ignore" to exactly this text
@@ -113,7 +116,7 @@ class Command(BaseCommand):
             else:
                 same += 1
         out = {'checked_at': int(time.time()), 'seconds': int(time.time() - started), 'same': same,
-               'errors': errors, 'pending': pending, 'gone': gone}
+               'errors': errors, 'pending': pending, 'gone': gone, 'closes': closes}
         path = os.path.join(STATE_DIR, 'pending.json')
         tmp = path + '.tmp'
         with open(tmp, 'w', encoding='utf-8') as f:

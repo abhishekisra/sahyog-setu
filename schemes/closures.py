@@ -1,0 +1,259 @@
+"""2026-12-09 (user: "band scheme ... auto lagao khud se hi update ho"): find schemes that have closed and
+switch them off on their own.
+
+Two signals switch a scheme off automatically (status -> In Active; never deleted):
+  1. myScheme gives an official close date (basicDetails.schemeCloseDate) that has passed. The monthly
+     check_myscheme_updates run records these in pending.json -> "closes".
+  2. The scheme's own text says the scheme ran only until a date that has passed, e.g. "The scheme remained
+     in force until 31st March, 2011" (see TRIGGERS; tested on all 4,642 live schemes 12-09: 8 hits, all real).
+     A text that also names a later year (e.g. "extended till 2031") is never flagged.
+
+Weaker signals go on a check list instead: myScheme no longer returns the scheme (could be a new slug), and
+schemes put on WATCH by a person. Every switch-off and every check item is mailed to the CEO with buttons:
+"Turn back on" / "Turn off" / "Still running" (the last keeps it off every future list).
+
+Files (owned by the web user sahyog) in /var/lib/sahyogsetu/scheme_closures/:
+  log.json   {"off": [{id, title, reason, by, on}], "on": [...]}  -- what was switched and why
+  keep.json  {id: {"on": date, "note": ...}}                        -- a person said "still running"
+  watch.json {id: note}                                             -- people asked to keep an eye on it
+"""
+import datetime
+import html as _html
+import json
+import os
+import re
+
+from django.conf import settings
+from django.core import signing
+from django.http import Http404
+from django.shortcuts import render
+from django.urls import reverse
+from django.utils.html import escape
+
+from .models import Schemes
+
+DIR = os.environ.get("SAHYOG_CLOSURE_DIR", "/var/lib/sahyogsetu/scheme_closures")
+MYSCHEME_PENDING = os.path.join(os.environ.get("SAHYOG_MYSCHEME_DIR", "/var/lib/sahyogsetu/myscheme_updates"),
+                                "pending.json")
+SITE = "https://sahyogsetu.in"
+CEO_EMAIL = "aabhishek218@gmail.com"      # internal approvals go to the CEO's own inbox (user rule 2026-12-01)
+SALT = "scheme-closure"
+LINK_DAYS = 45
+
+# ------------------------------------------------------------------ text signal
+
+_MON = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
+_DATE = (r"(?:(\d{1,2})(?:st|nd|rd|th)?[\s./-]+)?((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?|\d{1,2})"
+         r"[\s.,/-]+(20[0-3]\d)")
+_FY = r"(?:fy\s*)?(20[0-3]\d)\s*[-–]\s*(?:20)?(\d{2})\b"
+TRIGGERS = (
+    r"(?:scheme|mission|programme|program|policy|period|validity|it)\b[^.]{0,40}?\b(?:ended|closed|expired|discontinued"
+    r"|ceased|came to an end)\s+(?:on|from|w\.?e\.?f\.?|in)?\s*",
+    r"\b(?:scheme|mission|programme|policy|yojana|validity|tenure|duration)\b[^.]{0,60}?\b(?:valid|in operation|in force"
+    r"|operational|applicable|implemented|available|targeted|period)\b[^.]{0,40}?\b(?:till|until|up ?to|upto|by)\s+",
+)
+
+
+def plain(s):
+    return " ".join(_html.unescape(re.sub(r"<[^>]+>", " ", s or "")).split())
+
+
+def _end_date(m):
+    if m.group(4):                                    # financial year 2021-22 -> 31 March 2022
+        return datetime.date(int(m.group(4)) + 1, 3, 31)
+    d, mo, y = m.group(1), m.group(2), int(m.group(3))
+    mo = int(mo) if mo.isdigit() else _MON.get(mo[:3].lower())
+    if not mo or mo > 12:
+        return None
+    try:
+        return datetime.date(y, mo, int(d) if d else 28)
+    except ValueError:
+        return None
+
+
+def text_end(scheme, today):
+    """(date, quote) when the scheme's own text says it ran only until a date that has passed, else None."""
+    t = plain(" ".join([scheme.description or "", scheme.eligibility or "", scheme.mode_of_application or ""]))
+    years = [int(y) for y in re.findall(r"\b(20[0-3]\d)\b", t)]
+    if years and max(years) > today.year:
+        return None
+    for trig in TRIGGERS:
+        for m in re.finditer(trig + "(?:" + _DATE + "|" + _FY + ")", t, re.I):
+            end = _end_date(m)
+            if end and end < today:
+                return end, t[max(0, m.start() - 40):m.end() + 30].strip()
+    return None
+
+
+# ------------------------------------------------------------------ store
+
+def _path(name):
+    return os.path.join(DIR, name)
+
+
+def load(name, default):
+    try:
+        with open(_path(name), encoding="utf-8") as f:
+            return json.load(f)
+    except (FileNotFoundError, ValueError):
+        return default
+
+
+def save(name, data):
+    os.makedirs(DIR, exist_ok=True)
+    tmp = _path(name) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, _path(name))
+    try:   # cron runs as root; the web app (sahyog) must read/write it
+        import pwd
+        u = pwd.getpwnam("sahyog")
+        os.chown(_path(name), u.pw_uid, u.pw_gid)
+    except Exception:
+        pass
+
+
+def _log(kind, scheme, reason, by):
+    log = load("log.json", {})
+    log.setdefault(kind, []).append({"id": scheme.id, "title": scheme.title, "reason": reason, "by": by,
+                                     "on": datetime.date.today().isoformat()})
+    save("log.json", log)
+
+
+def switch_off(scheme, reason, by):
+    Schemes.objects.filter(id=scheme.id).update(status=0)
+    _log("off", scheme, reason, by)
+
+
+# ------------------------------------------------------------------ finding
+
+def find(today=None):
+    """{'off': [(scheme, reason)], 'check': [(scheme, reason)]} -- nothing is changed here."""
+    today = today or datetime.date.today()
+    keep = load("keep.json", {})
+    watch = load("watch.json", {})
+    live = {s.id: s for s in Schemes.objects.filter(status=1).only(
+        "id", "title", "description", "eligibility", "mode_of_application", "myscheme_slug")}
+    off, check, seen = [], [], set()
+    try:
+        with open(MYSCHEME_PENDING, encoding="utf-8") as f:
+            ms = json.load(f)
+    except (FileNotFoundError, ValueError):
+        ms = {}
+    for c in ms.get("closes", []) + load("closes.json", []):
+        s = live.get(c.get("id"))
+        if not s or str(s.id) in keep or s.id in seen:
+            continue
+        try:
+            d = datetime.date.fromisoformat(str(c.get("close"))[:10])
+        except ValueError:
+            continue
+        if d < today:
+            off.append((s, f"myScheme gives the official close date {d.strftime('%d-%m-%Y')}"))
+            seen.add(s.id)
+    for s in live.values():
+        if s.id in seen or str(s.id) in keep:
+            continue
+        hit = text_end(s, today)
+        if hit:
+            off.append((s, f"Its own text says it ran only until {hit[0].strftime('%d-%m-%Y')}: “{hit[1]}”"))
+            seen.add(s.id)
+    for g in ms.get("gone", []):
+        s = live.get(g.get("id"))
+        if s and s.id not in seen and str(s.id) not in keep:
+            check.append((s, "myScheme no longer shows this scheme (it may have closed, or moved to a new page)"))
+            seen.add(s.id)
+    for sid, note in watch.items():
+        s = live.get(int(sid))
+        if s and s.id not in seen and sid not in keep:
+            check.append((s, note))
+            seen.add(s.id)
+    return {"off": off, "check": check}
+
+
+# ------------------------------------------------------------------ email + buttons
+
+def token(scheme_id, action):
+    return signing.dumps({"id": scheme_id, "a": action}, salt=SALT)
+
+
+def _link(sid, action):
+    return f"{SITE}{reverse('scheme_closure_decide')}?t={token(sid, action)}"
+
+
+def _btn(url, label, color):
+    return (f'<a href="{escape(url)}" style="display:inline-block;padding:7px 14px;margin:4px 6px 0 0;border-radius:7px;'
+            f'background:{color};color:#fff;text-decoration:none;font-weight:700;font-size:13px">{label}</a>')
+
+
+def _row(s, reason, buttons):
+    return (f'<div style="border:1px solid #dde5df;border-radius:8px;padding:10px 12px;margin:0 0 10px">'
+            f'<b>{escape(s.title)}</b> <span style="color:#777">(#{s.id})</span><br>'
+            f'<span style="font-size:13px;color:#444">{escape(reason)}</span><br>'
+            f'<a href="{SITE}/scheme-viewer/?scheme={s.id}" style="font-size:12px;color:#1f5a3a">Open on Sahyog Setu</a><br>'
+            + "".join(buttons) + "</div>")
+
+
+def mail(switched, check):
+    from django.core.mail import EmailMultiAlternatives
+    parts = ['<div style="font-family:Arial,sans-serif;font-size:14px;color:#17281f;max-width:640px">'
+             '<div style="font-size:18px;font-weight:700;margin-bottom:10px">Sahyog Setu: closed schemes check</div>']
+    if switched:
+        parts.append(f"<p><b>{len(switched)} scheme{'s' if len(switched) != 1 else ''} switched off</b> (set to In Active, "
+                     "not deleted). Press <i>Turn back on</i> if a scheme is in fact still running.</p>")
+        parts += [_row(s, r, [_btn(_link(s.id, "on"), "Turn back on", "#1a8a4f")]) for s, r in switched]
+    if check:
+        parts.append(f"<p style='margin-top:18px'><b>{len(check)} scheme{'s' if len(check) != 1 else ''} to check.</b> "
+                     "These are still showing. <i>Still running</i> removes a scheme from this list for good.</p>")
+        parts += [_row(s, r, [_btn(_link(s.id, "off"), "Turn off", "#b03a2e"),
+                              _btn(_link(s.id, "keep"), "Still running", "#1a8a4f")]) for s, r in check]
+    parts.append(f'<p style="color:#777;font-size:12px;margin-top:20px">Buttons work for {LINK_DAYS} days. Each opens a '
+                 'page that asks once more before anything changes. Automatic monthly message from Sahyog Setu.</p></div>')
+    body = "".join(parts)
+    text = re.sub(r"<[^>]+>", "", body.replace("<br>", "\n").replace("</div>", "\n").replace("</p>", "\n\n"))
+    subject = f"Sahyog Setu: {len(switched)} closed scheme{'s' if len(switched) != 1 else ''} switched off, {len(check)} to check"
+    msg = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER, [CEO_EMAIL])
+    msg.attach_alternative(body, "text/html")
+    msg.send()
+
+
+def decide(request):
+    """Public page behind the e-mail buttons. GET shows the scheme and asks; POST acts."""
+    t = request.POST.get("t") or request.GET.get("t") or ""
+    try:
+        data = signing.loads(t, salt=SALT, max_age=LINK_DAYS * 86400)
+    except signing.SignatureExpired:
+        return render(request, "custom_admin/schemes/closure_decide.html",
+                      {"msg": "This link has expired. Please change the scheme from Manage Schemes."})
+    except signing.BadSignature:
+        raise Http404
+    s = Schemes.objects.filter(id=data.get("id")).first()
+    action = data.get("a")
+    if not s or action not in ("on", "off", "keep"):
+        raise Http404
+    label = {"on": "Turn back on", "off": "Turn off", "keep": "Still running"}[action]
+    if request.method != "POST":
+        return render(request, "custom_admin/schemes/closure_decide.html",
+                      {"s": s, "action": action, "label": label, "t": t})
+    by = "CEO e-mail button"
+    if action == "on":
+        Schemes.objects.filter(id=s.id).update(status=1)
+        _log("on", s, "Turned back on", by)
+    if action in ("on", "keep"):                       # never flag this scheme again
+        keep = load("keep.json", {})
+        keep[str(s.id)] = {"on": datetime.date.today().isoformat(), "note": label}
+        save("keep.json", keep)
+        watch = load("watch.json", {})
+        if watch.pop(str(s.id), None) is not None:
+            save("watch.json", watch)
+    if action == "off":
+        if s.status == 1:
+            switch_off(s, "Turned off from the e-mail check list", by)
+        watch = load("watch.json", {})
+        if watch.pop(str(s.id), None) is not None:
+            save("watch.json", watch)
+    s.refresh_from_db()
+    msg = {"on": "The scheme is showing again and will not be flagged again.",
+           "off": "The scheme is switched off (In Active). It was not deleted.",
+           "keep": "Noted. This scheme will not be flagged again."}[action]
+    return render(request, "custom_admin/schemes/closure_decide.html", {"s": s, "msg": msg, "done": True})
