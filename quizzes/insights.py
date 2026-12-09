@@ -572,6 +572,55 @@ def trainer_scorecard(date_from=None, date_to=None):
     return {"from": str(date_from), "to": str(date_to or timezone.localdate()), "rows": rows}
 
 
+def champion_stats(quiz_id=None):
+    """2026-12-09: Jaagruk Champion -- how many play, how high they climb, and the questions that put most
+    players out (a sign of a weak point to teach). Participants only (staff left out). Group shows in
+    Champion style are counted separately."""
+    from .models import GroupQuizShow
+    qs = QuizAttempt.all_objects.filter(kind=QuizAttempt.KIND_CHAMP, user__is_staff=False, completed_at__isnull=False)
+    if quiz_id:
+        qs = qs.filter(quiz_id=quiz_id)
+    rows = list(qs.values("id", "user_id", "quiz_id", "quiz__title", "score", "extra"))
+    ended = defaultdict(int)
+    steps = [0] * 13
+    for r in rows:
+        ended[(r["extra"] or {}).get("ended") or "abandoned"] += 1
+        steps[min(max(int(r["score"] or 0), 0), 12)] += 1
+    played = [r for r in rows if (r["extra"] or {}).get("ended") != "abandoned"]
+    by_quiz = defaultdict(lambda: [0, 0])
+    for r in played:
+        by_quiz[r["quiz__title"]][0] += 1
+        by_quiz[r["quiz__title"]][1] += int(r["score"] or 0)
+    # questions that ended the game: the wrong answer in a champ attempt that ended "wrong"
+    out_ids = [r["id"] for r in rows if (r["extra"] or {}).get("ended") == "wrong"]
+    out_q = defaultdict(int)
+    for i in range(0, len(out_ids), 2000):
+        for qid in QuestionResponse.objects.filter(attempt_id__in=out_ids[i:i + 2000], is_correct=False,
+                                                   question__isnull=False).values_list("question_id", flat=True):
+            out_q[qid] += 1
+    top = sorted(out_q.items(), key=lambda x: -x[1])[:5]
+    qmap = {q.id: q for q in Questions.objects.filter(id__in=[k for k, _ in top]).select_related("quiz")}
+    shows = GroupQuizShow.objects.filter(config__mode="champ", finished_at__isnull=False)
+    if quiz_id:
+        shows = shows.filter(quiz_id=quiz_id)
+    n = len(played)
+    return {
+        "plays": n, "players": len({r["user_id"] for r in played}),
+        "won": ended["won"], "stopped": ended["stop"], "out": ended["wrong"],
+        "avg_step": round(sum(int(r["score"] or 0) for r in played) / n, 1) if n else 0,
+        "safe1_pct": _pct(sum(1 for r in played if (r["score"] or 0) >= 4), n),
+        "safe2_pct": _pct(sum(1 for r in played if (r["score"] or 0) >= 8), n),
+        "steps": [{"step": i, "n": steps[i]} for i in range(13)],
+        "by_quiz": sorted(({"quiz": k, "plays": v[0], "avg_step": round(v[1] / v[0], 1)} for k, v in by_quiz.items()),
+                          key=lambda x: -x["plays"])[:10],
+        "out_questions": [{"text": qmap[k].question[:160] if k in qmap else "", "quiz": qmap[k].quiz.title if k in qmap else "",
+                           "topic": (qmap[k].topic or "Other") if k in qmap else "", "level": qmap[k].difficulty if k in qmap else "",
+                           "players_out": c} for k, c in top if k in qmap],
+        "group_shows": shows.count(),
+        "group_people": sum(int(g.get("members") or 0) for sh in shows.only("groups") for g in (sh.groups or [])),
+    }
+
+
 def mis_summary():
     """Compact JSON for the ULF MIS (CEO + CDO report). Topic names and counts only, no personal data."""
     o = overview()
@@ -594,6 +643,7 @@ def mis_summary():
         "proposal_points": o["proposal_points"],
         "alerts": o["alerts"],
         "dropoff": dropoff(),
+        "champion": champion_stats(),
         "question_checks": o["question_checks"][:10],
         "thin_topics": o["thin_topics"],
         "scorecard": trainer_scorecard(),
@@ -642,7 +692,7 @@ def insights_page(request):
                         r["worst"]["text"], r["worst"]["top_wrong"], r["worst"]["right"], r["action"]])
         return resp
     return render(request, "custom_admin/quizzes/quiz_insights.html", {
-        "o": o, "drop": dropoff(qid), "f": {"quiz": qid, "from": request.GET.get("from", ""), "to": request.GET.get("to", "")},
+        "o": o, "drop": dropoff(qid), "champ": champion_stats(qid), "f": {"quiz": qid, "from": request.GET.get("from", ""), "to": request.GET.get("to", "")},
         "weak_below": WEAK_BELOW, "revise_below": REVISE_BELOW, "min_answers": MIN_ANSWERS,
         "query": request.GET.urlencode(),
     })

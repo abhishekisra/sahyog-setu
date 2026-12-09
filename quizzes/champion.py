@@ -40,6 +40,7 @@ CARD_SALT = "champ-card"
 
 S = {
     "en": {
+        "share": "Share on WhatsApp", "share_text": "I won {p} Gyan Ank in Jaagruk Champion on Sahyog Setu ({q}). Can you climb higher? Play here:", "sound": "Sound",
         "read": "Read aloud",
         "title": "Jaagruk Champion", "tag": "Climb 12 steps of knowledge. Every right answer takes you one step up.",
         "step": "Step", "of": "of", "points": "Gyan Ank", "safe": "Safe step", "now": "Points now",
@@ -56,6 +57,7 @@ S = {
         "safe_kept": "Your safe-step points are kept.", "loading": "Please wait…", "error": "Something went wrong. Please try again.",
     },
     "hi": {
+        "share": "WhatsApp पर भेजें", "share_text": "मैंने सहयोग सेतु पर जागरूक चैंपियन ({q}) में {p} ज्ञान अंक जीते। क्या आप मुझसे ऊपर जा सकते हैं? यहाँ खेलें:", "sound": "आवाज़",
         "read": "पढ़कर सुनाएँ",
         "title": "जागरूक चैंपियन", "tag": "ज्ञान की 12 सीढ़ियाँ चढ़ें। हर सही जवाब आपको एक सीढ़ी ऊपर ले जाता है।",
         "step": "सीढ़ी", "of": "/", "points": "ज्ञान अंक", "safe": "सुरक्षित पड़ाव", "now": "अभी के अंक",
@@ -72,6 +74,7 @@ S = {
         "safe_kept": "आपके सुरक्षित पड़ाव के अंक पक्के हैं।", "loading": "कृपया रुकें…", "error": "कुछ गड़बड़ हुई। फिर से कोशिश करें।",
     },
     "ta": {
+        "share": "WhatsApp-ல் பகிர்", "share_text": "சஹயோக் சேதுவில் விழிப்புணர்வு சாம்பியன் ({q}) விளையாட்டில் {p} அறிவு மதிப்பெண் வென்றேன். நீங்கள் இன்னும் மேலே ஏற முடியுமா? இங்கே விளையாடுங்கள்:", "sound": "ஒலி",
         "read": "வாசித்துக் காட்டு",
         "title": "விழிப்புணர்வு சாம்பியன்", "tag": "அறிவின் 12 படிகளில் ஏறுங்கள். ஒவ்வொரு சரியான பதிலும் உங்களை ஒரு படி மேலே கொண்டு செல்லும்.",
         "step": "படி", "of": "/", "points": "அறிவு மதிப்பெண்", "safe": "பாதுகாப்பான படி", "now": "இப்போதைய மதிப்பெண்",
@@ -88,6 +91,7 @@ S = {
         "safe_kept": "உங்கள் பாதுகாப்பான படி மதிப்பெண் உங்களிடமே உள்ளது.", "loading": "காத்திருக்கவும்…", "error": "ஏதோ தவறு நடந்தது. மீண்டும் முயலவும்.",
     },
     "te": {
+        "share": "WhatsAppలో పంపండి", "share_text": "సహయోగ్ సేతులో జాగృత ఛాంపియన్ ({q})లో నేను {p} జ్ఞాన పాయింట్లు గెలిచాను. మీరు ఇంకా పైకి ఎక్కగలరా? ఇక్కడ ఆడండి:", "sound": "శబ్దం",
         "read": "చదివి వినిపించు",
         "title": "జాగృత ఛాంపియన్", "tag": "జ్ఞానపు 12 మెట్లు ఎక్కండి. ప్రతి సరైన జవాబు మిమ్మల్ని ఒక మెట్టు పైకి తీసుకెళ్తుంది.",
         "step": "మెట్టు", "of": "/", "points": "జ్ఞాన పాయింట్లు", "safe": "సురక్షిత మెట్టు", "now": "ఇప్పటి పాయింట్లు",
@@ -104,6 +108,7 @@ S = {
         "safe_kept": "మీ సురక్షిత మెట్టు పాయింట్లు మీకే ఉంటాయి.", "loading": "దయచేసి వేచి ఉండండి…", "error": "ఏదో పొరపాటు జరిగింది. మళ్ళీ ప్రయత్నించండి.",
     },
     "gu": {
+        "share": "WhatsApp પર મોકલો", "share_text": "મેં સહયોગ સેતુ પર જાગૃત ચેમ્પિયન ({q})માં {p} જ્ઞાન અંક જીત્યા. શું તમે મારાથી ઉપર જઈ શકો? અહીં રમો:", "sound": "અવાજ",
         "read": "વાંચીને સંભળાવો",
         "title": "જાગૃત ચેમ્પિયન", "tag": "જ્ઞાનની 12 સીડી ચઢો. દરેક સાચો જવાબ તમને એક સીડી ઉપર લઈ જાય છે.",
         "step": "સીડી", "of": "/", "points": "જ્ઞાન અંક", "safe": "સુરક્ષિત પડાવ", "now": "હાલના અંક",
@@ -120,6 +125,7 @@ S = {
         "safe_kept": "તમારા સુરક્ષિત પડાવના અંક પાકા છે.", "loading": "કૃપા કરી રાહ જુઓ…", "error": "કંઈક ખોટું થયું. ફરી પ્રયાસ કરો.",
     },
     "mr": {
+        "share": "WhatsApp वर पाठवा", "share_text": "मी सहयोग सेतूवर जागरूक चॅम्पियन ({q}) मध्ये {p} ज्ञान गुण जिंकले. तुम्ही माझ्यापेक्षा वर जाऊ शकता का? इथे खेळा:", "sound": "आवाज",
         "read": "वाचून दाखवा",
         "title": "जागरूक चॅम्पियन", "tag": "ज्ञानाच्या 12 पायऱ्या चढा. प्रत्येक बरोबर उत्तर तुम्हाला एक पायरी वर नेते.",
         "step": "पायरी", "of": "/", "points": "ज्ञान गुण", "safe": "सुरक्षित टप्पा", "now": "सध्याचे गुण",
@@ -143,6 +149,8 @@ def strings(lang):
     from .views import quiz_ui_strings          # read-aloud words shared with the quiz page
     ui = quiz_ui_strings(lang)
     out.update({k: ui.get(k, "") for k in ("option_word", "tts_offer", "tts_yes", "tts_no")})
+    from .daily import strings as daily_strings
+    out["daily"] = daily_strings(lang)["title"]
     return out
 
 

@@ -35,14 +35,14 @@
       <ul class="sqb-topics" aria-label="प्रश्नोत्तरी के विषय">
         <li>सरकारी योजनाएँ</li><li>स्वयं सहायता समूह</li><li>उद्यमिता</li><li>साइबर सुरक्षा</li><li class="sqb-more">और भी</li>
       </ul>
-      <div class="sqb-actions"><a class="sqb-btn" href="#sqzQuizList">प्रश्नोत्तरी शुरू करें</a></div>
+      <div class="sqb-actions"><a class="sqb-btn" href="#sqzQuizList">प्रश्नोत्तरी शुरू करें</a> <a class="sqb-btn sqb-daily" href="/quiz/daily/?lang=hi">🏆 आज का सवाल</a></div>
       {% else %}
       <h2 id="sqb-title">Test what you know, learn something new</h2>
       <p>Short quizzes that turn government schemes, self-help groups and livelihood skills into easy practice. Play, check your score, and pick up something useful each time.</p>
       <ul class="sqb-topics" aria-label="Quiz topics">
         <li>Government schemes</li><li>Self-help groups</li><li>Entrepreneurship</li><li>Cyber safety</li><li class="sqb-more">and more</li>
       </ul>
-      <div class="sqb-actions"><a class="sqb-btn" href="#sqzQuizList">Start quiz</a></div>
+      <div class="sqb-actions"><a class="sqb-btn" href="#sqzQuizList">Start quiz</a> <a class="sqb-btn sqb-daily" href="/quiz/daily/?lang={{ lang|default:'en' }}">🏆 Today's question</a></div>
       {% endif %}
     </div>
     <div class="sqb-stage" aria-hidden="true">
@@ -246,6 +246,7 @@
   .sqz-footer b{ color:var(--gold-hi); }
 
   #sqzWrap :focus-visible{ outline:3px solid var(--gold-hi); outline-offset:2px; }
+  .sqb-daily{background:transparent!important;border:2px solid #c9a227!important;color:inherit!important;margin-left:6px}
 </style>
 <style>
   /* Quiz banner (2026-11-05), scoped .sqb-* */

@@ -477,11 +477,22 @@ def _champ_act(show, action, body):
         rows = (QuestionResponse.objects.filter(question_id=q.id).exclude(selected_option="")
                 .values("selected_option").annotate(c=Count("id")))
         counts = {int(r["selected_option"]): r["c"] for r in rows if str(r["selected_option"]).isdigit()}
+        source = "earlier"
+        # 2026-12-09: the host may type how many hands went up for A-D in the hall; that wins over earlier answers
+        hands = body.get("hands")
+        if isinstance(hands, list) and len(hands) == 4:
+            try:
+                hc = [max(0, min(int(x or 0), 1000)) for x in hands]
+            except (TypeError, ValueError):
+                return JsonResponse({"ok": False, "error": "Enter numbers only."}, status=400)
+            if sum(hc):
+                counts, source = {k: hc[k - 1] for k in (1, 2, 3, 4) if k not in st.get("hidden", [])}, "hall"
         total = sum(counts.values())
-        if total < POLL_MIN:
+        if source == "earlier" and total < POLL_MIN:
             extra["poll_few"] = True                           # help not used up
         else:
-            st["poll"] = {"pct": {str(k): round(counts.get(k, 0) * 100 / total) for k in (1, 2, 3, 4)}, "n": total}
+            st["poll"] = {"pct": {str(k): round(counts.get(k, 0) * 100 / total) for k in (1, 2, 3, 4)}, "n": total,
+                          "source": source}
             used.append("poll")
     elif action == "swap" and st["phase"] == "ask" and "swap" not in used:
         res = st.get("reserve", {})

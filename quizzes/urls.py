@@ -7,6 +7,7 @@ from . import insights
 from . import sessions
 from . import share_image
 from . import champion
+from . import daily
 
 urlpatterns = [
     path('quizzes/', views.QuizListView.as_view(), name='quiz_list'),
@@ -88,6 +89,8 @@ urlpatterns = [
     path('quiz/<slug:slug>/share.png', share_image.quiz_share_image, name='quiz_share_image'),
     # 2026-12-09 Jaagruk Champion ladder game
     path('quiz/<slug:slug>/champion/', champion.champion_page, name='champion_page'),
+    path('quiz/daily/', daily.daily_page, name='daily_question'),
+    path('quiz/daily/answer/', daily.daily_answer, name='daily_answer'),
     path('quiz/<int:quiz_id>/champion/act/', champion.champion_act, name='champion_act'),
     path('quiz/champion-card/<str:token>.png', champion.champion_card, name='champion_card'),
     path('quiz/sitemap.xml', share_image.sitemap_quizzes, name='sitemap_quizzes'),

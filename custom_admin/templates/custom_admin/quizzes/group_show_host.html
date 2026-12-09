@@ -53,6 +53,9 @@
   .team{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:17px}
   .team.now{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(255,215,94,.25) inset}
   .team b{font-size:20px;color:var(--gold-hi)}
+  .hall{margin:10px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-size:15px}
+  .hall-row{display:flex;gap:12px;margin:10px 0;flex-wrap:wrap}.hall-row label{font-weight:700}
+  .hall-row input{width:74px;font-size:18px;padding:6px;border-radius:8px;border:1px solid var(--line);background:#0f1f17;color:inherit;margin-left:4px}
   .team.out{opacity:.55}.team small{display:block;font-size:12px;color:var(--soft)}
   .rung.safe span:first-child::after{content:" 🛡"}
   .opt .pc{margin-left:auto;font-weight:800;color:var(--gold-hi)}
@@ -111,6 +114,13 @@
     <img class="gimg" id="gimg" alt="" hidden>
     <div class="opts" id="opts"></div>
     <div class="result" id="result"></div>
+    <div class="hall" id="hall" hidden>
+      <b>Hall's choice:</b> ask everyone in the hall (not the playing group) to raise hands for each option, then type the counts.
+      <div class="hall-row">{% for L in "ABCD" %}<label>{{ L }} <input type="number" min="0" max="1000" inputmode="numeric" class="hand" data-i="{{ forloop.counter0 }}"></label>{% endfor %}</div>
+      <button class="act primary" id="hallGo" type="button">Show the result</button>
+      <button class="act" id="hallEarlier" type="button">Use earlier players' answers instead</button>
+      <button class="act" id="hallX" type="button">Cancel</button>
+    </div>
     <div class="bar">
       <div class="life" id="life">
         <button class="act" id="l5050" type="button">50:50</button>
@@ -221,6 +231,7 @@
     $('l5050').disabled = !lifeOn || !S.lifelines['5050'] || S.question.options.some(function(o){ return o.hidden; });
     $('lpass').disabled = !lifeOn || !S.lifelines.pass;
     $('lpass').hidden = !!CH; $('lpoll').hidden = $('lswap').hidden = $('lstop').hidden = !CH;
+    if (S.phase !== 'ask' || S.poll) $('hall').hidden = true;
     if (CH) {
       $('lpoll').disabled = !lifeOn || !S.lifelines.poll || !!S.poll;
       $('lswap').disabled = !lifeOn || !S.lifelines.swap;
@@ -261,7 +272,7 @@
       .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
       .then(function(x){ if (!x.ok || x.j.ok === false) { $('err').textContent = x.j.error || 'Could not save. Try again.'; return; }
         var oldQ = S && S.question && S.question.id; load(x.j);
-        if (x.j.poll_few) $('err').textContent = 'Too few earlier answers for this question. Ask the hall to raise hands instead. This help is still available.';
+        if (x.j.poll_few) { $('err').textContent = 'Too few earlier players have answered this question. Please count hands in the hall instead. This help is still available.'; $('lpoll').click(); }
         if (autoRead && x.j.question && oldQ && x.j.question.id !== oldQ && x.j.turn === S.turn) readQuestion(); })
       .catch(function(){ $('err').textContent = 'No connection. Check the internet and try again.'; })
       .then(function(){ busy = false; });
@@ -273,7 +284,19 @@
   });
   $('l5050').onclick = function(){ act({action: '5050'}); };
   $('lpass').onclick = function(){ stopTimer(); act({action: 'pass'}); };
-  $('lpoll').onclick = function(){ act({action: 'poll'}); };
+  $('lpoll').onclick = function(){
+    $('hall').hidden = false;
+    [].forEach.call(document.querySelectorAll('.hand'), function(x){
+      x.value = ''; var gone = S.question.options[+x.getAttribute('data-i')].hidden; x.disabled = gone; x.parentNode.style.opacity = gone ? .35 : 1; });
+    var f = document.querySelector('.hand:not(:disabled)'); if (f) f.focus();
+  };
+  $('hallGo').onclick = function(){
+    var h = [].map.call(document.querySelectorAll('.hand'), function(x){ return x.disabled ? 0 : (+x.value || 0); });
+    if (!h.some(Boolean)) { $('err').textContent = 'Type how many hands went up for at least one option.'; return; }
+    $('hall').hidden = true; act({action: 'poll', hands: h});
+  };
+  $('hallEarlier').onclick = function(){ $('hall').hidden = true; act({action: 'poll'}); };
+  $('hallX').onclick = function(){ $('hall').hidden = true; };
   $('lswap').onclick = function(){ stopTimer(); act({action: 'swap'}); };
   $('lstop').onclick = function(){ if (confirm('Stop this group here and keep its points?')) { stopTimer(); stopSpeech(); act({action: 'stop'}); } };
   $('lnone').onclick = function(){ stopTimer(); act({action: S && S.phase === 'bonus' ? 'skip_bonus' : 'timeout'}); };

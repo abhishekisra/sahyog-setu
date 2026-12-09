@@ -246,6 +246,7 @@
           <div class="sq-champ__t">🏆 {{ champ.title }}</div>
           <p>{{ champ.rules }}</p>
           <a href="{% url 'champion_page' quiz.slug %}?lang={{ lang }}" class="sq-btn sq-champ__go">{{ champ.start }} →</a>
+          <p class="sq-champ__grp"><a href="/quiz/daily/?lang={{ lang }}">🏆 {{ champ.daily }} →</a></p>
           {% if quiz.group_enabled %}<p class="sq-champ__grp"><a href="/quiz/group/?quiz={{ quiz.id }}&mode=champ">{% ui "Play as groups on one screen" %} →</a></p>{% endif %}
         </div>
         {% endif %}

@@ -651,3 +651,28 @@ class TrainerSignature(models.Model):
     status = models.CharField(max_length=10, choices=STATUS, default="pending")
     uploaded_at = models.DateTimeField(auto_now=True)
     decided_at = models.DateTimeField(null=True, blank=True)
+
+
+class DailyQuestion(models.Model):
+    """2026-12-09 Jaagruk Champion -- 'Today's question': one question a day for everyone (quizzes/daily.py)."""
+    day = models.DateField(unique=True)
+    question = models.ForeignKey(Questions, on_delete=models.CASCADE, related_name="daily_days")
+
+    def __str__(self):
+        return f"{self.day} · {self.question_id}"
+
+
+class DailyAnswer(models.Model):
+    """One answer per player per day. player = 'u<user id>' when logged in, else a random browser key (cookie
+    sq_pk) -- no name, mobile or IP is kept."""
+    day = models.DateField(db_index=True)
+    question = models.ForeignKey(Questions, on_delete=models.CASCADE, related_name="daily_answers")
+    player = models.CharField(max_length=40)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    choice = models.PositiveSmallIntegerField()
+    is_correct = models.BooleanField(default=False)
+    language = models.CharField(max_length=8, default="en")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["day", "player"], name="daily_one_answer_per_day")]

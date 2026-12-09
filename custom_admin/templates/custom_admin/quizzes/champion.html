@@ -56,7 +56,7 @@
   .jc-confirm,.jc-reveal{margin-top:14px;border-radius:14px;padding:14px;background:#1a2e22;border:1px solid var(--line)}
   .jc-confirm p{margin:0 0 10px;font-size:17px;font-weight:700}
   .jc-btn{display:inline-block;border:0;border-radius:12px;padding:12px 20px;font-size:16px;font-weight:800;cursor:pointer;text-decoration:none}
-  .jc-go{background:var(--gold);color:#13261b}.jc-alt{background:#2b4634;color:var(--ink)}
+  .jc-go{background:var(--gold);color:#13261b}.jc-wa{background:#1f8f55;color:#fff}.jc-alt{background:#2b4634;color:var(--ink)}
   .jc-reveal h3{margin:0 0 6px;font-size:19px}.jc-reveal.ok h3{color:#6fe0b4}.jc-reveal.bad h3{color:#ff9b96}
   .jc-reveal p{margin:4px 0;line-height:1.5;color:#e1e9e3}
   .jc-end{text-align:center}
@@ -79,6 +79,7 @@
 <div class="jc" id="jc">
   <div class="jc-wrap">
     <div class="jc-head">
+      <button type="button" class="jc-tts" id="jcMute" aria-pressed="true" title="{{ s.sound }}">🔔 <span>{{ s.sound }}</span></button>
       <button type="button" class="jc-tts" id="jcTts" aria-pressed="false" title="{{ s.read }}">🔊 <span>{{ s.read }}</span></button>
       <h1>{{ s.title }}</h1>
       <div class="jc-quiz">{{ quiz.title }}</div>
@@ -126,6 +127,7 @@
       <img id="jcCard" alt="{{ s.title }}">
       <div class="row">
         <a class="jc-btn jc-go" id="jcCardDl" href="#">{{ s.card }}</a>
+        <a class="jc-btn jc-wa" id="jcShare" href="#" target="_blank" rel="noopener">{{ s.share }}</a>
         <a class="jc-btn jc-alt" href="{{ again }}">{{ s.again }}</a>
         <a class="jc-btn jc-alt" href="{{ landing }}?lang={{ lang }}">{{ s.back }}</a>
       </div>
@@ -137,6 +139,7 @@
 </div>
 {{ st|json_script:"jcState" }}
 {{ s|json_script:"jcStr" }}
+{{ quiz.title|truncatechars:60|json_script:"jcQt" }}
 <script>
 (function(){
   "use strict";
@@ -146,6 +149,31 @@
   var CSRF = document.querySelector('#jc [name=csrfmiddlewaretoken]').value;
   var $ = function(id){ return document.getElementById(id); };
   var pick = 0, busy = false;
+  var PLAY = location.origin + "{% url 'champion_page' quiz.slug %}";
+  /* Sounds (2026-12-09): our own short tones made in the browser (Web Audio), no music files. Same mute
+     choice as the quiz page (localStorage sq_muted). */
+  var AC = null, muted = false;
+  try { muted = localStorage.getItem('sq_muted') === '1'; } catch (e) {}
+  function ac(){ if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+                 if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+  function tone(f, at, dur, type, vol){
+    var c = ac(); if (muted || !c) return;
+    var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+    o.type = type || 'sine'; o.frequency.value = f; o.connect(g); g.connect(c.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.08, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.start(t); o.stop(t + dur + 0.03);
+  }
+  var SND = {
+    pick: function(){ tone(660, 0, 0.08, 'triangle', 0.05); },
+    wait: function(){ [0, .45, .9, 1.35].forEach(function(t){ tone(330, t, 0.18, 'sine', 0.04); }); },
+    right: function(){ tone(523, 0, .18); tone(659, .12, .18); tone(784, .24, .35); },
+    safe: function(){ [523, 659, 784, 1047].forEach(function(f, i){ tone(f, .5 + i * .1, .25, 'triangle', .07); }); },
+    wrong: function(){ tone(311, 0, .35, 'triangle', .07); tone(233, .25, .5, 'triangle', .07); },
+    win: function(){ [523, 659, 784, 1047, 784, 1047, 1319].forEach(function(f, i){ tone(f, i * .13, .3, 'triangle', .08); }); }
+  };
+  function drawMute(){ $('jcMute').setAttribute('aria-pressed', muted ? 'false' : 'true'); $('jcMute').firstChild.nodeValue = muted ? '🔕 ' : '🔔 '; }
+  $('jcMute').addEventListener('click', function(){ muted = !muted; try { localStorage.setItem('sq_muted', muted ? '1' : '0'); } catch (e) {} drawMute(); if (!muted) { ac(); SND.pick(); } });
+  drawMute();
   /* Read aloud (2026-12-09): the phone's own voice (Web Speech API), nothing sent anywhere. Same on/off choice as the
      quiz page (localStorage sq_tts). Reads each question with its options, and the right/wrong result. */
   var TTS = window.speechSynthesis, LANG = "{{ lang|escapejs }}", ttsOn = false, ttsAsked = false;
@@ -237,12 +265,24 @@
     $('jcEndP').textContent = S.you_got.replace('{p}', fmt(ST.points));
     $('jcEndS').textContent = S.reached.replace('{s}', ST.step) + (ST.ended === 'wrong' && ST.points ? ' ' + S.safe_kept : '');
     if (ST.card) { $('jcCard').src = ST.card; $('jcCardDl').href = ST.card + '?dl=1'; }
+    var msg = S.share_text.replace('{p}', fmt(ST.points)).replace('{q}', JSON.parse(document.getElementById('jcQt').textContent)) + ' ' + PLAY;
+    $('jcShare').href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
+    $('jcShare').onclick = function(e){
+      // phones: share the card picture itself (WhatsApp shows it); otherwise the text + link
+      if (!ST.card || !navigator.canShare) return;
+      e.preventDefault();
+      fetch(ST.card).then(function(r){ return r.blob(); }).then(function(b){
+        var f = new File([b], 'jaagruk-champion.png', {type: 'image/png'});
+        if (navigator.canShare({files: [f]})) return navigator.share({files: [f], text: msg});
+        window.open($('jcShare').href, '_blank');
+      }).catch(function(){ window.open($('jcShare').href, '_blank'); });
+    };
     say([$('jcEndH').textContent, $('jcEndP').textContent].map(end_).join(' '));
   }
   $('jcOpts').addEventListener('click', function(e){
     var b = e.target.closest('.jc-opt'); if (!b || b.disabled || busy || !$('jcReveal').hidden) return;
     [].forEach.call(this.querySelectorAll('.jc-opt'), function(x){ x.classList.remove('pick'); });
-    b.classList.add('pick'); pick = +b.getAttribute('data-n'); $('jcConfirm').hidden = false;
+    b.classList.add('pick'); pick = +b.getAttribute('data-n'); $('jcConfirm').hidden = false; SND.pick();
   });
   $('jcNo').addEventListener('click', function(){
     $('jcConfirm').hidden = true; pick = 0;
@@ -253,7 +293,7 @@
     $('jcConfirm').hidden = true; $('jcNote').textContent = S.loading;
     [].forEach.call($('jcOpts').querySelectorAll('.jc-opt'), function(x){ x.disabled = true; });
     document.querySelectorAll('.jc-help').forEach(function(x){ x.disabled = true; }); $('jcStop').hidden = true;
-    var chosen = pick;
+    var chosen = pick; SND.wait();
     post({act:'answer', qid:ST.q.id, choice:chosen}).then(function(r){
       if (!r.ok) { $('jcNote').textContent = S.error; return; }
       setTimeout(function(){                                     // a short pause before the reveal
@@ -261,6 +301,7 @@
         opts[r.correct - 1].classList.add('ok');
         if (!r.isCorrect) opts[chosen - 1].classList.add('bad');
         $('jcNote').textContent = '';
+        if (r.isCorrect) { if (r.st.ended === 'won') SND.win(); else { SND.right(); if (ST.safe.indexOf(r.st.step) >= 0) SND.safe(); } } else SND.wrong();
         var rv = $('jcReveal'); rv.hidden = false; rv.className = 'jc-reveal ' + (r.isCorrect ? 'ok' : 'bad');
         $('jcRevH').textContent = r.isCorrect ? S.right : S.wrong;
         $('jcRevA').textContent = r.isCorrect ? '' : S.answer_was + ' ' + ST.q.options[r.correct - 1];

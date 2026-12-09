@@ -192,6 +192,24 @@
   </div>
   {% endif %}
 
+  {% if champ.plays or champ.group_shows %}
+  {# 2026-12-09 Jaagruk Champion ladder game #}
+  <div class="card2">
+    <h6>Jaagruk Champion</h6>
+    <p class="sub">{{ champ.plays }} games by {{ champ.players }} people (staff left out). Average step reached: {{ champ.avg_step }} of 12.
+      {{ champ.safe1_pct|default:0 }}% passed step 4 and {{ champ.safe2_pct|default:0 }}% passed step 8. {{ champ.won }} climbed all 12 steps, {{ champ.stopped }} stopped safely, {{ champ.out }} were out on a wrong answer.
+      {% if champ.group_shows %}Group shows in Champion style: {{ champ.group_shows }} ({{ champ.group_people }} people).{% endif %}</p>
+    <div class="seg">
+      <div><b style="font-size:13px">Where the games ended (step reached)</b>
+        {% for r in champ.steps %}{% if r.n %}<div class="row1"><span>Step {{ r.step }}</span><div class="bar"><i class="b-strong" style="width:{% widthratio r.n champ.plays 100 %}%"></i></div><b>{{ r.n }}</b></div>{% endif %}{% endfor %}
+      </div>
+      <div><b style="font-size:13px">Questions that put most players out</b>
+        {% for q in champ.out_questions %}<div class="row1" style="display:block"><span>{{ q.text }}</span> <span class="muted">· {{ q.quiz }} · {{ q.topic }} · {{ q.players_out }} out</span></div>{% empty %}<p class="muted">None yet.</p>{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
   <div class="card2">
     <h6>Who is behind</h6>
     <p class="sub">Correct % by group of people. Use it to decide where and for whom the next sessions should be.</p>
