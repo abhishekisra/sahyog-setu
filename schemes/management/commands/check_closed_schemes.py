@@ -18,7 +18,7 @@ from schemes.models import Schemes
 
 
 class Command(BaseCommand):
-    help = "Switch off schemes that have closed and mail the CEO (see schemes/closures.py)."
+    help = "Monthly: copy myScheme text changes in, switch off closed schemes, mail the CEO (see schemes/closures.py)."
 
     def add_arguments(self, parser):
         parser.add_argument("--dry-run", action="store_true")
@@ -43,6 +43,11 @@ class Command(BaseCommand):
                     out.append({"id": s.id, "slug": s.myscheme_slug, "close": c})
             closures.save("closes.json", out)
             self.stdout.write(f"close dates found={len(out)} errors={errors}")
+        updated, held = closures.auto_apply_myscheme(dry_run=o["dry_run"])
+        for i, t, fs in updated:
+            self.stdout.write(f"UPDATED #{i} {t[:70]} -- {', '.join(fs)}")
+        for i, t, fs in held:
+            self.stdout.write(f"HELD    #{i} {t[:70]} -- edited by hand: {', '.join(fs)}")
         found = closures.find()
         for s, r in found["off"]:
             self.stdout.write(f"OFF   #{s.id} {s.title[:70]} -- {r[:140]}")
@@ -50,7 +55,7 @@ class Command(BaseCommand):
                 closures.switch_off(s, r, "automatic monthly check")
         for s, r in found["check"]:
             self.stdout.write(f"CHECK #{s.id} {s.title[:70]} -- {r[:140]}")
-        if (found["off"] or found["check"]) and not o["dry_run"] and not o["no_email"]:
-            closures.mail(found["off"], found["check"])
+        if (found["off"] or found["check"] or updated or held) and not o["dry_run"] and not o["no_email"]:
+            closures.mail(found["off"], found["check"], updated, held)
             self.stdout.write("mailed CEO")
         self.stdout.write(f"switched off={len(found['off'])} to check={len(found['check'])}" + (" (dry run)" if o["dry_run"] else ""))

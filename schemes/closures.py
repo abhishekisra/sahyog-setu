@@ -171,6 +171,79 @@ def find(today=None):
     return {"off": off, "check": check}
 
 
+# ------------------------------------------------------------------ myScheme text updates (applied on their own)
+
+def auto_apply_myscheme(dry_run=False):
+    """2026-12-09 (user: "aage se khud se hi update kar diya karo"): copy myScheme's changed text into our schemes
+    every month instead of waiting for an admin. Safe guards:
+      * a field someone changed by hand on Sahyog Setu since our last sync is NOT overwritten (it stays on the
+        Manage Schemes > myScheme updates page for a person to decide);
+      * schemes we renamed ('ss-renamed' note) keep their title, and the note stays on top of the description.
+    Returns (applied, held): lists of (scheme_id, title, [fields])."""
+    import time
+    from .management.commands.check_myscheme_updates import FIELDS, STATE_DIR, _hash
+    pend_path = os.path.join(STATE_DIR, "pending.json")
+    try:
+        with open(pend_path, encoding="utf-8") as f:
+            data = json.load(f)
+    except (FileNotFoundError, ValueError):
+        return [], []
+    synced = load("synced.json", {})
+    try:
+        with open(os.path.join(STATE_DIR, "applied.json"), encoding="utf-8") as f:
+            log = json.load(f)
+    except (FileNotFoundError, ValueError):
+        log = []
+    applied, held, still = [], [], []
+    for it in data.get("pending", []):
+        s = Schemes.objects.filter(id=it["id"]).first()
+        if not s:
+            continue
+        upd, keep_back = {}, {}
+        renamed = (s.description or "").startswith('<p class="ss-renamed"')
+        for f, v in it["changed"].items():
+            if f not in FIELDS:
+                continue
+            last = synced.get(str(s.id), {}).get(f)
+            if last and _hash(getattr(s, f, "")) != last:      # changed by hand on our side since the last sync
+                keep_back[f] = v
+                continue
+            if renamed and f == "title":
+                continue
+            if renamed and f == "description":
+                note = s.description[:s.description.index("</p>") + 4]
+                v = note + v
+            upd[f] = v
+        if upd:
+            applied.append((s.id, s.title, list(upd)))
+            if not dry_run:
+                Schemes.objects.filter(id=s.id).update(**upd)
+                rec = synced.setdefault(str(s.id), {})
+                for f, v in upd.items():
+                    rec[f] = _hash(v)
+                log.append({"id": s.id, "fields": list(upd), "by": "automatic monthly sync", "at": int(time.time())})
+        if keep_back:
+            held.append((s.id, s.title, list(keep_back)))
+            still.append(dict(it, changed=keep_back, old={f: getattr(s, f, "") for f in keep_back}))
+    if not dry_run:
+        data["pending"] = still
+        tmp = pend_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False)
+        os.replace(tmp, pend_path)
+        with open(os.path.join(STATE_DIR, "applied.json"), "w", encoding="utf-8") as f:
+            json.dump(log, f, ensure_ascii=False)
+        try:
+            import pwd
+            u = pwd.getpwnam("sahyog")
+            for n in ("pending.json", "applied.json"):
+                os.chown(os.path.join(STATE_DIR, n), u.pw_uid, u.pw_gid)
+        except Exception:
+            pass
+        save("synced.json", synced)
+    return applied, held
+
+
 # ------------------------------------------------------------------ email + buttons
 
 def token(scheme_id, action):
@@ -194,10 +267,10 @@ def _row(s, reason, buttons):
             + "".join(buttons) + "</div>")
 
 
-def mail(switched, check):
+def mail(switched, check, updated=(), held=()):
     from django.core.mail import EmailMultiAlternatives
     parts = ['<div style="font-family:Arial,sans-serif;font-size:14px;color:#17281f;max-width:640px">'
-             '<div style="font-size:18px;font-weight:700;margin-bottom:10px">Sahyog Setu: closed schemes check</div>']
+             '<div style="font-size:18px;font-weight:700;margin-bottom:10px">Sahyog Setu: monthly scheme update</div>']
     if switched:
         parts.append(f"<p><b>{len(switched)} scheme{'s' if len(switched) != 1 else ''} switched off</b> (set to In Active, "
                      "not deleted). Press <i>Turn back on</i> if a scheme is in fact still running.</p>")
@@ -207,11 +280,19 @@ def mail(switched, check):
                      "These are still showing. <i>Still running</i> removes a scheme from this list for good.</p>")
         parts += [_row(s, r, [_btn(_link(s.id, "off"), "Turn off", "#b03a2e"),
                               _btn(_link(s.id, "keep"), "Still running", "#1a8a4f")]) for s, r in check]
+    if updated:
+        parts.append(f"<p style='margin-top:18px'><b>{len(updated)} scheme{'s' if len(updated) != 1 else ''} updated from myScheme</b> "
+                     "(new text copied in automatically):</p><ul style='font-size:13px'>"
+                     + "".join(f"<li>{escape(t)} (#{i}): {', '.join(fs)}</li>" for i, t, fs in updated) + "</ul>")
+    if held:
+        parts.append(f"<p><b>{len(held)} myScheme change{'s' if len(held) != 1 else ''} not applied</b> because someone edited "
+                     "that text on Sahyog Setu by hand. See Manage Schemes &gt; myScheme updates.</p>")
     parts.append(f'<p style="color:#777;font-size:12px;margin-top:20px">Buttons work for {LINK_DAYS} days. Each opens a '
                  'page that asks once more before anything changes. Automatic monthly message from Sahyog Setu.</p></div>')
     body = "".join(parts)
     text = re.sub(r"<[^>]+>", "", body.replace("<br>", "\n").replace("</div>", "\n").replace("</p>", "\n\n"))
-    subject = f"Sahyog Setu: {len(switched)} closed scheme{'s' if len(switched) != 1 else ''} switched off, {len(check)} to check"
+    subject = (f"Sahyog Setu monthly scheme update: {len(updated)} updated, {len(switched)} closed scheme"
+               f"{'s' if len(switched) != 1 else ''} switched off, {len(check)} to check")
     msg = EmailMultiAlternatives(subject, text, settings.DEFAULT_FROM_EMAIL or settings.EMAIL_HOST_USER, [CEO_EMAIL])
     msg.attach_alternative(body, "text/html")
     msg.send()
