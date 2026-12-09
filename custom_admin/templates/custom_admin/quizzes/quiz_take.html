@@ -59,6 +59,7 @@
               <b id="sqRingNum">20</b>
             </div>
           </div>
+          <div class="sq-qtags" id="sqQTags"></div>
           <div class="sq-qhi" id="sqQHi"></div>
           <div class="sq-opts" id="sqOpts"></div>
           <div class="sq-change" id="sqChange" hidden>
@@ -77,6 +78,7 @@
       </div>
 
       <div class="sq-qfoot">
+        <button type="button" class="sq-btn sq-skip sq-fifty" id="sqFiftyBtn" hidden></button>
         <button type="button" class="sq-btn sq-skip" id="sqSkipBtn">{% ui "Skip ⏭" %}</button>
         <button type="button" class="sq-btn" id="sqNextBtn" style="display:none">{% ui "Next →" %}</button>
       </div>
@@ -382,6 +384,14 @@
   .sq-tts-offer .sq-btn{ flex:1 1 0; min-height:44px; padding:8px 12px; font-size:15px; white-space:nowrap; width:auto; }
   @media (min-width:700px){ .sq-tts-offer span{ flex:1 1 auto; } .sq-tts-offer .sq-btn{ flex:0 0 auto; } }
   .sq-untimed .sq-ring-row{ display:none; }
+  .sq-opt.sq-gone{opacity:.22;pointer-events:none;text-decoration:line-through}
+  .sq-qtags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .sq-qtags span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;letter-spacing:.02em}
+  .sq-tag-easy{background:rgba(61,220,132,.16);color:#8ff0b8}
+  .sq-tag-medium{background:rgba(242,201,76,.16);color:#f6d77a}
+  .sq-tag-hard{background:rgba(255,120,120,.16);color:#ffb0b0}
+  .sq-tag-practical{background:rgba(183,148,246,.18);color:#d6c2ff}
+  .sq-fifty:disabled{opacity:.45;cursor:default}
   .sq-opt.sq-saved{outline:3px dashed #c9a227;outline-offset:2px}
 
   /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
@@ -452,6 +462,7 @@
   var score = 0, shownScore = 0, streak = 0, right = 0, answered = false, pending = false;
   var timer = null, questionEndTime = 0, announced = {};
   var pick = null, pickTimer = null, autoNext = null;
+  var fiftyQid = data.fiftyQid || null, fiftyHide = data.fiftyHide || [], fiftyBusy = false;
   if(!T) document.getElementById('sqPage').classList.add('sq-untimed');
 
   var $ = function(id){ return document.getElementById(id); };
@@ -598,6 +609,18 @@
         {duration:420, delay:120+i*80, easing:'cubic-bezier(.2,.8,.3,1)', fill:'backwards'});
       el.addEventListener('click', function(){ choose(i); });
     });
+    // 2026-12-09: level badge + 50-50 help
+    var tags = [];
+    if(q.level && data.strings['lvl_'+q.level]) tags.push('<span class="sq-tag-'+q.level+'">'+escapeHtml(data.strings['lvl_'+q.level])+'</span>');
+    if(q.practical) tags.push('<span class="sq-tag-practical">'+escapeHtml(data.strings.lvl_practical)+'</span>');
+    $('sqQTags').innerHTML = tags.join('');
+    var fb = $('sqFiftyBtn');
+    if(data.fiftyUrl){
+      fb.hidden = false; fb.textContent = data.strings.fifty_btn;
+      fb.disabled = !!fiftyQid;
+      fb.title = fiftyQid ? data.strings.fifty_used : data.strings.fifty_once;
+      if(fiftyQid === q.id) applyFifty(fiftyHide);
+    }
 
     progressToast();
     startTimer();
@@ -640,7 +663,35 @@
     }, 250);
   }
 
+  function applyFifty(hide){
+    var btns = document.querySelectorAll('#sqOpts .sq-opt');
+    (hide||[]).forEach(function(p){ if(btns[p-1]){ btns[p-1].classList.add('sq-gone'); btns[p-1].setAttribute('aria-hidden','true'); } });
+  }
+  function useFifty(){
+    if(!data.fiftyUrl || fiftyQid || fiftyBusy || answered || pending) return;
+    cancelPick();
+    fiftyBusy = true; $('sqFiftyBtn').disabled = true;
+    var q = QUESTIONS[idx], body = new URLSearchParams();
+    body.set('question_id', q.id);
+    fetchWithTimeout(data.fiftyUrl, {method:'POST', headers:{'X-CSRFToken': getCsrfToken()}, body: body}, 8000)
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        fiftyBusy = false;
+        if(j && j.ok){
+          fiftyQid = q.id; fiftyHide = j.hide || [];
+          if(QUESTIONS[idx] && QUESTIONS[idx].id === q.id) applyFifty(fiftyHide);
+          $('sqFiftyBtn').title = data.strings.fifty_used;
+          toast(data.strings.fifty_hint);
+        } else if(j && j.error === 'used'){
+          fiftyQid = -1; toast(data.strings.fifty_used);
+        } else { $('sqFiftyBtn').disabled = false; }
+      })
+      .catch(function(){ fiftyBusy = false; $('sqFiftyBtn').disabled = false; });
+  }
+  $('sqFiftyBtn').addEventListener('click', useFifty);
+
   function lockOptions(){
+    var fb = $('sqFiftyBtn'); if(fb) fb.disabled = true;
     document.querySelectorAll('#sqOpts .sq-opt').forEach(function(b){ b.classList.add('sq-locked'); });
   }
 
@@ -656,7 +707,7 @@
     if (window.sqTTS) window.sqTTS.stop();
     var btns = document.querySelectorAll('#sqOpts .sq-opt');
     btns.forEach(function(b){ b.classList.remove('sq-wait'); });
-    if(!btns[i]) return;
+    if(!btns[i] || btns[i].classList.contains('sq-gone')) return;
     btns[i].classList.add('sq-wait'); pick = i;
     var bar = $('sqChange'); bar.hidden = false; bar.classList.remove('sq-run'); void bar.offsetWidth; bar.classList.add('sq-run');
     $('sqChangeText').textContent = data.strings.change_hint; $('sqChangeBtn').textContent = data.strings.change;
@@ -774,9 +825,10 @@
       pulse('var(--yellow)'); stamp(manualSkip ? '⏭' : '⏱', 'var(--yellow)');
       verdict('yellow', manualSkip ? data.strings.skipped : data.strings.time_up, explanation, correctText);
     } else if(isCorrect){
-      score += 10; streak++; right++;
+      var pts = (fiftyQid === QUESTIONS[idx].id) ? 5 : 10;
+      score += pts; streak++; right++;
       playDing(); burst(); flash('sq-goldflash'); cardCelebrate(); pulse('var(--green)'); stamp('✓','#178a4c');
-      floatPoints(btns[chosenIdx], '+10', '#178a4c');
+      floatPoints(btns[chosenIdx], '+'+pts, '#178a4c');
       if(streak >= 3) streakPop(streak);
       verdict('green', data.strings.correct_answer_exclaim, explanation);
       if (window.sqTTS) window.sqTTS.say(data.strings.correct_answer_exclaim.replace(/[^\p{L}\p{N}\s!.]/gu, ''));

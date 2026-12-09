@@ -756,6 +756,21 @@
                                                 <label class="mb-0">Topic <small class="text-muted">(used in the topic-wise report, e.g. "Savings and Bank Account")</small></label>
                                                 <input type="text" name="topic[]" class="form-control" maxlength="80" list="qaTopicList" value="{{ q.topic }}">
                                             </div>
+                                            <div class="col-md-3 mt-2">
+                                                <label class="mb-0">Level</label>
+                                                <select name="difficulty[]" class="form-control">
+                                                    <option value="easy" {% if q.difficulty == "easy" %}selected{% endif %}>Easy</option>
+                                                    <option value="medium" {% if q.difficulty == "medium" %}selected{% endif %}>Medium</option>
+                                                    <option value="hard" {% if q.difficulty == "hard" %}selected{% endif %}>Hard</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-md-3 mt-2">
+                                                <label class="mb-0">Practical (real-life)?</label>
+                                                <select name="practical[]" class="form-control">
+                                                    <option value="0" {% if not q.practical %}selected{% endif %}>No</option>
+                                                    <option value="1" {% if q.practical %}selected{% endif %}>Yes</option>
+                                                </select>
+                                            </div>
 
                                         </div>
                                     </div>
@@ -967,6 +982,21 @@
                         <div class="col-md-6 mt-2">
                             <label class="mb-0">Topic <small class="text-muted">(used in the topic-wise report)</small></label>
                             <input type="text" name="topic[]" class="form-control" maxlength="80" list="qaTopicList">
+                        </div>
+                        <div class="col-md-3 mt-2">
+                            <label class="mb-0">Level</label>
+                            <select name="difficulty[]" class="form-control">
+                                <option value="easy">Easy</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="hard">Hard</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mt-2">
+                            <label class="mb-0">Practical (real-life)?</label>
+                            <select name="practical[]" class="form-control">
+                                <option value="0" selected>No</option>
+                                <option value="1">Yes</option>
+                            </select>
                         </div>
                     </div>
                 </div>

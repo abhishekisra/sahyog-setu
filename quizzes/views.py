@@ -402,6 +402,14 @@ class EditQuizView(View):
                 # sent the field, so an old open tab without it never wipes saved topics.
                 topics = request.POST.getlist("topic[]")
                 has_topics = len(topics) == len(questions)
+                # 2026-12-09: level + practical per question (same "only if sent" rule)
+                levels = request.POST.getlist("difficulty[]")
+                has_levels = len(levels) == len(questions)
+                practicals = request.POST.getlist("practical[]")
+                has_practicals = len(practicals) == len(questions)
+                def _lvl(i):
+                    v = levels[i].strip() if has_levels else ""
+                    return v if v in ("easy", "medium", "hard") else "medium"
 
                 kept_ids = []
                 for i in range(len(questions)):
@@ -423,6 +431,10 @@ class EditQuizView(View):
                         existing.explanation = exp_text
                         if has_topics:
                             existing.topic = topics[i].strip()[:80]
+                        if has_levels:
+                            existing.difficulty = _lvl(i)
+                        if has_practicals:
+                            existing.practical = practicals[i] == "1"
                         existing.save()
                         kept_ids.append(existing.id)
                     else:
@@ -436,6 +448,8 @@ class EditQuizView(View):
                             correct_option=int(correct_option[i]),
                             explanation=exp_text,
                             topic=topics[i].strip()[:80] if has_topics else "",
+                            difficulty=_lvl(i),
+                            practical=has_practicals and practicals[i] == "1",
                         )
                         kept_ids.append(new_q.id)
 
@@ -896,6 +910,14 @@ QUIZ_UI_STRINGS = {
     "card_score": {"en": "My score", "hi": "मेरा स्कोर", "ta": "என் மதிப்பெண்", "te": "నా స్కోరు", "gu": "મારો સ્કોર", "mr": "माझा स्कोअर"},
     "card_cta": {"en": "You can play too:", "hi": "आप भी खेलें:", "ta": "நீங்களும் விளையாடலாம்:", "te": "మీరు కూడా ఆడండి:", "gu": "તમે પણ રમો:", "mr": "तुम्हीही खेळा:"},
     "card_passed": {"en": "Passed ✓", "hi": "उत्तीर्ण ✓", "ta": "தேர்ச்சி ✓", "te": "ఉత్తీర్ణత ✓", "gu": "પાસ ✓", "mr": "उत्तीर्ण ✓"},
+    "fifty_btn": {"en": "50-50 help", "hi": "50-50 मदद", "ta": "50-50 உதவி", "te": "50-50 సహాయం", "gu": "50-50 મદદ", "mr": "50-50 मदत"},
+    "fifty_hint": {"en": "Two wrong answers removed. A right answer now gives 5 marks.", "hi": "दो ग़लत जवाब हटा दिए गए। अब सही जवाब पर 5 अंक मिलेंगे।", "ta": "இரண்டு தவறான பதில்கள் நீக்கப்பட்டன. இப்போது சரியான பதிலுக்கு 5 மதிப்பெண்கள்.", "te": "రెండు తప్పు సమాధానాలు తొలగించబడ్డాయి. ఇప్పుడు సరైన సమాధానానికి 5 మార్కులు.", "gu": "બે ખોટા જવાબ હટાવી દીધા. હવે સાચા જવાબ પર 5 ગુણ મળશે.", "mr": "दोन चुकीची उत्तरे काढली. आता बरोबर उत्तराला 5 गुण मिळतील."},
+    "fifty_used": {"en": "50-50 help already used in this quiz", "hi": "इस क्विज़ में 50-50 मदद पहले ही ली जा चुकी है", "ta": "இந்த வினாடி வினாவில் 50-50 உதவி ஏற்கனவே பயன்படுத்தப்பட்டது", "te": "ఈ క్విజ్‌లో 50-50 సహాయం ఇప్పటికే వాడారు", "gu": "આ ક્વિઝમાં 50-50 મદદ પહેલેથી લેવાઈ ગઈ છે", "mr": "या क्विझमध्ये 50-50 मदत आधीच घेतली आहे"},
+    "fifty_once": {"en": "You can use 50-50 help once in this quiz: it removes two wrong answers, and that question gives 5 marks instead of 10.", "hi": "इस क्विज़ में आप एक बार 50-50 मदद ले सकते हैं: इससे दो ग़लत जवाब हट जाते हैं, और उस सवाल पर 10 की जगह 5 अंक मिलते हैं।", "ta": "இந்த வினாடி வினாவில் ஒருமுறை 50-50 உதவி பெறலாம்: இது இரண்டு தவறான பதில்களை நீக்கும்; அந்தக் கேள்விக்கு 10-க்குப் பதில் 5 மதிப்பெண்கள்.", "te": "ఈ క్విజ్‌లో ఒకసారి 50-50 సహాయం వాడవచ్చు: ఇది రెండు తప్పు సమాధానాలను తొలగిస్తుంది, ఆ ప్రశ్నకు 10కి బదులు 5 మార్కులు.", "gu": "આ ક્વિઝમાં તમે એક વાર 50-50 મદદ લઈ શકો: તેનાથી બે ખોટા જવાબ હટી જાય છે, અને તે સવાલ પર 10ને બદલે 5 ગુણ મળે છે.", "mr": "या क्विझमध्ये तुम्ही एकदा 50-50 मदत घेऊ शकता: त्याने दोन चुकीची उत्तरे निघतात, आणि त्या प्रश्नाला 10 ऐवजी 5 गुण मिळतात."},
+    "lvl_easy": {"en": "Easy", "hi": "आसान", "ta": "எளிது", "te": "సులభం", "gu": "સરળ", "mr": "सोपा"},
+    "lvl_medium": {"en": "Medium", "hi": "मध्यम", "ta": "நடுத்தரம்", "te": "మధ్యస్థం", "gu": "મધ્યમ", "mr": "मध्यम"},
+    "lvl_hard": {"en": "Hard", "hi": "कठिन", "ta": "கடினம்", "te": "కఠినం", "gu": "અઘરો", "mr": "कठीण"},
+    "lvl_practical": {"en": "Real-life", "hi": "असल ज़िंदगी", "ta": "நிஜ வாழ்க்கை", "te": "నిజ జీవితం", "gu": "વાસ્તવિક જીવન", "mr": "प्रत्यक्ष जीवन"},
     "card_share_text": {"en": "I scored {p}% in the \"{q}\" quiz on Sahyog Setu. You can play too:", "hi": "मैंने सहयोग सेतु पर \"{q}\" क्विज़ में {p}% अंक पाए। आप भी खेलें:", "ta": "சஹயோக் சேதுவில் \"{q}\" வினாடி வினாவில் நான் {p}% பெற்றேன். நீங்களும் விளையாடலாம்:", "te": "సహయోగ్ సేతులో \"{q}\" క్విజ్‌లో నాకు {p}% వచ్చింది. మీరు కూడా ఆడండి:", "gu": "મેં સહયોગ સેતુ પર \"{q}\" ક્વિઝમાં {p}% મેળવ્યા. તમે પણ રમો:", "mr": "मी सहयोग सेतूवर \"{q}\" क्विझमध्ये {p}% मिळवले. तुम्हीही खेळा:"},
     "submitting": {"en": "Submitting your answer…", "hi": "आपका उत्तर सबमिट हो रहा है…", "ta": "உங்கள் விடை சமர்ப்பிக்கப்படுகிறது…", "te": "మీ సమాధానం సమర్పిస్తున్నాం…", "gu": "તમારો જવાબ મોકલાઈ રહ્યો છે…", "mr": "तुमचे उत्तर पाठवले जात आहे…"},
     "still_trying": {"en": "Still trying — checking your connection…", "hi": "फिर से कोशिश कर रहे हैं — आपका कनेक्शन जांच रहे हैं…", "ta": "மீண்டும் முயற்சிக்கிறோம் — உங்கள் இணைப்பைச் சரிபார்க்கிறோம்…", "te": "మళ్లీ ప్రయత్నిస్తున్నాం — మీ కనెక్షన్ తనిఖీ చేస్తున్నాం…", "gu": "ફરી પ્રયાસ કરી રહ્યા છીએ — તમારું કનેક્શન તપાસી રહ્યા છીએ…", "mr": "पुन्हा प्रयत्न करत आहोत — तुमचे कनेक्शन तपासत आहोत…"},
@@ -1401,11 +1423,18 @@ class QuizTakeView(View):
             # 0 = no visible timer (relaxed play); the server still has a generous budget (attempt_budget)
             "perQuestionSeconds": 0 if attempt.untimed else PER_QUESTION_SECONDS,
             "resumeIndex": resume_index,
+            # 2026-12-09: one 50-50 help per attempt (not in the before-training test)
+            "fiftyUrl": "" if is_pretest else reverse("quiz_fifty", kwargs={"quiz_id": quiz.id}) + (
+                "?mode=short" if attempt.kind == QuizAttempt.KIND_SHORT else ""),
+            "fiftyQid": attempt.fifty_qid,
+            "fiftyHide": fifty_hidden_positions(attempt, attempt.fifty_qid) if attempt.fifty_qid else [],
             "strings": quiz_ui_strings(attempt.language),
             "questions": [
                 {
                     "id": q.id,
                     "text": q.text_for(attempt.language),
+                    "level": q.difficulty,
+                    "practical": q.practical,
                     "options": (lambda o: [o[n] for n in option_order(attempt, q.id)])(dict(q.options_for(attempt.language))),
                 }
                 for q in questions
@@ -1533,14 +1562,41 @@ class QuizTakeView(View):
                 attempt = live.get()
 
         if created or not attempt.question_ids:
-            bank_ids = list(quiz.questions.values_list("id", flat=True))
-            sample_size = min(quiz.questions_per_attempt, len(bank_ids))
+            bank = list(quiz.questions.values_list("id", "difficulty", "practical"))
+            sample_size = min(quiz.questions_per_attempt, len(bank))
             if attempt.kind == QuizAttempt.KIND_SHORT:
                 sample_size = min(SHORT_QUIZ_QUESTIONS, sample_size)
-            attempt.question_ids = random.sample(bank_ids, sample_size) if bank_ids else []
+            attempt.question_ids = mixed_question_sample(bank, sample_size)
             attempt.save(update_fields=["question_ids"])
 
         return attempt
+
+
+# 2026-12-09: every round mixes easy, medium and hard questions (about
+# 40/35/25) and always carries real-life practical questions (about one in
+# four, capped by what the bank has). Order is shuffled so levels are mixed.
+DIFFICULTY_SHARE = (("easy", 0.40), ("medium", 0.35), ("hard", 0.25))
+
+
+def mixed_question_sample(bank, n):
+    """bank: [(id, difficulty, practical)] -> list of n ids."""
+    if not bank or n <= 0:
+        return []
+    rng = random.Random()
+    pool = list(bank)
+    rng.shuffle(pool)
+    practical = [b for b in pool if b[2]]
+    chosen = practical[: min(len(practical), -(-n // 4))]
+    left = [b for b in pool if b not in chosen]
+    for level, share in DIFFICULTY_SHARE:
+        want = round(n * share) - sum(1 for b in chosen if b[1] == level)
+        take = [b for b in left if b[1] == level][: max(0, want)]
+        chosen += take
+        left = [b for b in left if b not in take]
+    chosen = chosen[:n]
+    chosen += left[: n - len(chosen)]
+    rng.shuffle(chosen)
+    return [b[0] for b in chosen]
 
 
 # 2026-11-05: options are shown in a different order per attempt. Before
@@ -1672,6 +1728,58 @@ def quiz_answer(request, quiz_id):
     })
 
 
+def fifty_hidden_positions(attempt, question_id):
+    """The two wrong options 50-50 hides, as shown positions (1-4). Fixed per
+    attempt+question, so a reload or a repeat call hides the same two."""
+    q = Questions.objects.filter(id=question_id).only("correct_option").first()
+    if not q:
+        return []
+    wrong = [n for n in (1, 2, 3, 4) if n != int(q.correct_option)]
+    hide = random.Random(f"sq-ff:{attempt.id}:{question_id}").sample(wrong, 2)
+    order = option_order(attempt, question_id)
+    return sorted(order.index(n) + 1 for n in hide)
+
+
+def fifty_was_correct(attempt):
+    """True when the 50-50 question was answered right: it counts half (5 marks)."""
+    return bool(attempt.fifty_qid) and attempt.responses.filter(
+        question_id=attempt.fifty_qid, is_correct=True).exists()
+
+
+@login_required
+def quiz_fifty(request, quiz_id):
+    """2026-12-09: 50-50 help -- once per attempt, on a question not yet
+    answered. Hides two wrong options; that question then gives half marks."""
+    if request.method != "POST":
+        return JsonResponse({"ok": False, "error": "post_required"}, status=405)
+    quiz = get_object_or_404(Quizzes, id=quiz_id, status=True)
+    kind = attempt_kind_from(request)
+    if kind == QuizAttempt.KIND_PRE:
+        return JsonResponse({"ok": False, "error": "not_allowed"}, status=400)
+    attempt = QuizAttempt.all_objects.filter(kind=kind, user=request.user, quiz=quiz, completed_at__isnull=True).first()
+    if not attempt:
+        return JsonResponse({"ok": False, "error": "no_active_attempt"}, status=409)
+    if (timezone.now() - attempt.started_at).total_seconds() > attempt_budget(attempt):
+        return JsonResponse({"ok": False, "error": "time_up"}, status=403)
+    try:
+        question_id = int(request.POST.get("question_id", ""))
+    except (TypeError, ValueError):
+        return JsonResponse({"ok": False, "error": "bad_question_id"}, status=400)
+    if question_id not in attempt.question_ids or not Questions.objects.filter(id=question_id, quiz=quiz).exists():
+        return JsonResponse({"ok": False, "error": "not_in_attempt"}, status=400)
+    if attempt.fifty_qid != question_id:
+        if attempt.fifty_qid:
+            return JsonResponse({"ok": False, "error": "used"}, status=409)
+        if QuestionResponse.objects.filter(attempt=attempt, question_id=question_id).exists():
+            return JsonResponse({"ok": False, "error": "answered"}, status=409)
+        # conditional update: two quick taps on two questions cannot both win
+        won = QuizAttempt.all_objects.filter(id=attempt.id, fifty_qid__isnull=True).update(fifty_qid=question_id)
+        if not won:
+            return JsonResponse({"ok": False, "error": "used"}, status=409)
+        attempt.fifty_qid = question_id
+    return JsonResponse({"ok": True, "hide": fifty_hidden_positions(attempt, question_id)})
+
+
 @login_required
 def quiz_submit(request, pk):
     """Idempotent finalize. The client sends NO answers and NO score --
@@ -1716,7 +1824,9 @@ def quiz_submit(request, pk):
         # A live question with no saved response = never answered = wrong.
         score = sum(1 for qid in live_question_ids if responses_by_qid.get(qid))
 
-        percentage = (score / total_questions * 100) if total_questions else 0
+        # 50-50 help: that question, if right, counts half (5 of 10 marks)
+        half = 0.5 if (attempt.fifty_qid in live_question_ids and responses_by_qid.get(attempt.fifty_qid)) else 0
+        percentage = ((score - half) / total_questions * 100) if total_questions else 0
         # A before-training test is never "passed" (no certificate, no lock).
         passed = attempt.kind == QuizAttempt.KIND_MAIN and percentage >= quiz.pass_threshold
 
@@ -1791,6 +1901,9 @@ class QuizResultView(View):
             })
 
         marks = attempt.score * MARKS_PER_QUESTION
+        fifty_half = fifty_was_correct(attempt)
+        if fifty_half:
+            marks -= MARKS_PER_QUESTION // 2
         total_marks = attempt.total_questions * MARKS_PER_QUESTION
 
         # 2026-12-08 (user "sab karo"): "Play only the wrong ones again" -- practice on this page, nothing saved.
@@ -1841,6 +1954,7 @@ class QuizResultView(View):
             "missed": missed,
             "incorrect": incorrect,
             "marks": marks,
+            "fifty_half": fifty_half,
             "total_marks": total_marks,
             "percentage": attempt.percentage,
             "pass_threshold": attempt.quiz.pass_threshold,

@@ -26,6 +26,7 @@
         <h1 class="sq-rtitle">{% if is_pretest %}{% ui "Before-training test done" %}{% elif is_short %}{% ui "Short round done" %}{% elif attempt.passed %}{% ui "Congratulations!" %}{% else %}{% ui "Keep Practicing!" %}{% endif %}</h1>
         {% include "custom_admin/quizzes/_programme_chip.html" with q=attempt.quiz %}
         <p class="sq-rmsg">{% if lang == 'hi' %}आपने <strong>{{ quiz_title }}</strong> में <strong>{{ marks }}/{{ total_marks }}</strong> अंक प्राप्त किए।{% else %}You scored <strong>{{ marks }}/{{ total_marks }}</strong> marks in <strong>{{ quiz_title }}</strong>.{% endif %}</p>
+        {% if fifty_half %}<p class="sq-rmsg" style="margin-top:-14px;font-size:14px">{% ui "50-50 help was used on one question, so that question gave 5 marks." %}</p>{% endif %}
 
         {% if attempt.untimed %}<p class="sq-untimed-note">⏸ {% ui "Played without timer" %}</p>{% endif %}
         <div class="sq-breakdown">

@@ -20,6 +20,7 @@ urlpatterns = [
     path('quiz/group/<int:pk>/result/', group_show.show_result, name='group_show_result'),
     path('quiz/group/<int:pk>/certificate/<int:g>.<str:fmt>', group_show.show_certificate, name='group_show_certificate'),
     path('quiz/<int:quiz_id>/answer/', views.quiz_answer, name='quiz_answer'),
+    path('quiz/<int:quiz_id>/fifty/', views.quiz_fifty, name='quiz_fifty'),
     # Keyed by the ATTEMPT's pk, not quiz_id -- that's what makes a resubmit
     # (double-tap, network retry, replayed offline-queue POST) idempotent:
     # the same URL always finds the same row regardless of its completed_at

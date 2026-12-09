@@ -225,6 +225,10 @@ class Questions(models.Model):
     # 2026-12-04 topic-wise analysis (user: "kis topic par knowledge kam hai"). Short label shared by
     # several questions of one quiz, e.g. "Savings and Bank Account". Blank = shown as "Other".
     topic = models.CharField(max_length=80, blank=True, default="", db_default="")
+    # 2026-12-09 (user: "practical based question bhi add karo easy, medium, hard tino question mix")
+    DIFFICULTY_CHOICES = [("easy", "Easy"), ("medium", "Medium"), ("hard", "Hard")]
+    difficulty = models.CharField(max_length=8, choices=DIFFICULTY_CHOICES, default="medium", db_default="medium", db_index=True)
+    practical = models.BooleanField(default=False, db_default=False)   # real-life situation question
 
     @property
     def options_list(self):
@@ -416,6 +420,8 @@ class QuizAttempt(models.Model):
     kind = models.CharField(max_length=8, default="main", db_default="main", db_index=True)
     # 2026-12-08: "relaxed" play -- no per-question timer (same questions, same marks, same certificate)
     untimed = models.BooleanField(default=False, db_default=False)
+    # 2026-12-09 (user "7 karo"): one 50-50 help per attempt -- the question it was used on (half marks if right)
+    fifty_qid = models.IntegerField(null=True, blank=True)
 
     # First manager = default manager (also used by quiz.attempts,
     # user.quiz_attempts, training.attempts). Keep this order.
