@@ -405,45 +405,17 @@ def champion_card(request, token):
         "quiz", "user").first()
     if not a:
         raise Http404
-    from PIL import Image, ImageDraw, ImageFont
-    s = strings(a.language)
-    F = os.path.join(settings.BASE_DIR, "quizzes/fonts")
-    deva = a.language in ("hi", "mr")
-    body = "NotoSansDevanagari-Regular.ttf"
-    bold = "NotoSansDevanagari-Bold.ttf"
-    if not deva:
-        s = strings("en")                         # card text in English for scripts we have no font for
-    def f(name, size):
-        return ImageFont.truetype(os.path.join(F, name), size)
-    W, H = 1200, 675
-    im = Image.new("RGB", (W, H), "#13261b")
-    d = ImageDraw.Draw(im)
-    for y in range(H):
-        k = y / H
-        d.line([(0, y), (W, y)], fill=(int(19 + 16 * k), int(38 + 22 * k), int(27 + 12 * k)))
-    d.rounded_rectangle([30, 30, W - 30, H - 30], radius=34, outline="#c9a227", width=5)
-    step = a.score
-    # ladder on the right
-    for i in range(12):
-        y0 = H - 80 - i * 44
-        on = i < step
-        d.rounded_rectangle([W - 330, y0, W - 70, y0 + 34], radius=10,
-                            fill="#c9a227" if on else "#22392b", outline="#c9a227", width=2)
-        d.text((W - 315, y0 + 3), f"{i + 1}", font=f("Cinzel-Bold.ttf", 24), fill="#13261b" if on else "#cfe3d4")
-        d.text((W - 230, y0 + 3), f"{LADDER[i]:,}", font=f("Cinzel-Bold.ttf", 24), fill="#13261b" if on else "#cfe3d4")
-    d.text((80, 70), "SAHYOG SETU", font=f("Cinzel-Bold.ttf", 40), fill="#f2c94c")
-    d.text((80, 140), s["title"], font=f(bold, 64), fill="#ffffff")
-    name = (a.user.name or a.user.first_name or "").strip()[:40]
-    if name:
-        d.text((80, 240), name, font=f(bold, 46), fill="#f6d77a")
-    d.text((80, 320), s["reached"].format(s=step), font=f(body, 34), fill="#e8efe9")
-    d.text((80, 375), s["you_got"].format(p=f"{(a.extra or {}).get('points', 0):,}"), font=f(bold, 40), fill="#ffffff")
-    d.text((80, 450), a.quiz.title[:46], font=f(body, 30), fill="#cfe3d4")
-    d.text((80, 500), a.completed_at.strftime("%d-%m-%Y"), font=f(body, 26), fill="#9fb8a6")
-    d.text((80, H - 95), s["points_only"], font=f(body, 22), fill="#9fb8a6")
-    buf = io.BytesIO()
-    im.save(buf, "PNG", optimize=True)
-    resp = HttpResponse(buf.getvalue(), content_type="image/png")
+    # 2026-12-09 (user: "aisa certificate aaye ki wo post kare sidhi ke saath", "text na kate"): portrait 4:5 card
+    from .champion_card import render
+    name = " ".join((a.user.name or a.user.first_name or "").split())[:60]
+    if name and name.isascii():
+        name = name.title()
+    png = render(name=name, lang=a.language, step=a.score or 0, points=int((a.extra or {}).get("points") or 0),
+                 quiz_title=a.quiz.title, date_text=timezone.localtime(a.completed_at).strftime("%d-%m-%Y"),
+                 cert_no=f"SS-JC-{a.id:06d}", ladder=LADDER, safe_steps=SAFE_STEPS,
+                 play_url=f"https://sahyogsetu.in{reverse('champion_page', kwargs={'slug': a.quiz.slug})}",
+                 won=(a.extra or {}).get("ended") == "won")
+    resp = HttpResponse(png, content_type="image/png")
     if request.GET.get("dl") == "1":
         resp["Content-Disposition"] = f'attachment; filename="jaagruk-champion-{a.id}.png"'
     return resp
