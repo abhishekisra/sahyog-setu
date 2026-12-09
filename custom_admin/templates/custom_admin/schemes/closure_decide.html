@@ -18,6 +18,8 @@
   <h1>Sahyog Setu: scheme check</h1>
   {% if s %}<p><b>{{ s.title }}</b> (#{{ s.id }})<br>Now: {% if s.status == 1 %}showing on the site{% else %}switched off (In Active){% endif %}<br>
   <a href="https://sahyogsetu.in/scheme-viewer/?scheme={{ s.id }}" target="_blank">Open on Sahyog Setu</a></p>{% endif %}
+  {% if many %}<p>{{ many|length }} schemes still waiting (schemes already decided are left out):</p>
+  <ul>{% for x in many %}<li><a href="https://sahyogsetu.in/scheme-viewer/?scheme={{ x.id }}" target="_blank">{{ x.title }}</a> (#{{ x.id }})</li>{% endfor %}</ul>{% endif %}
   {% if msg %}<p>{{ msg }}</p>
   {% else %}
   <form method="post">{% csrf_token %}

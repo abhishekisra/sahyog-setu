@@ -256,6 +256,37 @@ def _link(sid, action):
     return f"{SITE}{reverse('scheme_closure_decide')}?t={token(sid, action)}"
 
 
+def _bulk_link(ids, action):
+    """2026-12-09 (user: bulk option on every approval; decided items never shown again)."""
+    return f"{SITE}{reverse('scheme_closure_decide')}?t={signing.dumps({'ids': list(ids), 'a': action}, salt=SALT)}"
+
+
+def _decided(s, action):
+    """True when this button would change nothing any more (someone already decided)."""
+    keep = load("keep.json", {})
+    if action == "on":
+        return s.status == 1
+    if action == "keep":
+        return str(s.id) in keep or s.status != 1
+    return s.status != 1 or str(s.id) in keep          # off
+
+
+def _apply(s, action, by):
+    if action == "on":
+        Schemes.objects.filter(id=s.id).update(status=1)
+        _log("on", s, "Turned back on", by)
+    if action in ("on", "keep"):                       # never flag this scheme again
+        keep = load("keep.json", {})
+        keep[str(s.id)] = {"on": datetime.date.today().isoformat(),
+                           "note": {"on": "Turn back on", "keep": "Still running"}[action]}
+        save("keep.json", keep)
+    if action == "off" and s.status == 1:
+        switch_off(s, "Turned off from the e-mail check list", by)
+    watch = load("watch.json", {})
+    if watch.pop(str(s.id), None) is not None:
+        save("watch.json", watch)
+
+
 def _btn(url, label, color):
     return (f'<a href="{escape(url)}" style="display:inline-block;padding:7px 14px;margin:4px 6px 0 0;border-radius:7px;'
             f'background:{color};color:#fff;text-decoration:none;font-weight:700;font-size:13px">{label}</a>')
@@ -282,6 +313,14 @@ def mail(switched, check, updated=(), held=(), intro="", subject=None):
     if check:
         parts.append(f"<p style='margin-top:18px'><b>{len(check)} scheme{'s' if len(check) != 1 else ''} to check.</b> "
                      "These are still showing. <i>Still running</i> removes a scheme from this list for good.</p>")
+        if len(check) >= 2:
+            ids = [s.id for s, _ in check]
+            parts.append('<div style="border:2px solid #c9a227;border-radius:8px;padding:10px 12px;margin:0 0 12px;background:#fffbea">'
+                         f'<b>All {len(check)} at once:</b><br>'
+                         + _btn(_bulk_link(ids, "keep"), f"Still running: all {len(check)}", "#1a8a4f")
+                         + _btn(_bulk_link(ids, "off"), f"Turn off all {len(check)}", "#b03a2e")
+                         + '<br><span style="font-size:12px;color:#555">The page shows the list once more before anything changes; '
+                           'schemes already decided are left out.</span></div>')
         parts += [_row(s, r, [_btn(_link(s.id, "off"), "Turn off", "#b03a2e"),
                               _btn(_link(s.id, "keep"), "Still running", "#1a8a4f")]) for s, r in check]
     if updated:
@@ -303,7 +342,8 @@ def mail(switched, check, updated=(), held=(), intro="", subject=None):
 
 
 def decide(request):
-    """Public page behind the e-mail buttons. GET shows the scheme and asks; POST acts."""
+    """Public page behind the e-mail buttons. GET shows the scheme(s) and asks; POST acts. Schemes someone already
+    decided are not offered again (2026-12-09)."""
     t = request.POST.get("t") or request.GET.get("t") or ""
     try:
         data = signing.loads(t, salt=SALT, max_age=LINK_DAYS * 86400)
@@ -312,31 +352,35 @@ def decide(request):
                       {"msg": "This link has expired. Please change the scheme from Manage Schemes."})
     except signing.BadSignature:
         raise Http404
-    s = Schemes.objects.filter(id=data.get("id")).first()
     action = data.get("a")
-    if not s or action not in ("on", "off", "keep"):
+    if action not in ("on", "off", "keep"):
         raise Http404
     label = {"on": "Turn back on", "off": "Turn off", "keep": "Still running"}[action]
+    by = "CEO e-mail button"
+    if "ids" in data:                                   # bulk
+        left = [s for s in Schemes.objects.filter(id__in=data["ids"]).order_by("title") if not _decided(s, action)]
+        if not left:
+            return render(request, "custom_admin/schemes/closure_decide.html",
+                          {"msg": "All of these were already decided. Nothing more to do."})
+        if request.method != "POST":
+            return render(request, "custom_admin/schemes/closure_decide.html",
+                          {"many": left, "action": action, "label": f"{label}: all {len(left)}", "t": t})
+        for s in left:
+            _apply(s, action, by)
+        msg = {"off": f"{len(left)} schemes switched off (In Active, not deleted).",
+               "keep": f"Noted for {len(left)} schemes. They will not be flagged again.",
+               "on": f"{len(left)} schemes are showing again."}[action]
+        return render(request, "custom_admin/schemes/closure_decide.html", {"msg": msg, "done": True})
+    s = Schemes.objects.filter(id=data.get("id")).first()
+    if not s:
+        raise Http404
+    if _decided(s, action):
+        return render(request, "custom_admin/schemes/closure_decide.html",
+                      {"s": s, "msg": "This was already decided. Nothing more to do."})
     if request.method != "POST":
         return render(request, "custom_admin/schemes/closure_decide.html",
                       {"s": s, "action": action, "label": label, "t": t})
-    by = "CEO e-mail button"
-    if action == "on":
-        Schemes.objects.filter(id=s.id).update(status=1)
-        _log("on", s, "Turned back on", by)
-    if action in ("on", "keep"):                       # never flag this scheme again
-        keep = load("keep.json", {})
-        keep[str(s.id)] = {"on": datetime.date.today().isoformat(), "note": label}
-        save("keep.json", keep)
-        watch = load("watch.json", {})
-        if watch.pop(str(s.id), None) is not None:
-            save("watch.json", watch)
-    if action == "off":
-        if s.status == 1:
-            switch_off(s, "Turned off from the e-mail check list", by)
-        watch = load("watch.json", {})
-        if watch.pop(str(s.id), None) is not None:
-            save("watch.json", watch)
+    _apply(s, action, by)
     s.refresh_from_db()
     msg = {"on": "The scheme is showing again and will not be flagged again.",
            "off": "The scheme is switched off (In Active). It was not deleted.",
