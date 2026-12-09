@@ -119,7 +119,9 @@
     <textarea name="q_text" rows="2" placeholder="Question"></textarea>
     <div class="g4"><input name="q_o1" placeholder="A"><input name="q_o2" placeholder="B"><input name="q_o3" placeholder="C"><input name="q_o4" placeholder="D"></div>
     <div class="meta"><select name="q_ok"><option value="">Right answer</option><option>A</option><option>B</option><option>C</option><option>D</option></select>
-      <input name="q_topic" placeholder="Topic" list="tplist" maxlength="80"><input name="q_ex" placeholder="Why this is right (optional)"></div>
+      <input name="q_topic" placeholder="Topic" list="tplist" maxlength="80"><input name="q_ex" placeholder="Why this is right (optional)">
+      <select name="q_level" title="How hard is this question?"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select>
+      <select name="q_prac" title="Is this a real-life (practical) situation?"><option value="no">Not practical</option><option value="yes">Real-life (practical)</option></select></div>
   </div></template>
   <datalist id="tplist"></datalist>
   <script>

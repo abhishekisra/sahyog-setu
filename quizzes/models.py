@@ -229,6 +229,8 @@ class Questions(models.Model):
     DIFFICULTY_CHOICES = [("easy", "Easy"), ("medium", "Medium"), ("hard", "Hard")]
     difficulty = models.CharField(max_length=8, choices=DIFFICULTY_CHOICES, default="medium", db_default="medium", db_index=True)
     practical = models.BooleanField(default=False, db_default=False)   # real-life situation question
+    # 2026-12-09: optional picture shown above the options (e.g. a card, an app screen, a label)
+    image = models.ImageField(upload_to="quiz/question_images", blank=True, null=True)
 
     @property
     def options_list(self):

@@ -122,6 +122,8 @@
       <div class="td-stat"><div class="n">{{ rep.weak }}</div><div class="l">Topics to teach again</div></div>
     </div>{% endif %}
 
+    {% if rep.by_level %}<p style="margin:10px 0 14px"><b>Correct answers by level:</b>{% for b in rep.by_level %} <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:rgba(201,162,39,.14);margin:2px 4px">{{ b.label }} <b>{{ b.pct }}%</b></span>{% endfor %}</p>{% endif %}
+
     {% if t360.answers %}
     <div class="t3-grid">
       <div class="t3-k"><div class="n">{{ t360.people }}</div><div class="l">People took part</div></div>

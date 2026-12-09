@@ -281,6 +281,9 @@ def send_due_reports(dry_run=False, force_training=None):
                 f"<p>Here is the latest question-wise result of your training <b>{escape(tr.name)}</b> "
                 f"({escape(tr.quiz.title)}): {rep['people']} participant(s)"
                 + (f" and {rep['groups']} group quiz show(s)" if rep["groups"] else "") + ".</p>")
+        if rep.get("by_level"):
+            body += ("<p><b>Correct answers by level:</b> "
+                     + ", ".join(f"{b['label']} {b['pct']}%" for b in rep["by_level"]) + ".</p>")
         if weak:
             body += "<p><b>Teach these topics again (under 60% correct):</b></p><ol>" + "".join(li(r) for r in weak) + "</ol>"
         if revise:

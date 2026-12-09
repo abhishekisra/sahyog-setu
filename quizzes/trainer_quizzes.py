@@ -39,9 +39,13 @@ def _template_quiz():
 def sample_csv(request):
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(["question", "option_1", "option_2", "option_3", "option_4", "correct_option", "explanation", "topic"])
+    w.writerow(["question", "option_1", "option_2", "option_3", "option_4", "correct_option", "explanation", "topic",
+                "level", "practical"])
     w.writerow(["How many members can an SHG usually have?", "2 to 5", "10 to 20", "50 to 60", "100 or more", "B",
-                "An SHG usually has 10 to 20 members.", "SHG Basics"])
+                "An SHG usually has 10 to 20 members.", "SHG Basics", "easy", "no"])
+    w.writerow(["Savita took an SHG loan of ₹2,000 at 1% interest a month. What is the interest for 6 months?",
+                "₹12", "₹120", "₹200", "₹1,200", "B", "1% of ₹2,000 = ₹20 a month; 6 months = ₹120.",
+                "Internal Loans", "hard", "yes"])
     resp = HttpResponse("﻿" + buf.getvalue(), content_type="text/csv; charset=utf-8")
     resp["Content-Disposition"] = 'attachment; filename="sahyog-quiz-questions-template.csv"'
     return resp
@@ -56,7 +60,7 @@ def _typed_rows(P):
             continue
         rows.append({"question": q, "option_1": get("q_o1"), "option_2": get("q_o2"), "option_3": get("q_o3"),
                      "option_4": get("q_o4"), "correct_option": get("q_ok"), "explanation": get("q_ex"),
-                     "topic": get("q_topic")})
+                     "topic": get("q_topic"), "level": get("q_level"), "practical": get("q_prac")})
     return rows
 
 

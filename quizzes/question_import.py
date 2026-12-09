@@ -10,7 +10,12 @@ import io
 from openpyxl import load_workbook
 
 REQUIRED_COLUMNS = ["question", "option_1", "option_2", "option_3", "option_4", "correct_option"]
-OPTIONAL_COLUMNS = ["explanation", "topic"]
+OPTIONAL_COLUMNS = ["explanation", "topic", "level", "practical"]
+
+# 2026-12-09: optional level (easy/medium/hard, blank = medium) and practical (yes/no, blank = no)
+_LEVELS = {"easy": "easy", "e": "easy", "medium": "medium", "m": "medium", "hard": "hard", "h": "hard", "": "medium"}
+_YES = {"yes", "y", "1", "true", "practical", "real-life", "real life"}
+_NO = {"", "no", "n", "0", "false"}
 
 # 1/2/3/4, A/B/C/D, क/ख/ग/घ all normalise to the model's 1-4 IntegerField.
 _OPTION_MAP = {
@@ -88,6 +93,8 @@ def validate_rows(raw_rows, existing_titles_lower):
         correct_raw = row.get("correct_option")
         explanation = _clean_str(row.get("explanation"))
         topic = _clean_str(row.get("topic"))[:80]
+        level_raw = _clean_str(row.get("level")).lower()
+        practical_raw = _clean_str(row.get("practical")).lower()
 
         if not q_text:
             errors.append((idx, "Question text is empty."))
@@ -101,6 +108,13 @@ def validate_rows(raw_rows, existing_titles_lower):
             errors.append((idx, f"correct_option '{correct_raw}' not recognized — use one of 1/2/3/4, A/B/C/D, or क/ख/ग/घ."))
             continue
 
+        if level_raw not in _LEVELS:
+            errors.append((idx, f"level '{level_raw}' not recognized — use easy, medium or hard (or leave it blank)."))
+            continue
+        if practical_raw not in _YES and practical_raw not in _NO:
+            errors.append((idx, f"practical '{practical_raw}' not recognized — use yes or no (or leave it blank)."))
+            continue
+
         key = q_text.lower()
         if key in seen_in_file or key in existing_titles_lower:
             warnings.append((idx, f"Duplicate question (already in this quiz): \"{q_text[:60]}\""))
@@ -112,13 +126,15 @@ def validate_rows(raw_rows, existing_titles_lower):
             "correct_option": correct_int,
             "explanation": explanation,
             "topic": topic,
+            "difficulty": _LEVELS[level_raw],
+            "practical": practical_raw in _YES,
         })
 
     return clean_rows, errors, warnings
 
 
 SAMPLE_ROWS = [
-    ["question", "option_1", "option_2", "option_3", "option_4", "correct_option", "explanation", "topic"],
-    ["What is the capital of India?", "Mumbai", "Delhi", "Kolkata", "Chennai", "2", "Delhi is the capital of India.", "General Knowledge"],
-    ["What is 2 + 2?", "3", "4", "5", "6", "B", "", "Maths"],
+    ["question", "option_1", "option_2", "option_3", "option_4", "correct_option", "explanation", "topic", "level", "practical"],
+    ["What is the capital of India?", "Mumbai", "Delhi", "Kolkata", "Chennai", "2", "Delhi is the capital of India.", "General Knowledge", "easy", "no"],
+    ["Sita buys 3 soaps at ₹40 each. How much does she pay?", "₹100", "₹120", "₹140", "₹43", "B", "3 × ₹40 = ₹120.", "Maths", "medium", "yes"],
 ]

@@ -25,7 +25,8 @@
         </div>
         <h1 class="sq-rtitle">{% if is_pretest %}{% ui "Before-training test done" %}{% elif is_short %}{% ui "Short round done" %}{% elif attempt.passed %}{% ui "Congratulations!" %}{% else %}{% ui "Keep Practicing!" %}{% endif %}</h1>
         {% include "custom_admin/quizzes/_programme_chip.html" with q=attempt.quiz %}
-        <p class="sq-rmsg">{% if lang == 'hi' %}आपने <strong>{{ quiz_title }}</strong> में <strong>{{ marks }}/{{ total_marks }}</strong> अंक प्राप्त किए।{% else %}You scored <strong>{{ marks }}/{{ total_marks }}</strong> marks in <strong>{{ quiz_title }}</strong>.{% endif %}</p>
+        <p class="sq-rmsg">{{ rl.scored }}</p>
+        {% if level_rows %}<div class="sq-lvlrow">{% for r in level_rows %}<span class="sq-lvl sq-lvl-{{ r.key }}">{{ r.label }} <b>{{ r.right }}/{{ r.total }}</b></span>{% endfor %}</div>{% endif %}
         {% if fifty_half %}<p class="sq-rmsg" style="margin-top:-14px;font-size:14px">{% ui "50-50 help was used on one question, so that question gave 5 marks." %}</p>{% endif %}
 
         {% if attempt.untimed %}<p class="sq-untimed-note">⏸ {% ui "Played without timer" %}</p>{% endif %}
@@ -50,14 +51,14 @@
         </div>
         {% elif attempt.passed %}
         <div class="sq-notice sq-notice-pass">
-          <p>{% if lang == 'hi' %}आप यह क्विज़ <strong>{{ percentage|floatformat:1 }}%</strong> अंकों के साथ उत्तीर्ण हुए (पास होने के लिए {{ pass_threshold }}% आवश्यक था)।{% else %}You passed this quiz with <strong>{{ percentage|floatformat:1 }}%</strong> (pass mark was {{ pass_threshold }}%).{% endif %}</p>
+          <p>{{ rl.passed }}</p>
           {% if attempt.quiz.certificate_enabled and percentage >= certificate_min_percentage %}
           <a href="{% url 'quiz_certificate' attempt.id %}" class="sq-btn-outline">{% ui "🏆 View Certificate" %}</a>
           {% endif %}
         </div>
         {% else %}
         <div class="sq-notice">
-          <p>{% if lang == 'hi' %}पास होने के लिए कम से कम <strong>{{ pass_threshold }}%</strong> आवश्यक है। अभ्यास जारी रखें!{% else %}You need at least <strong>{{ pass_threshold }}%</strong> to pass. Keep practicing!{% endif %}</p>
+          <p>{{ rl.need }}</p>
           <a href="{% url 'quiz_take' attempt.quiz.id %}?lang={{ lang }}" class="sq-btn-outline">{% ui "Try Again" %}</a>
         </div>
         {% endif %}
@@ -81,7 +82,7 @@
         {% if not is_pretest %}
         {# 2026-11-08 (user: "5 karo"): point quiz-takers to "Schemes for me" #}
         <div class="sq-notice" style="margin-top:14px">
-          <p>{% if lang == 'hi' %}<strong>★ आपके लिए कौन सी सरकारी योजनाएँ हैं?</strong> अपनी उम्र, राज्य और काम बताइए — हम आपके लिए सही योजनाएँ छाँटकर दिखाएँगे।{% else %}<strong>★ Which government schemes are for you?</strong> Tell us your age, state and work — we'll pick the right schemes for you.{% endif %}</p>
+          <p>{{ rl.schemes }}</p>
           <a href="/my-schemes/" class="sq-btn-outline">{% ui "See schemes for me →" %}</a>
         </div>
         {% endif %}
@@ -132,7 +133,7 @@
           {% if wrong or missed %}
           <!-- 2026-11-05: one-tap revision -- hide the ones already right. -->
           <label class="sq-rv-filter"><input type="checkbox" onchange="document.querySelector('.sq-answer-review').classList.toggle('sq-only-wrong', this.checked)">
-            {% if lang == 'hi' %}सिर्फ़ गलत और छूटे प्रश्न दिखाएँ ({{ wrong|add:missed }}){% else %}Show only wrong and missed ({{ wrong|add:missed }}){% endif %}</label>
+            {{ rl.only_wrong }}</label>
           {% endif %}
           <div class="sq-answer-review">
             {% for item in review_items %}
@@ -236,6 +237,13 @@
   .sq-pct{ font-family:'Fraunces'; font-weight:700; font-size:31px; color:#122019; line-height:1; }
   .sq-pl{ font-size:12px; color:#122019; font-weight:700; opacity:.75; letter-spacing:1px; }
   .sq-rtitle{ font-family:'Fraunces'; font-weight:600; font-size:clamp(24px,6vw,28px); margin:4px 0 6px; }
+  .sq-lvlrow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:-10px 0 20px}
+  .sq-lvl{font-size:14px;padding:5px 12px;border-radius:999px;font-weight:600}
+  .sq-lvl b{font-weight:800;margin-left:4px}
+  .sq-lvl-easy{background:rgba(61,220,132,.16);color:#8ff0b8}
+  .sq-lvl-medium{background:rgba(242,201,76,.16);color:#f6d77a}
+  .sq-lvl-hard{background:rgba(255,120,120,.16);color:#ffb0b0}
+  .sq-lvl-practical{background:rgba(183,148,246,.18);color:#d6c2ff}
   .sq-rmsg{ color:var(--ink-soft); font-size:16px; margin-bottom:22px; line-height:1.6; }
 
   .sq-breakdown{ display:flex; gap:10px; margin-bottom:22px; }

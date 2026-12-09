@@ -771,6 +771,11 @@
                                                     <option value="1" {% if q.practical %}selected{% endif %}>Yes</option>
                                                 </select>
                                             </div>
+                                            <div class="col-md-6 mt-2">
+                                                <label class="mb-0">Picture (optional) <small class="text-muted">JPG/PNG/WebP up to 2 MB, shown above the options</small></label>
+                                                {% if q.image %}<div class="mb-1"><img src="{{ q.image.url }}" alt="" style="max-height:80px;border-radius:6px"> <label class="ml-2" style="font-weight:400"><input type="checkbox" name="qimg_clear_{{ q.id }}" value="1"> Remove</label></div>{% endif %}
+                                                <input type="file" name="qimg_{{ q.id }}" accept=".jpg,.jpeg,.png,.webp" class="form-control-file">
+                                            </div>
 
                                         </div>
                                     </div>

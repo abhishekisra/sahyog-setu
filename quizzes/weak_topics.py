@@ -95,10 +95,21 @@ def question_report(training):
             "top_wrong": opts.get(int(top[0]), "") if top and top[0].isdigit() else "",
             "top_wrong_n": top[1] if top else 0,
             "explanation": q.explanation or "", "level": level,
+            "difficulty": q.difficulty, "practical": q.practical,
         })
     order = {"weak": 0, "ok": 1, "good": 2, "few": 3}
     rows.sort(key=lambda r: (order[r["level"]], r["pct"] if r["pct"] is not None else 101, r["id"]))
-    return {"rows": rows, "people": people, "groups": groups, "last_activity": last,
+    # 2026-12-09: correct % by question level (Easy / Medium / Hard / Real-life)
+    by_level = []
+    for key, label, test in (("easy", "Easy", lambda r: r["difficulty"] == "easy"),
+                             ("medium", "Medium", lambda r: r["difficulty"] == "medium"),
+                             ("hard", "Hard", lambda r: r["difficulty"] == "hard"),
+                             ("practical", "Real-life", lambda r: r["practical"])):
+        n = sum(r["answers"] for r in rows if test(r))
+        ok = sum(r["correct"] for r in rows if test(r))
+        if n:
+            by_level.append({"key": key, "label": label, "pct": round(ok * 100 / n), "answers": n})
+    return {"rows": rows, "people": people, "groups": groups, "last_activity": last, "by_level": by_level,
             "weak": sum(1 for r in rows if r["level"] == "weak")}
 
 

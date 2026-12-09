@@ -202,6 +202,8 @@ class QuizView(View):
             option_4 = request.POST.getlist("option_4[]")
             correct_option = request.POST.getlist("correct_option[]")
             explanation = request.POST.getlist("explanation[]")
+            levels = request.POST.getlist("difficulty[]")
+            practicals = request.POST.getlist("practical[]")
             # ====================== # SAVE QUESTIONS # ======================
             question_list = []
             for i in range(len(questions)):
@@ -211,6 +213,8 @@ class QuizView(View):
                     quiz = quiz, question = questions[i], option_1 = option_1[i], option_2 = option_2[i],
                     option_3 = option_3[i], option_4 = option_4[i], correct_option = int(correct_option[i]),
                     explanation = explanation[i].strip() if i < len(explanation) else "",
+                    difficulty = levels[i] if i < len(levels) and levels[i] in ("easy", "medium", "hard") else "medium",
+                    practical = i < len(practicals) and practicals[i] == "1",
                 ) )
             Questions.objects.bulk_create(question_list)
             messages.success(request, "Quiz created successfully")
@@ -229,6 +233,19 @@ class QuizView(View):
             
 
     
+def question_image_ok(up):
+    """JPG/PNG/WebP picture up to 2 MB that Pillow can really open."""
+    if up.size > 2 * 1024 * 1024 or not up.name.lower().endswith((".jpg", ".jpeg", ".png", ".webp")):
+        return False
+    try:
+        from PIL import Image
+        Image.open(up).verify()
+        up.seek(0)
+        return True
+    except Exception:
+        return False
+
+
 class EditQuizView(View):
 
     def get(self, request, id):
@@ -457,6 +474,22 @@ class EditQuizView(View):
                 # so it's missing from kept_ids) should cascade-delete its
                 # translations -- that's the only case where that's correct.
                 Questions.objects.filter(quiz=quiz).exclude(id__in=kept_ids).delete()
+
+                # 2026-12-09: optional picture per saved question (file input qimg_<id>, remove tick qimg_clear_<id>)
+                bad_images = 0
+                for qobj in Questions.objects.filter(quiz=quiz, id__in=kept_ids):
+                    up = request.FILES.get(f"qimg_{qobj.id}")
+                    if up:
+                        if question_image_ok(up):
+                            qobj.image = up
+                            qobj.save(update_fields=["image"])
+                        else:
+                            bad_images += 1
+                    elif request.POST.get(f"qimg_clear_{qobj.id}") and qobj.image:
+                        qobj.image = None
+                        qobj.save(update_fields=["image"])
+                if bad_images:
+                    messages.warning(request, f"{bad_images} picture(s) not saved: use a JPG, PNG or WebP photo up to 2 MB.")
 
             messages.success(request, "Quiz updated successfully")
 
@@ -1434,6 +1467,7 @@ class QuizTakeView(View):
                     "id": q.id,
                     "text": q.text_for(attempt.language),
                     "level": q.difficulty,
+                    "image": q.image.url if q.image else "",
                     "practical": q.practical,
                     "options": (lambda o: [o[n] for n in option_order(attempt, q.id)])(dict(q.options_for(attempt.language))),
                 }
@@ -1845,6 +1879,64 @@ def quiz_submit(request, pk):
     return redirect("quiz_result", pk=attempt.pk)
 
 
+# 2026-12-09: result-page sentences in all 6 quiz languages (were Hindi/English only).
+# {q} quiz title, {m}/{t} marks, {p} percent, {th} pass mark, {n} count. <b> = bold.
+RESULT_LINES = {
+    "scored": {
+        "en": "You scored <b>{m}/{t}</b> marks in <b>{q}</b>.",
+        "hi": "आपने <b>{q}</b> में <b>{m}/{t}</b> अंक प्राप्त किए।",
+        "ta": "<b>{q}</b> வினாடி வினாவில் நீங்கள் <b>{m}/{t}</b> மதிப்பெண்கள் பெற்றீர்கள்.",
+        "te": "<b>{q}</b> క్విజ్‌లో మీకు <b>{m}/{t}</b> మార్కులు వచ్చాయి.",
+        "gu": "<b>{q}</b> ક્વિઝમાં તમે <b>{m}/{t}</b> ગુણ મેળવ્યા.",
+        "mr": "<b>{q}</b> क्विझमध्ये तुम्हाला <b>{m}/{t}</b> गुण मिळाले.",
+    },
+    "passed": {
+        "en": "You passed this quiz with <b>{p}%</b> (pass mark was {th}%).",
+        "hi": "आप यह क्विज़ <b>{p}%</b> अंकों के साथ उत्तीर्ण हुए (पास होने के लिए {th}% आवश्यक था)।",
+        "ta": "நீங்கள் <b>{p}%</b> பெற்று இந்த வினாடி வினாவில் தேர்ச்சி பெற்றீர்கள் (தேர்ச்சி மதிப்பெண் {th}%).",
+        "te": "మీరు <b>{p}%</b>తో ఈ క్విజ్‌లో ఉత్తీర్ణులయ్యారు (ఉత్తీర్ణత మార్కు {th}%).",
+        "gu": "તમે <b>{p}%</b> સાથે આ ક્વિઝ પાસ કરી (પાસ થવા માટે {th}% જરૂરી હતા).",
+        "mr": "तुम्ही <b>{p}%</b> सह ही क्विझ उत्तीर्ण झालात (उत्तीर्ण होण्यासाठी {th}% आवश्यक होते).",
+    },
+    "need": {
+        "en": "You need at least <b>{th}%</b> to pass. Keep practising!",
+        "hi": "पास होने के लिए कम से कम <b>{th}%</b> आवश्यक है। अभ्यास जारी रखें!",
+        "ta": "தேர்ச்சி பெறக் குறைந்தது <b>{th}%</b> தேவை. பயிற்சியைத் தொடருங்கள்!",
+        "te": "ఉత్తీర్ణత కోసం కనీసం <b>{th}%</b> కావాలి. సాధన కొనసాగించండి!",
+        "gu": "પાસ થવા માટે ઓછામાં ઓછા <b>{th}%</b> જરૂરી છે. અભ્યાસ ચાલુ રાખો!",
+        "mr": "उत्तीर्ण होण्यासाठी किमान <b>{th}%</b> आवश्यक आहेत. सराव चालू ठेवा!",
+    },
+    "schemes": {
+        "en": "<b>★ Which government schemes are for you?</b> Tell us your age, state and work — we will pick the right schemes for you.",
+        "hi": "<b>★ आपके लिए कौन सी सरकारी योजनाएँ हैं?</b> अपनी उम्र, राज्य और काम बताइए — हम आपके लिए सही योजनाएँ छाँटकर दिखाएँगे।",
+        "ta": "<b>★ உங்களுக்கு எந்த அரசுத் திட்டங்கள் பொருந்தும்?</b> உங்கள் வயது, மாநிலம், வேலையைச் சொல்லுங்கள் — உங்களுக்குச் சரியான திட்டங்களைத் தேர்ந்தெடுத்துக் காட்டுவோம்.",
+        "te": "<b>★ మీకు ఏ ప్రభుత్వ పథకాలు వర్తిస్తాయి?</b> మీ వయసు, రాష్ట్రం, పని చెప్పండి — మీకు సరైన పథకాలను ఎంచుకుని చూపిస్తాం.",
+        "gu": "<b>★ તમારા માટે કઈ સરકારી યોજનાઓ છે?</b> તમારી ઉંમર, રાજ્ય અને કામ જણાવો — અમે તમારા માટે યોગ્ય યોજનાઓ પસંદ કરી બતાવીશું.",
+        "mr": "<b>★ तुमच्यासाठी कोणत्या सरकारी योजना आहेत?</b> तुमचे वय, राज्य आणि काम सांगा — आम्ही तुमच्यासाठी योग्य योजना निवडून दाखवू.",
+    },
+    "only_wrong": {
+        "en": "Show only wrong and missed ({n})",
+        "hi": "सिर्फ़ गलत और छूटे प्रश्न दिखाएँ ({n})",
+        "ta": "தவறான மற்றும் விடுபட்ட கேள்விகளை மட்டும் காட்டு ({n})",
+        "te": "తప్పు మరియు వదిలేసిన ప్రశ్నలు మాత్రమే చూపించు ({n})",
+        "gu": "ફક્ત ખોટા અને છૂટી ગયેલા સવાલ બતાવો ({n})",
+        "mr": "फक्त चुकीचे आणि सुटलेले प्रश्न दाखवा ({n})",
+    },
+}
+
+
+def result_lines(lang, **vals):
+    from django.utils.html import escape
+    from django.utils.safestring import mark_safe
+    safe = {k: escape(v) for k, v in vals.items()}
+    out = {}
+    for key, by_lang in RESULT_LINES.items():
+        t = by_lang.get(lang) or by_lang["en"]
+        out[key] = mark_safe(t.replace("<b>", "<strong>").replace("</b>", "</strong>").format(**safe))
+    return out
+
+
+
 @method_decorator(login_required, name='dispatch')
 class QuizResultView(View):
 
@@ -1899,6 +1991,19 @@ class QuizResultView(View):
                 "correct_answer": _option_text(r.question, r.correct_option),
                 "explanation": r.explanation_snapshot,
             })
+
+        # 2026-12-09: score by level (Easy / Medium / Hard / Real-life) so people see where they are weak.
+        level_rows = []
+        if not is_pretest:
+            right_ids = {r.question_id for r in responses if r.is_correct}
+            qmeta = list(Questions.objects.filter(id__in=attempt.question_ids).values_list("id", "difficulty", "practical"))
+            lvl_strings = quiz_ui_strings(attempt.language)
+            for key, test in (("easy", lambda m: m[1] == "easy"), ("medium", lambda m: m[1] == "medium"),
+                              ("hard", lambda m: m[1] == "hard"), ("practical", lambda m: m[2])):
+                rows = [m for m in qmeta if test(m)]
+                if rows:
+                    level_rows.append({"key": key, "label": lvl_strings["lvl_" + key],
+                                       "right": sum(1 for m in rows if m[0] in right_ids), "total": len(rows)})
 
         marks = attempt.score * MARKS_PER_QUESTION
         fifty_half = fifty_was_correct(attempt)
@@ -1955,6 +2060,7 @@ class QuizResultView(View):
             "incorrect": incorrect,
             "marks": marks,
             "fifty_half": fifty_half,
+            "level_rows": level_rows,
             "total_marks": total_marks,
             "percentage": attempt.percentage,
             "pass_threshold": attempt.quiz.pass_threshold,
@@ -1964,6 +2070,9 @@ class QuizResultView(View):
             "lang": lang,
             "languages": available_languages,
             "quiz_title": quiz_title,
+            "rl": result_lines(lang, q=quiz_title, m=marks, t=total_marks,
+                               p=f"{(attempt.percentage or 0):.1f}", th=attempt.quiz.pass_threshold,
+                               n=(wrong or 0) + (missed or 0)),
             "is_pretest": is_pretest,
             "is_short": attempt.kind == QuizAttempt.KIND_SHORT,
             "practice": practice,
