@@ -246,6 +246,7 @@
           <div class="sq-champ__t">🏆 {{ champ.title }}</div>
           <p>{{ champ.rules }}</p>
           <a href="{% url 'champion_page' quiz.slug %}?lang={{ lang }}" class="sq-btn sq-champ__go">{{ champ.start }} →</a>
+          {% if quiz.group_enabled %}<p class="sq-champ__grp"><a href="/quiz/group/?quiz={{ quiz.id }}&mode=champ">{% ui "Play as groups on one screen" %} →</a></p>{% endif %}
         </div>
         {% endif %}
         {% if not is_pretest %}<div class="sq-qrbox"><img src="{% url 'quiz_go_qr' quiz.slug %}" alt="QR code" width="120" height="120" loading="lazy">
@@ -482,6 +483,7 @@
   .sq-champ{margin:4px 0 18px;padding:16px;border-radius:16px;text-align:center;border:1.5px solid rgba(201,162,39,.6);
             background:linear-gradient(160deg,rgba(201,162,39,.16),rgba(201,162,39,.04))}
   .sq-champ__t{font-family:Fraunces,serif;font-size:21px;font-weight:700;color:var(--gold-hi,#ffd75e)}
+  .sq-champ__grp a{color:var(--gold-hi,#ffd75e);font-weight:700}
   .sq-champ p{margin:6px 0 12px;font-size:14px;line-height:1.5;color:var(--ink-soft,#adc2b1)}
 </style>
 {% endblock %}

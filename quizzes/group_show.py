@@ -21,7 +21,7 @@ from django.utils import timezone
 from django.utils.html import escape
 from django.views.decorators.http import require_POST
 
-from .models import GroupQuizShow, Questions, Quizzes, Training
+from .models import GroupQuizShow, QuestionResponse, Questions, Quizzes, Training
 
 LADDER = [100, 200, 300, 500, 1000, 2000, 3000, 5000, 7500, 10000]
 MAX_GROUPS = 8
@@ -80,6 +80,45 @@ def _points(round_no):
     return LADDER[min(round_no, len(LADDER)) - 1]
 
 
+# ---------------------------------------------------------------- Jaagruk Champion mode (2026-12-09)
+# config["mode"] == "champ": each group climbs its own Gyan Ank ladder (same points as the single-player game,
+# spread over the rounds). A wrong answer (or time up) puts the group out, falling back to its last safe round;
+# a group may stop before answering and keep what it has. No bonus/steal. Helps once per group: 50-50,
+# Hall's choice (real earlier answers to the question) and Change question. Pass is not used.
+CHAMP_HELPS = ("5050", "poll", "swap")
+
+
+def _is_champ(show):
+    return (show.config or {}).get("mode") == "champ"
+
+
+def champ_ladder(per_group):
+    from .champion import LADDER as CL
+    if per_group <= 1:
+        return [CL[-1]]
+    return [CL[round(i * (len(CL) - 1) / (per_group - 1))] for i in range(per_group)]
+
+
+def champ_safe(per_group):
+    """1-based rounds whose points are kept after a later wrong answer."""
+    return sorted({r for r in (round(per_group / 3), round(2 * per_group / 3)) if 1 <= r < per_group})
+
+
+def _round_points(show, round_no):
+    if _is_champ(show):
+        lad = champ_ladder(show.config["per_group"])
+        return lad[min(round_no, len(lad)) - 1]
+    return _points(round_no)
+
+
+def _champ_banked(show, step):
+    return champ_ladder(show.config["per_group"])[step - 1] if step else 0
+
+
+def _champ_safe_points(show, step):
+    return max([_champ_banked(show, r) for r in champ_safe(show.config["per_group"]) if r <= step] or [0])
+
+
 def _ordinal(n):
     return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
 
@@ -135,7 +174,8 @@ def _state_payload(show):
         "total": total,
         "phase": st["phase"],
         "finished": bool(show.finished_at),
-        "ladder": [_points(r) for r in range(1, cfg["per_group"] + 1)],
+        "ladder": [_round_points(show, r) for r in range(1, cfg["per_group"] + 1)],
+        "mode": cfg.get("mode", "normal"),
         "lang": cfg.get("lang", "en"),
     }
     if st["phase"] == "done" or show.finished_at:
@@ -146,10 +186,16 @@ def _state_payload(show):
         "round": st["turn"] // n + 1,
         "group": st["turn"] % n,
         "answering": st.get("bonus_group", st["turn"] % n) if st["phase"] == "bonus" else st["turn"] % n,
-        "points": _points(st["turn"] // n + 1),
+        "points": _round_points(show, st["turn"] // n + 1),
         "question": _question_payload(q, cfg.get("lang", "en"), st.get("hidden", [])),
-        "lifelines": {k: (k not in st["used"].get(str(st["turn"] % n), [])) for k in ("5050", "pass")},
+        "lifelines": {k: (k not in st["used"].get(str(st["turn"] % n), []))
+                      for k in (CHAMP_HELPS if _is_champ(show) else ("5050", "pass"))},
     })
+    if _is_champ(show):
+        ch = st["champ"]
+        data["champ"] = {"step": ch["step"], "out": ch["out"], "safe": champ_safe(cfg["per_group"]),
+                         "banked": [_champ_banked(show, x) for x in ch["step"]]}
+        data["poll"] = st.get("poll")
     if st["phase"] == "bonus":
         data["first_choice"] = st.get("first_choice")
     if st["phase"] == "reveal":
@@ -270,6 +316,17 @@ def _create(request):
     for r in rounds:
         random.shuffle(r)
     ids = [i for r in rounds for i in r]
+    mode = "champ" if p.get("mode") == "champ" else "normal"
+    extra_state = {}
+    if mode == "champ":
+        taken = set(ids)
+        reserve = {}
+        for lvl in ("easy", "medium", "hard"):
+            pool = [b[0] for b in bank if b[1] == lvl and b[0] not in taken]
+            random.shuffle(pool)
+            reserve[lvl] = pool[:len(names)]
+            taken |= set(reserve[lvl])
+        extra_state = {"champ": {"step": [0] * len(names), "out": [None] * len(names)}, "reserve": reserve, "poll": None}
     from .views import available_languages_for
     lang = p.get("lang") or "en"
     if lang != "en" and lang not in available_languages_for(quiz)[1]:
@@ -287,8 +344,8 @@ def _create(request):
         owner_key=key, ip_hash=iph,
         title=" ".join((p.get("title") or "").split())[:200], place=" ".join((p.get("place") or "").split())[:200],
         groups=rows,
-        config={"per_group": per_group, "seconds": seconds, "lang": lang},
-        state={"order": ids[: per_group * len(names)], "turn": 0, "phase": "ask", "used": {}, "hidden": []},
+        config={"per_group": per_group, "seconds": seconds, "lang": lang, "mode": mode},
+        state={"order": ids[: per_group * len(names)], "turn": 0, "phase": "ask", "used": {}, "hidden": [], **extra_state},
     )
 
 
@@ -316,6 +373,8 @@ def show_act(request, pk):
         show = GroupQuizShow.objects.select_for_update().get(pk=show.pk)
         if show.finished_at:
             return JsonResponse(_state_payload(show))
+        if _is_champ(show):
+            return _champ_act(show, action, body)
         st, n = show.state, len(show.groups)
         g = st["turn"] % n
         q = Questions.objects.get(id=st["order"][st["turn"]]) if st["phase"] != "done" else None
@@ -383,6 +442,105 @@ def show_act(request, pk):
         show.state = st
         show.save(update_fields=["state", "log", "finished_at"])
     return JsonResponse(_state_payload(show))
+
+
+def _champ_act(show, action, body):
+    """Jaagruk Champion mode for a group show (called inside the select_for_update transaction)."""
+    st, n, cfg = show.state, len(show.groups), show.config
+    ch = st["champ"]
+    g = st["turn"] % n
+    q = Questions.objects.get(id=st["order"][st["turn"]]) if st["phase"] != "done" else None
+    used = st["used"].setdefault(str(g), [])
+    now = timezone.now().isoformat(timespec="seconds")
+    extra = {}
+
+    def advance():
+        st["turn"] += 1
+        while st["turn"] < len(st["order"]) and ch["out"][st["turn"] % n]:
+            st["turn"] += 1
+        for k in ("reveal",):
+            st.pop(k, None)
+        st.update(hidden=[], poll=None)
+        if st["turn"] >= len(st["order"]) or all(ch["out"]):
+            st["phase"] = "done"
+            show.finished_at = timezone.now()
+        else:
+            st["phase"] = "ask"
+
+    if action == "5050" and st["phase"] == "ask" and "5050" not in used:
+        wrong = [k for k in (1, 2, 3, 4) if k != q.correct_option]
+        st["hidden"] = random.sample(wrong, 2)
+        used.append("5050")
+    elif action == "poll" and st["phase"] == "ask" and "poll" not in used:
+        from django.db.models import Count
+        from .champion import POLL_MIN
+        rows = (QuestionResponse.objects.filter(question_id=q.id).exclude(selected_option="")
+                .values("selected_option").annotate(c=Count("id")))
+        counts = {int(r["selected_option"]): r["c"] for r in rows if str(r["selected_option"]).isdigit()}
+        total = sum(counts.values())
+        if total < POLL_MIN:
+            extra["poll_few"] = True                           # help not used up
+        else:
+            st["poll"] = {"pct": {str(k): round(counts.get(k, 0) * 100 / total) for k in (1, 2, 3, 4)}, "n": total}
+            used.append("poll")
+    elif action == "swap" and st["phase"] == "ask" and "swap" not in used:
+        res = st.get("reserve", {})
+        lvl = q.difficulty if res.get(q.difficulty) else next((k for k, v in res.items() if v), None)
+        if not lvl:
+            return JsonResponse({"ok": False, "error": "No spare question is left."}, status=400)
+        order = list(st["order"])
+        order[st["turn"]] = res[lvl].pop()
+        st["order"] = order
+        st.update(hidden=[], poll=None)
+        used.append("swap")
+    elif action == "stop" and st["phase"] == "ask" and ch["step"][g] > 0:
+        ch["out"][g] = "stop"
+        show.log.append({"g": g, "q": q.id, "round": st["turn"] // n + 1, "choice": None, "ok": False, "points": 0,
+                         "kind": "champ_stop", "life": None, "at": now})
+        st.update(phase="reveal", reveal={"correct": q.correct_option, "choice": None, "ok": False, "by": g,
+                                          "points": _champ_banked(show, ch["step"][g]), "stopped": True})
+    elif action in ("answer", "timeout") and st["phase"] == "ask":
+        choice = None
+        if action == "answer":
+            try:
+                choice = int(body.get("choice"))
+            except (TypeError, ValueError):
+                return JsonResponse({"ok": False, "error": "Choose an answer."}, status=400)
+            if choice not in (1, 2, 3, 4) or choice in st.get("hidden", []):
+                return JsonResponse({"ok": False, "error": "Choose an answer."}, status=400)
+        ok = choice == q.correct_option
+        step = ch["step"][g]
+        if ok:
+            gain = _champ_banked(show, step + 1) - _champ_banked(show, step)
+            ch["step"][g] = step + 1
+            if ch["step"][g] >= cfg["per_group"]:
+                ch["out"][g] = "won"
+            show.log.append({"g": g, "q": q.id, "round": st["turn"] // n + 1, "choice": choice, "ok": True,
+                             "points": gain, "kind": "main", "life": None, "at": now})
+            st.update(phase="reveal", reveal={"correct": q.correct_option, "choice": choice, "ok": True, "by": g,
+                                              "points": _champ_banked(show, step + 1), "won": ch["out"][g] == "won"})
+        else:
+            ch["out"][g] = "wrong"
+            show.log.append({"g": g, "q": q.id, "round": st["turn"] // n + 1, "choice": choice, "ok": False,
+                             "points": 0, "kind": "main", "life": None, "at": now})
+            keep = _champ_safe_points(show, step)
+            drop = keep - _champ_banked(show, step)
+            if drop:
+                show.log.append({"g": g, "q": q.id, "round": st["turn"] // n + 1, "choice": None, "ok": False,
+                                 "points": drop, "kind": "champ_drop", "life": None, "at": now})
+            st.update(phase="reveal", reveal={"correct": q.correct_option, "choice": choice, "ok": False, "by": g,
+                                              "points": keep, "out": True})
+    elif action == "next" and st["phase"] == "reveal":
+        advance()
+    elif action == "finish":
+        st["phase"] = "done"
+        show.finished_at = timezone.now()
+    else:
+        return JsonResponse({"ok": False, "error": "That step is not available now."}, status=400)
+    st["champ"] = ch
+    show.state = st
+    show.save(update_fields=["state", "log", "finished_at"])
+    return JsonResponse({**_state_payload(show), **extra})
 
 
 def show_result(request, pk):

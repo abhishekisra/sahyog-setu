@@ -122,6 +122,9 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;color:var(--gol
               {% for q in quizzes %}<option value="{{ q.id }}" {% if form.quiz == q.id|stringformat:'s' %}selected{% endif %}>{{ q.title }}</option>{% endfor %}
             </select></div>
           <div><label for="lang">Question language</label><select id="lang" name="lang"><option value="en">English</option></select></div>
+          <div><label for="mode">Game style</label>
+            <select id="mode" name="mode"><option value="normal">Classic: wrong answers pass to the next group</option>
+              <option value="champ" {% if request.GET.mode == 'champ' or form.mode == 'champ' %}selected{% endif %}>Jaagruk Champion: each group climbs its own ladder</option></select></div>
           {% if trainings %}<div><label for="training">Training batch <small>(optional)</small></label>
             <select id="training" name="training"><option value="">None</option>
               {% for t in trainings %}<option value="{{ t.id }}" data-quiz="{{ t.quiz_id }}">{{ t.name }} — {{ t.quiz.title }}</option>{% endfor %}

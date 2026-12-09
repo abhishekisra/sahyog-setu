@@ -53,6 +53,10 @@
   .team{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;font-size:17px}
   .team.now{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(255,215,94,.25) inset}
   .team b{font-size:20px;color:var(--gold-hi)}
+  .team.out{opacity:.55}.team small{display:block;font-size:12px;color:var(--soft)}
+  .rung.safe span:first-child::after{content:" 🛡"}
+  .opt .pc{margin-left:auto;font-weight:800;color:var(--gold-hi)}
+  .champ-tag{display:inline-block;margin-left:8px;font-size:13px;padding:2px 10px;border-radius:12px;background:var(--gold);color:#10231a;font-weight:700}
   .ladder{margin-top:18px}
   .rung{display:flex;justify-content:space-between;padding:4px 10px;border-radius:8px;color:var(--soft);font-size:14px}
   .rung.now{background:var(--gold);color:#10231a;font-weight:700}
@@ -111,6 +115,9 @@
       <div class="life" id="life">
         <button class="act" id="l5050" type="button">50:50</button>
         <button class="act" id="lpass" type="button">Pass</button>
+        <button class="act" id="lpoll" type="button" hidden>Hall's choice</button>
+        <button class="act" id="lswap" type="button" hidden>Change question</button>
+        <button class="act" id="lstop" type="button" hidden>Stop and keep points</button>
         <button class="act" id="lnone" type="button">No answer</button>
       </div>
       <div>
@@ -181,9 +188,10 @@
   function render(){
     if (!S) return;
     if (S.phase === 'done' || S.finished) { location.href = "{% url 'group_show_result' show.pk %}"; return; }
-    var g = S.answering, bonus = S.phase === 'bonus';
+    var g = S.answering, bonus = S.phase === 'bonus', CH = S.mode === 'champ' ? S.champ : null;
     $('who').innerHTML = 'Question ' + (S.turn + 1) + ' of ' + S.total + ' · <b>' + esc(S.groups[g].name) + '</b>' +
-      (bonus ? '<span class="bonus">Bonus · ' + fmt(S.points / 2) + ' points</span>' : ' · ' + fmt(S.points) + ' points');
+      (bonus ? '<span class="bonus">Bonus · ' + fmt(S.points / 2) + ' points</span>' : ' · ' + fmt(S.points) + ' points') +
+      (CH ? '<span class="champ-tag">Jaagruk Champion</span>' : '');
     $('q').textContent = S.question.text;
     var lv = S.question.level || 'medium';
     $('gtags').innerHTML = (S.question.level_label ? '<span class="gt-' + lv + '">' + esc(S.question.level_label) + '</span>' : '') +
@@ -194,30 +202,43 @@
       var cls = 'opt' + (o.hidden ? ' gone' : '');
       if (rv) { if (o.n === rv.correct) cls += ' correct'; else if (o.n === rv.choice || o.n === rv.first_choice) cls += ' wrong'; }
       else if (bonus && o.n === S.first_choice) cls += ' wrong';
-      return '<button type="button" class="' + cls + '" data-n="' + o.n + '"' + (rv || o.hidden ? ' disabled' : '') + '><i>' + 'ABCD'[o.n - 1] + '</i><span>' + esc(o.text) + '</span></button>';
+      var pc = (S.poll && !o.hidden) ? '<span class="pc">' + S.poll.pct[o.n] + '%</span>' : '';
+      return '<button type="button" class="' + cls + '" data-n="' + o.n + '"' + (rv || o.hidden ? ' disabled' : '') + '><i>' + 'ABCD'[o.n - 1] + '</i><span>' + esc(o.text) + '</span>' + pc + '</button>';
     }).join('');
     var r = $('result');
     if (rv) {
       var by = rv.by == null ? null : S.groups[rv.by].name;
       r.className = 'result on ' + (rv.ok ? 'ok' : 'bad');
-      r.innerHTML = (rv.ok ? 'Correct! ' + esc(by) + ' wins ' + fmt(rv.points) + ' points' + (rv.bonus ? ' (bonus).' : '.')
+      if (CH) r.innerHTML = (rv.stopped ? esc(by) + ' stopped and keeps ' + fmt(rv.points) + ' points. The answer was ' + 'ABCD'[rv.correct - 1] + '.'
+                           : rv.ok ? 'Correct! ' + esc(by) + ' now has ' + fmt(rv.points) + ' points' + (rv.won ? ' and has climbed the whole ladder!' : '.')
+                           : 'The correct answer is ' + 'ABCD'[rv.correct - 1] + '. ' + esc(by) + ' is out with ' + fmt(rv.points) + ' points.') +
+                    (S.explanation ? '<p>' + esc(S.explanation) + '</p>' : '');
+      else r.innerHTML = (rv.ok ? 'Correct! ' + esc(by) + ' wins ' + fmt(rv.points) + ' points' + (rv.bonus ? ' (bonus).' : '.')
                            : 'The correct answer is ' + 'ABCD'[rv.correct - 1] + '.') +
                     (S.explanation ? '<p>' + esc(S.explanation) + '</p>' : '');
     } else r.className = 'result';
     var lifeOn = S.phase === 'ask';
     $('l5050').disabled = !lifeOn || !S.lifelines['5050'] || S.question.options.some(function(o){ return o.hidden; });
     $('lpass').disabled = !lifeOn || !S.lifelines.pass;
-    $('lnone').textContent = bonus ? 'No answer (skip bonus)' : 'No answer';
+    $('lpass').hidden = !!CH; $('lpoll').hidden = $('lswap').hidden = $('lstop').hidden = !CH;
+    if (CH) {
+      $('lpoll').disabled = !lifeOn || !S.lifelines.poll || !!S.poll;
+      $('lswap').disabled = !lifeOn || !S.lifelines.swap;
+      $('lstop').disabled = !lifeOn || !CH.step[g];
+      $('lstop').textContent = 'Stop and keep ' + fmt(CH.banked[g]) + ' points';
+    }
+    $('lnone').textContent = bonus ? 'No answer (skip bonus)' : CH ? 'No answer (group is out)' : 'No answer';
     $('lnone').disabled = !!rv;
     $('next').disabled = !rv;
     $('next').textContent = S.turn + 1 >= S.total ? 'See results' : 'Next question';
     $('go').disabled = !!rv || !!tick;
     if (TTS) $('say').disabled = false;
     $('teams').innerHTML = S.groups.map(function(t, i){
-      return '<div class="team' + (i === g && !rv ? ' now' : '') + '"><span>' + esc(t.name) + '</span><b>' + fmt(S.scores[i]) + '</b></div>';
+      var st = CH ? '<small>' + (CH.out[i] === 'won' ? 'Climbed all steps' : CH.out[i] === 'stop' ? 'Stopped' : CH.out[i] ? 'Out' : 'Step ' + CH.step[i]) + '</small>' : '';
+      return '<div class="team' + (i === g && !rv ? ' now' : '') + (CH && CH.out[i] ? ' out' : '') + '"><span>' + esc(t.name) + st + '</span><b>' + fmt(S.scores[i]) + '</b></div>';
     }).join('');
     $('ladder').innerHTML = S.ladder.map(function(p, i){
-      return '<div class="rung' + (i + 1 === S.round ? ' now' : '') + '"><span>Round ' + (i + 1) + '</span><span>' + fmt(p) + '</span></div>';
+      return '<div class="rung' + (i + 1 === S.round ? ' now' : '') + (CH && CH.safe.indexOf(i + 1) >= 0 ? ' safe' : '') + '"><span>Round ' + (i + 1) + '</span><span>' + fmt(p) + '</span></div>';
     }).reverse().join('');
   }
 
@@ -238,7 +259,10 @@
     fetch(BASE + 'act/', {method: 'POST', credentials: 'same-origin',
       headers: {'Content-Type': 'application/json', 'X-CSRFToken': CSRF}, body: JSON.stringify(body)})
       .then(function(r){ return r.json().then(function(j){ return {ok: r.ok, j: j}; }); })
-      .then(function(x){ if (!x.ok || x.j.ok === false) { $('err').textContent = x.j.error || 'Could not save. Try again.'; return; } load(x.j); })
+      .then(function(x){ if (!x.ok || x.j.ok === false) { $('err').textContent = x.j.error || 'Could not save. Try again.'; return; }
+        var oldQ = S && S.question && S.question.id; load(x.j);
+        if (x.j.poll_few) $('err').textContent = 'Too few earlier answers for this question. Ask the hall to raise hands instead. This help is still available.';
+        if (autoRead && x.j.question && oldQ && x.j.question.id !== oldQ && x.j.turn === S.turn) readQuestion(); })
       .catch(function(){ $('err').textContent = 'No connection. Check the internet and try again.'; })
       .then(function(){ busy = false; });
   }
@@ -249,6 +273,9 @@
   });
   $('l5050').onclick = function(){ act({action: '5050'}); };
   $('lpass').onclick = function(){ stopTimer(); act({action: 'pass'}); };
+  $('lpoll').onclick = function(){ act({action: 'poll'}); };
+  $('lswap').onclick = function(){ stopTimer(); act({action: 'swap'}); };
+  $('lstop').onclick = function(){ if (confirm('Stop this group here and keep its points?')) { stopTimer(); stopSpeech(); act({action: 'stop'}); } };
   $('lnone').onclick = function(){ stopTimer(); act({action: S && S.phase === 'bonus' ? 'skip_bonus' : 'timeout'}); };
   $('go').onclick = startTimer;
   $('say').onclick = readQuestion;
