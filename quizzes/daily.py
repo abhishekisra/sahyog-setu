@@ -78,10 +78,11 @@ def today_question(day=None):
         return dq.question
     live = [q.id for q in Quizzes.objects.filter(status=True) if q.is_live]
     recent = DailyQuestion.objects.filter(day__gte=day - timedelta(days=365)).values_list("question_id", flat=True)
-    pool = sorted(Questions.objects.filter(quiz_id__in=live, difficulty__in=("easy", "medium"))
-                  .exclude(id__in=list(recent)).values_list("id", flat=True))
+    # 2026-12-09: Champion's real-life questions first (user: "real life example se jude ho")
+    base = Questions.all_objects.filter(quiz_id__in=live, difficulty__in=("easy", "medium")).exclude(id__in=list(recent))
+    pool = sorted(base.filter(champ_only=True).values_list("id", flat=True)) or sorted(base.values_list("id", flat=True))
     if not pool:
-        pool = sorted(Questions.objects.filter(quiz_id__in=live).values_list("id", flat=True))
+        pool = sorted(Questions.all_objects.filter(quiz_id__in=live).values_list("id", flat=True))
     if not pool:
         return None
     rng = random.Random(int(hashlib.sha256(day.isoformat().encode()).hexdigest()[:12], 16))

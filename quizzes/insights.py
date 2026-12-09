@@ -599,7 +599,7 @@ def champion_stats(quiz_id=None):
                                                    question__isnull=False).values_list("question_id", flat=True):
             out_q[qid] += 1
     top = sorted(out_q.items(), key=lambda x: -x[1])[:5]
-    qmap = {q.id: q for q in Questions.objects.filter(id__in=[k for k, _ in top]).select_related("quiz")}
+    qmap = {q.id: q for q in Questions.all_objects.filter(id__in=[k for k, _ in top]).select_related("quiz")}
     shows = GroupQuizShow.objects.filter(config__mode="champ", finished_at__isnull=False)
     if quiz_id:
         shows = shows.filter(quiz_id=quiz_id)

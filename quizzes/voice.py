@@ -110,7 +110,7 @@ def wanted(lang):
     for quiz in Quizzes.objects.filter(status=True):
         if not quiz.is_live or lang not in available_languages_for(quiz)[1]:
             continue
-        for q in Questions.objects.filter(quiz=quiz).order_by("difficulty", "id"):
+        for q in Questions.all_objects.filter(quiz=quiz).order_by("difficulty", "id"):
             out.append({"kind": "q", "qid": q.id, "opt": 0, "key": "", "text": speech_text(q.text_for(lang))})
             for n, t in q.options_for(lang):
                 out.append({"kind": "o", "qid": q.id, "opt": int(n), "key": "", "text": speech_text(t)})
@@ -167,7 +167,7 @@ def upload_view(request, token):
     f.seek(0)
     if not (head[:3] == b"ID3" or head[:2] in (b"\xff\xfb", b"\xff\xf3", b"\xff\xf2")):
         return JsonResponse({"ok": False, "error": "send MP3"}, status=400)
-    q = Questions.objects.filter(id=it["qid"]).first() if it["qid"] else None
+    q = Questions.all_objects.filter(id=it["qid"]).first() if it["qid"] else None
     f.name = f"{lang}-{it['kind']}-{it['qid'] or it['key']}-{it['opt']}.mp3"
     VoiceClip.objects.filter(language=lang, kind=it["kind"], question=q, option=it["opt"], line_key=it["key"]).delete()
     VoiceClip.objects.create(language=lang, kind=it["kind"], question=q, option=it["opt"], line_key=it["key"],

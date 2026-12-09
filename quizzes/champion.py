@@ -162,21 +162,23 @@ def _views():
 # ------------------------------------------------------------------ building a game
 
 def _pick(bank, level, n, avoid):
+    """2026-12-09 (user: real-life questions, "sidhe sidhe nahi"): Champion's own real-life questions first,
+    then the quiz's real-life ones, then the rest."""
     pool = [q for q in bank if q.difficulty == level and q.id not in avoid]
     random.shuffle(pool)
+    pool.sort(key=lambda q: 0 if q.champ_only else 1 if q.practical else 2)
     return pool[:n]
 
 
 def _build(quiz):
     """12 ladder ids (easy -> hard) + one reserve per level for 'Change question'."""
-    bank = list(Questions.objects.filter(quiz=quiz).only("id", "difficulty", "practical"))
+    bank = list(Questions.all_objects.filter(quiz=quiz).only("id", "difficulty", "practical", "champ_only"))
     used, ladder, reserve = set(), [], {}
     order = (("easy", "medium"), ("medium", "easy"), ("hard", "medium"))   # fall back to a near level if short
     for block, (lvl, alt) in enumerate(order):
         got = _pick(bank, lvl, 4, used)
         if len(got) < 4:
             got += _pick(bank, alt, 4 - len(got), used | {q.id for q in got})
-        got.sort(key=lambda q: q.practical)                                  # real-life ones later in each block
         ladder += [q.id for q in got]
         used |= {q.id for q in got}
     for lvl in ("easy", "medium", "hard"):
@@ -238,7 +240,7 @@ def _question(a):
     v = _views()
     ex = a.extra
     qid = a.question_ids[ex["step"]]
-    q = Questions.objects.get(id=qid)
+    q = Questions.all_objects.get(id=qid)
     opts = dict(q.options_for(a.language))
     from .voice import VOICE_LANGS, question_voice
     order = v.option_order(a, q.id)
@@ -346,7 +348,7 @@ def champion_act(request, quiz_id):
                 ex.update(used=used, poll={"pct": pct, "n": total}, poll_q=qid)
 
         elif act == "swap" and not used.get("swap"):
-            lvl = Questions.objects.filter(id=qid).values_list("difficulty", flat=True).first()
+            lvl = Questions.all_objects.filter(id=qid).values_list("difficulty", flat=True).first()
             reserve = dict(ex.get("reserve", {}))
             new_id = reserve.pop(lvl, None) or next(iter(reserve.values()), None)
             if new_id:
@@ -361,7 +363,7 @@ def champion_act(request, quiz_id):
             shown = request.POST.get("choice", "")
             if shown not in ("1", "2", "3", "4"):
                 return JsonResponse({"ok": False, "error": "bad_choice"}, status=400)
-            q = Questions.objects.get(id=qid)
+            q = Questions.all_objects.get(id=qid)
             order = v.option_order(a, qid)
             sel = str(order[int(shown) - 1])
             ok = sel == str(q.correct_option)

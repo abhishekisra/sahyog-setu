@@ -181,7 +181,7 @@ def _state_payload(show):
     if st["phase"] == "done" or show.finished_at:
         data["ranking"] = [{"rank": r, "g": i, "score": s} for r, i, s in ranking(show)]
         return data
-    q = Questions.objects.get(id=st["order"][st["turn"]])
+    q = Questions.all_objects.get(id=st["order"][st["turn"]])
     data.update({
         "round": st["turn"] // n + 1,
         "group": st["turn"] % n,
@@ -302,6 +302,11 @@ def _create(request):
     except ValueError:
         raise ValueError("Questions per group and seconds must be numbers.")
     bank = list(Questions.objects.filter(quiz=quiz).values_list("id", "difficulty", "practical"))
+    if p.get("mode") == "champ":
+        # 2026-12-09: Champion style asks Champion's own real-life questions; the quiz's questions only top up
+        champ = list(Questions.all_objects.filter(quiz=quiz, champ_only=True).values_list("id", "difficulty", "practical"))
+        need = max(1, min(int(p.get("per_group") or 5), len(LADDER))) * len(names) + 3 * len(names)
+        bank = champ if len(champ) >= need else champ + bank
     if len(bank) < len(names):
         raise ValueError("This quiz does not have enough questions for that many groups.")
     per_group = min(per_group, len(bank) // len(names))
@@ -377,7 +382,7 @@ def show_act(request, pk):
             return _champ_act(show, action, body)
         st, n = show.state, len(show.groups)
         g = st["turn"] % n
-        q = Questions.objects.get(id=st["order"][st["turn"]]) if st["phase"] != "done" else None
+        q = Questions.all_objects.get(id=st["order"][st["turn"]]) if st["phase"] != "done" else None
         pts = _points(st["turn"] // n + 1)
         now = timezone.now().isoformat(timespec="seconds")
 
@@ -449,7 +454,7 @@ def _champ_act(show, action, body):
     st, n, cfg = show.state, len(show.groups), show.config
     ch = st["champ"]
     g = st["turn"] % n
-    q = Questions.objects.get(id=st["order"][st["turn"]]) if st["phase"] != "done" else None
+    q = Questions.all_objects.get(id=st["order"][st["turn"]]) if st["phase"] != "done" else None
     used = st["used"].setdefault(str(g), [])
     now = timezone.now().isoformat(timespec="seconds")
     extra = {}
@@ -871,7 +876,7 @@ def fo_feed(request):
                            "correctPct": st["pct"]})
         # 2026-12-09: correct % by question level (Easy / Medium / Hard / Real-life) for the session report
         main = [e for e in (show.log or []) if isinstance(e, dict) and e.get("kind", "main") == "main" and e.get("q")]
-        qinfo = dict((i, (d, p)) for i, d, p in Questions.objects.filter(id__in={e["q"] for e in main})
+        qinfo = dict((i, (d, p)) for i, d, p in Questions.all_objects.filter(id__in={e["q"] for e in main})
                      .values_list("id", "difficulty", "practical"))
         by_level = []
         for key, label in (("easy", "Easy"), ("medium", "Medium"), ("hard", "Hard"), ("practical", "Real-life")):

@@ -212,7 +212,16 @@ class Language(models.Model):
         return self.name
 
 
+class MainQuestionManager(models.Manager):
+    """2026-12-09: the main quiz, certificates, reports, group shows etc. never see Jaagruk Champion's own
+    real-life questions (champ_only); those are reached only through Questions.all_objects."""
+    def get_queryset(self):
+        return super().get_queryset().filter(champ_only=False)
+
+
 class Questions(models.Model):
+    objects = MainQuestionManager()
+    all_objects = models.Manager()
     quiz = models.ForeignKey(Quizzes, on_delete=models.CASCADE, related_name="questions")
     question = models.TextField()
     option_1 = models.CharField(max_length=255)
@@ -229,6 +238,8 @@ class Questions(models.Model):
     DIFFICULTY_CHOICES = [("easy", "Easy"), ("medium", "Medium"), ("hard", "Hard")]
     difficulty = models.CharField(max_length=8, choices=DIFFICULTY_CHOICES, default="medium", db_default="medium", db_index=True)
     practical = models.BooleanField(default=False, db_default=False)   # real-life situation question
+    # 2026-12-09 (user: Champion questions "real life example se jude ho, sidhe sidhe nahi" -> "Sirf Champion")
+    champ_only = models.BooleanField(default=False, db_default=False, db_index=True)
     # 2026-12-09: optional picture shown above the options (e.g. a card, an app screen, a label)
     image = models.ImageField(upload_to="quiz/question_images", blank=True, null=True)
 
