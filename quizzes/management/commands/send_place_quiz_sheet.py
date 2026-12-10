@@ -33,6 +33,8 @@ class Command(BaseCommand):
         p.add_argument("--place", required=True, help="matched inside 'District, State', e.g. Maharashtra or Nagpur")
         p.add_argument("--date", help="YYYY-MM-DD (IST), default today")
         p.add_argument("--to", help="default CEO_EMAIL")
+        p.add_argument("--focus", action="append", default=[],
+                       help="quiz slug to get its own tab + count in the mail (repeatable), e.g. business-plan")
         p.add_argument("--dry-run", action="store_true", help="write the .xlsx to /tmp, send nothing")
 
     def handle(self, *a, **o):
@@ -98,8 +100,33 @@ class Command(BaseCommand):
         for d, b in sorted(byd.items(), key=lambda kv: -kv[1]["a"]):
             ws3.append([d, len(b["p"]), b["a"], b["f"], b["ok"]])
 
+        # 2026-12-10 (user: "business plan quiz mein kitne logo ne participate kiya wo alag se"): own tab per --focus quiz
+        focus_lines, focus_sheets = [], []
+        for slug in o.get("focus") or []:
+            fr = [x for x in rows if x.quiz.slug == slug]
+            title = fr[0].quiz.title if fr else slug
+            fs = wb.create_sheet(title[:28] or slug[:28])
+            fs.append(["#", "Name", "Mobile", "District", "Type", "Correct", "Questions", "Score %", "Result", "Finished (IST)"])
+            seen = set()
+            for i, x in enumerate(fr, 1):
+                u = x.user
+                done = x.completed_at is not None
+                seen.add(_mobile(u) or u.pk)
+                fs.append([i, " ".join(w[:1].upper() + w[1:] for w in (u.name or u.get_full_name() or "").split()), _mobile(u),
+                           (x.place or "").partition(", ")[0], KIND.get(x.kind, x.kind), x.score if done else None,
+                           x.total_questions or None, round(x.percentage, 1) if done and x.percentage is not None else None,
+                           ("Pass" if x.passed else "Fail") if done else "Not finished",
+                           x.completed_at.astimezone(IST).strftime("%d-%m-%Y %H:%M") if done else ""])
+            for r in fs.iter_rows(min_row=2, min_col=3, max_col=3):
+                for c in r:
+                    c.number_format = "@"
+            fin = [x for x in fr if x.completed_at]
+            focus_lines.append(f"<b>{escape(title)}</b>: {len(seen)} people, {len(fr)} attempts, {len(fin)} finished, "
+                               f"{sum(1 for x in fin if x.passed)} passed (own tab in the sheet).")
+            focus_sheets.append(fs)
+
         fill = PatternFill("solid", fgColor="1F3A2A")
-        for sh in (ws, ws2, ws3):
+        for sh in (ws, ws2, ws3, *focus_sheets):
             for c in sh[1]:
                 c.font = Font(bold=True, color="FFFFFF"); c.fill = fill; c.alignment = Alignment(vertical="center", wrap_text=True)
             sh.freeze_panes = "A2"
@@ -122,6 +149,8 @@ class Command(BaseCommand):
             path = f"/tmp/{fname}"
             open(path, "wb").write(buf.getvalue())
             self.stdout.write(f"{len(rows)} attempts, {len(people)} people, {finished} finished, {passed} passed -> {path}")
+            for ln in focus_lines:
+                self.stdout.write(ln)
             return
         to = o.get("to") or getattr(settings, "CEO_EMAIL", "") or "aabhishek218@gmail.com"
         dist_rows = "".join(f"<tr><td style='padding:4px 10px'>{escape(d)}</td><td style='padding:4px 10px;text-align:right'>{len(b['p'])}</td>"
@@ -131,6 +160,8 @@ class Command(BaseCommand):
                 f"<p><b>Sahyog Setu quiz participants: {escape(place)}, {day:%d %b %Y}</b></p>"
                 f"<p>{len(people)} people, {len(rows)} attempts, {finished} finished, {passed} passed. "
                 f"Full list (name, mobile, district, quiz, score, result, certificate) is in the attached Excel sheet.</p>"
+                + "".join(f"<p>{ln}</p>" for ln in focus_lines) +
+                f""
                 f"<table style='border-collapse:collapse;border:1px solid #ccc'><tr style='background:#1f3a2a;color:#fff'>"
                 f"<th style='padding:4px 10px;text-align:left'>District</th><th style='padding:4px 10px'>People</th>"
                 f"<th style='padding:4px 10px'>Attempts</th><th style='padding:4px 10px'>Passed</th></tr>{dist_rows}</table>"
