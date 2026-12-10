@@ -56,7 +56,8 @@
 
         <h1 class="sq-land-title">{{ quiz_title }}</h1>
         {% if quiz_description %}
-        <div class="sq-land-desc">{{ quiz_description|sanitize_html }}</div>
+        <div class="sq-land-desc" id="sqLandDesc">{{ quiz_description|sanitize_html }}</div>
+        <button type="button" class="sq-desc-more" id="sqDescMore" hidden>{% ui "Read more" %}</button>
         {% endif %}
 
         <div class="sq-meta">
@@ -68,7 +69,7 @@
         {% if round_mix and not is_pretest %}
         <!-- 2026-12-09: what one round contains, so nobody is surprised by the hard ones -->
         <div class="sq-mix"><span class="sq-mix-l">{% ui "In one round:" %}</span>{% for m in round_mix %}<span class="sq-mix-{{ m.key }}">{{ m.n }} {{ m.label }}</span>{% endfor %}</div>
-        {% if fifty_note %}<p class="sq-mix-note">{{ fifty_note }}</p>{% endif %}
+        {% if fifty_note %}<p class="sq-mix-note sq-wide-only">{{ fifty_note }}</p><p class="sq-mix-note sq-phone-only">{% ui "One 50-50 help: 2 wrong answers go, that question gives half marks." %}</p>{% endif %}
         {% endif %}
 
         {% if not quiz.is_live %}
@@ -273,14 +274,14 @@
           <span class="sq-share-title">{% ui "Share Quiz" %}</span>
           <div class="sq-share-grid">
             <a href="https://api.whatsapp.com/send?text={{ whatsapp_text|urlencode }}" target="_blank" class="sq-share-link sq-wa">
-              <span>WhatsApp</span>
+              <svg class="sq-sic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>WhatsApp</span>
             </a>
             <button type="button" class="sq-share-link sq-copy" onclick="ssCopyShareLink(this)" data-url="{{ share_url }}?src=direct">
-              <span>{% ui "Copy Link" %}</span>
+              <svg class="sq-sic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>{% ui "Copy Link" %}</span>
             </button>
             <button type="button" class="sq-share-link sq-native" style="display:none;" onclick="ssNativeShare(this)"
               data-url="{{ share_url }}?src=direct" data-title="{{ quiz.title }}" data-text="{{ quiz.title }} — Sahyog Setu">
-              <span>{% ui "Share" %}</span>
+              <svg class="sq-sic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg><span>{% ui "Share" %}</span>
             </button>
           </div>
         </div>
@@ -515,6 +516,33 @@
   .sq-moreways__in{ padding:0 14px 14px; display:grid; gap:12px; }
   .sq-moreways__in .sq-choice--group, .sq-moreways__in .sq-champ{ margin:0; }
   .sq-ic{ display:inline-block; vertical-align:-4px; flex:none; }
+  /* 2026-12-10 mobile pass: icons on share buttons */
+  .sq-share-link{ display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+  .sq-sic{ flex:none; }
+  /* 2026-12-10 mobile pass: the round chat button covered quiz text on phones */
+  @media (max-width:700px){ #ssq-chatbot-root{ display:none !important; } }
+  .sq-phone-only{ display:none; }
+  .sq-desc-more{ display:inline-flex; align-items:center; min-height:44px; padding:0 4px; margin:-6px 0 8px; background:none; border:0;
+    color:var(--gold-hi); font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
+  .sq-startbar{ position:fixed; left:0; right:0; bottom:0; z-index:2147483000; padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(16,35,26,.96); border-top:1px solid var(--line); box-shadow:0 -8px 24px rgba(0,0,0,.35); transform:translateY(120%);
+    transition:transform .2s ease; display:none; }
+  .sq-startbar.on{ transform:none; }
+  .sq-startbar .sq-btn{ display:flex; justify-content:center; width:100%; margin:0; font-size:18px; padding:14px 16px; }
+  @media (max-width:700px){
+    .sq-wide-only{ display:none; } .sq-phone-only{ display:block; }
+    .sq-land-desc.is-short > *:not(:first-child){ display:none; }
+    .sq-meta{ display:grid !important; grid-template-columns:repeat(4,1fr); gap:6px !important; }
+    .sq-meta .sq-chip{ padding:8px 4px !important; min-width:0; }
+    .sq-meta .sq-chip .n{ font-size:20px !important; }
+    .sq-meta .sq-chip .l{ font-size:11px !important; line-height:1.2; }
+    .sq-startbar{ display:block; }
+    .sq-login-alt{ display:inline-flex !important; align-items:center; min-height:44px; padding:0 8px; }
+    .sq-lang-now a{ display:inline-flex; align-items:center; min-height:44px; padding:0 6px; }
+    .sq-prog-chip{ min-height:40px; display:inline-flex !important; align-items:center; }
+    .sq-moreways summary{ min-height:44px; display:flex; align-items:center; }
+    .sq-moreways a{ display:inline-flex; align-items:center; min-height:44px; }
+  }
 </style>
 <script>
   // 2026-12-10: the quiz language is chosen ONCE (sq_lang, 1 year) and used by every quiz, form and certificate
@@ -522,5 +550,32 @@
     var a = e.target.closest && e.target.closest('[data-lang]'); if (!a) return;
     try { document.cookie = 'sq_lang=' + a.getAttribute('data-lang') + '; path=/; max-age=31536000; samesite=lax'; } catch (x) {}
   });
+</script>
+<script>
+/* 2026-12-10 mobile pass: (1) long description folds to its first paragraph on phones, "Read more" opens it;
+   (2) a Start bar sticks to the bottom (above the site menu) whenever the real Start button is off screen. */
+(function(){
+  var d=document.getElementById('sqLandDesc'), m=document.getElementById('sqDescMore');
+  if(d && m && d.children.length>1 && window.matchMedia('(max-width:700px)').matches){
+    d.classList.add('is-short'); m.hidden=false;
+    m.addEventListener('click',function(){ d.classList.remove('is-short'); m.hidden=true; });
+  }
+  var src=document.querySelector('.sq-pending-go')||document.getElementById('sqStartBtn')||document.querySelector('.sq-land-cta .sq-btn');
+  if(!src) return;
+  var bar=document.createElement('div'); bar.className='sq-startbar';
+  var b=document.createElement('a'); b.className='sq-btn'; b.href=src.getAttribute('href')||'#'; b.textContent=src.textContent.trim();
+  b.addEventListener('click',function(e){ e.preventDefault(); src.click(); });
+  bar.appendChild(b); document.body.appendChild(bar);
+  var lift=function(){ var h=0;
+    document.querySelectorAll('body *').forEach(function(el){
+      if(el===bar||bar.contains(el)) return; var cs=getComputedStyle(el);
+      if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') return;
+      var r=el.getBoundingClientRect();
+      if(r.width>window.innerWidth*0.8&&r.bottom>=window.innerHeight-2&&r.height<160) h=Math.max(h,window.innerHeight-r.top);
+    }); bar.style.bottom=h+'px'; };
+  lift(); window.addEventListener('resize',lift);
+  if(!('IntersectionObserver' in window)){ bar.classList.add('on'); return; }
+  new IntersectionObserver(function(es){ bar.classList.toggle('on',!es[0].isIntersecting); }).observe(src);
+})();
 </script>
 {% endblock %}
