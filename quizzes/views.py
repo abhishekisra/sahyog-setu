@@ -2257,6 +2257,7 @@ class CertificateView(View):
             "display_name": display_name,
             "share_url": share_url,
             "share_text": share_text,
+            "lang": attempt.language or "en",
         }
         ctx.update(certificate_context(attempt, display_name))  # design v2 sheet
         return render(request, "custom_admin/quizzes/certificate.html", ctx)

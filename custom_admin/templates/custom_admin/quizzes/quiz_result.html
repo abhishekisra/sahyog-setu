@@ -20,6 +20,16 @@
     <section class="sq-panel sq-result-panel">
       <div class="sq-gold-line"></div>
       <div class="sq-result-body">
+        {% if attempt.passed and not is_pretest and not is_short and attempt.quiz.certificate_enabled and percentage >= certificate_min_percentage %}
+        {# 2026-12-10 (user: "certificate mobile par turant upar dikhe ... share download bhi easy"): first thing on the page #}
+        <div class="sq-certtop">
+          <div class="sq-certtop-t">🏆 {% ui "Your certificate is ready" %}</div>
+          <div class="sq-certtop-b">
+            <a href="{% url 'quiz_certificate' attempt.id %}" class="sq-certtop-main">{% ui "View Certificate" %}</a>
+            <a href="{% url 'quiz_certificate_download' attempt.id %}" class="sq-certtop-alt" download>⬇ {% ui "Download" %}</a>
+          </div>
+        </div>
+        {% endif %}
         <div class="sq-rseal">
           <div><div class="sq-pct">{{ percentage|floatformat:0 }}%</div><div class="sq-pl">{% ui "Score" %}</div></div>
         </div>
@@ -259,6 +269,12 @@
 
   .sq-notice{ background:rgba(0,0,0,.18); border:1px dashed var(--line); border-radius:16px; padding:20px; margin-bottom:24px; text-align:left; }
   .sq-notice p{ color:var(--ink-soft); font-size:15px; line-height:1.6; margin:0 0 14px; }
+  .sq-certtop{ background:linear-gradient(180deg,rgba(247,201,72,.18),rgba(247,201,72,.05)); border:2px solid var(--gold-hi); border-radius:18px; padding:16px; margin:0 0 22px; text-align:center; }
+  .sq-certtop-t{ font-family:'Mukta'; font-weight:800; font-size:19px; color:var(--gold-hi); margin-bottom:12px; }
+  .sq-certtop-b{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .sq-certtop-b a{ font-family:'Mukta'; font-weight:800; font-size:16px; text-decoration:none; padding:12px 20px; border-radius:12px; min-height:48px; display:inline-flex; align-items:center; justify-content:center; flex:1 1 150px; max-width:260px; }
+  .sq-certtop-main{ background:var(--gold-hi); color:#10231a; }
+  .sq-certtop-alt{ border:2px solid var(--gold-hi); color:var(--gold-hi); }
   .sq-notice-pass{ background:rgba(53,214,127,.1); border-color:rgba(53,214,127,.3); }
   .sq-btn-outline{
     font-family:'Mukta'; font-weight:700; font-size:15px; cursor:pointer; text-decoration:none; display:inline-block;
