@@ -161,7 +161,7 @@ def _views():
 
 # ------------------------------------------------------------------ building a game
 
-REAL_PER_BLOCK = (1, 1, 2)     # 2026-12-09 (user): about 30% real-life -> 4 of the 12 steps, at least one per level
+REAL_PER_BLOCK = (4, 4, 4)     # 2026-12-10 (user: "champion mein to sab real based ho 12"): all 12 steps real-life
 
 
 def _real(q):
@@ -192,7 +192,7 @@ def _build(quiz):
         ladder += [q.id for q in got]
         used |= {q.id for q in got}
     for lvl in ("easy", "medium", "hard"):
-        r = _pick(bank, lvl, 1, used)
+        r = _pick(bank, lvl, 1, used, real=True) or _pick(bank, lvl, 1, used)
         if r:
             reserve[lvl] = r[0].id
             used.add(r[0].id)
