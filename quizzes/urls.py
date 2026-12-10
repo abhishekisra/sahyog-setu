@@ -2,6 +2,7 @@ from django.urls import path
 from . import trainer_quizzes, views
 from . import group_show
 from . import weak_topics
+from . import activity
 from . import trainer_accounts
 from . import insights
 from . import sessions
@@ -75,6 +76,7 @@ urlpatterns = [
     path('trainer/training/add/', trainer_accounts.trainer_add_training, name='trainer_add_training'),
     path('quiz-analytics/insights/', insights.insights_page, name='quiz_insights'),
     path('quiz-analytics/mis-feed/', insights.mis_feed, name='quiz_insights_mis_feed'),
+    path('quiz-analytics/activity-feed/', activity.activity_feed, name='quiz_activity_feed'),
     path('quiz-analytics/export/', views.quiz_analytics_export, name='quiz_analytics_export'),
     path('quiz-analytics/participants/', views.ParticipantsListView.as_view(), name='quiz_participants'),
     path('quiz-analytics/participants/<int:user_id>/', views.ParticipantDetailView.as_view(), name='quiz_participant_detail'),
