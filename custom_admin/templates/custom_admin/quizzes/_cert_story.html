@@ -74,7 +74,7 @@
   <div class="thumb"><img src="{{ s_cert_img }}" alt=""></div>
 
   <div class="name"><span id="sName">{{ c_name }}</span></div>
-  {% with qt=c_quiz|lower %}<div class="quiz">completed the <b>{{ c_quiz }}</b>{% if "quiz" not in qt %} quiz{% endif %} on Sahyog Setu</div>{% endwith %}
+  {% with qt=c_quiz|lower %}<div class="quiz">completed the <b>{{ c_quiz }}</b>{% if "quiz" not in qt %} quiz{% endif %} on Sahyog Setu{% if c_place %}<br>at {{ c_place }}{% endif %}</div>{% endwith %}
 
   <div class="badges">
     <div class="badge"><small>SCORE{% if c_untimed %} · NO TIMER{% endif %}</small><span>{{ c_score }}%</span></div>

@@ -2691,6 +2691,16 @@ class QuizAnalyticsView(View):
             base.values("source").annotate(n=Count("id")).order_by("-n")
         )
 
+        # 2026-12-10 (user: "kisne kahan se quiz participate kiya"): where participants took the test from
+        # (QuizAttempt.place, fixed at attempt creation from the profile district/state)
+        place_breakdown = [
+            {**r, "avg_pct": round(r["avg_pct"] or 0, 1)} for r in
+            base.exclude(place="").values("place")
+            .annotate(attempts=Count("id"), participants=Count("user", distinct=True), avg_pct=Avg("percentage"))
+            .order_by("-attempts", "place")
+        ]
+        place_unknown = base.filter(place="").count()
+
         chart_data = {
             "distribution": distribution,
             "daily": daily_series,
@@ -2710,6 +2720,9 @@ class QuizAnalyticsView(View):
             "pre_post": pre_post_summary(include_demo=include_demo),
             "quiz_breakdown": chart_data["quiz_breakdown"],
             "source_breakdown": source_breakdown,
+            "place_breakdown": place_breakdown,
+            "place_states": len({r["place"].rsplit(", ", 1)[-1] for r in place_breakdown}),
+            "place_unknown": place_unknown,
             "registered_users": User.objects.filter(user_type=2).count(),
             "include_demo": include_demo,
             "days": days,

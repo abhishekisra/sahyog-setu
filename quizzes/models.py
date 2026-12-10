@@ -332,6 +332,20 @@ class Training(models.Model):
         return f"{self.name} ({self.quiz.title} \u2014 {self.trainer})"
 
 
+def place_of(user):
+    """'District, State' from a user's profile ('' when unknown). 'Lakshadweep, Lakshadweep' -> once."""
+    parts = []
+    try:
+        for x in ((user.district.name if user.district_id else ""), (user.state.state if user.state_id else "")):
+            x = (x or "").strip()
+            x = {"national capital territory of delhi": "Delhi"}.get(x.lower(), x)
+            if x and x.lower() not in [y.lower() for y in parts]:
+                parts.append(x)
+    except Exception:
+        return ""
+    return ", ".join(parts)[:160]
+
+
 class RealAttemptManager(models.Manager):
     """Default manager: real (after-training) attempts only. Pre-training
     test attempts (kind="pre") are hidden from every existing query --
@@ -441,6 +455,15 @@ class QuizAttempt(models.Model):
     # 2026-12-09 (user: KBC-style game, name "Jaagruk Champion"): ladder state for kind="champ" attempts --
     # step, banked points, lifelines used, swap reserve, how it ended. Empty for every other kind.
     extra = models.JSONField(default=dict, blank=True)
+    # 2026-12-10 (user: "kisne kahan se quiz participate kiya" + "certificate mein bhi dikhe test kahan diya"):
+    # "District, State" of the participant, copied from the profile when the attempt is created and then kept
+    # fixed, so a later profile change never rewrites where an old test was taken. Shown on the certificate.
+    place = models.CharField(max_length=160, blank=True, default="", db_default="")
+
+    def save(self, *args, **kwargs):
+        if not self.place and self.user_id:
+            self.place = place_of(self.user)
+        super().save(*args, **kwargs)
 
     # First manager = default manager (also used by quiz.attempts,
     # user.quiz_attempts, training.attempts). Keep this order.

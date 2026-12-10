@@ -239,6 +239,26 @@
                     <canvas id="qaSourceChart" height="180"></canvas>
                 </div>
             </div>
+            <div class="col-md-6">
+                <div class="qa-chart-card">
+                    <h6>Where Participants Took the Test</h6>
+                    <p class="text-muted" style="font-size:12px;margin:-4px 0 8px;">{{ place_breakdown|length }} district{{ place_breakdown|length|pluralize }} in {{ place_states }} state{{ place_states|pluralize }}{% if place_unknown %} &middot; {{ place_unknown }} attempt{{ place_unknown|pluralize }} without a district{% endif %}</p>
+                    {% if place_breakdown %}
+                    <div style="overflow:auto;max-height:260px;">
+                        <table class="qa-table">
+                            <thead><tr><th>District, State</th><th>People</th><th>Attempts</th><th>Avg %</th></tr></thead>
+                            <tbody>
+                                {% for r in place_breakdown %}
+                                <tr><td>{{ r.place }}</td><td>{{ r.participants }}</td><td>{{ r.attempts }}</td><td>{{ r.avg_pct }}%</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted" style="font-size:13px;">No attempts in this period.</p>
+                    {% endif %}
+                </div>
+            </div>
         </div>
 
         {% endif %}
