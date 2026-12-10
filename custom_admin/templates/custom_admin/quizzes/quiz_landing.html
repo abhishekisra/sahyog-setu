@@ -74,11 +74,11 @@
         {% if not quiz.is_live %}
         <div class="sq-land-warning">{% ui "This quiz is not available right now." %}</div>
         {% else %}
-        <div class="sq-choose{% if is_pretest or not quiz.group_enabled %} sq-choose--one{% endif %}">
-          <div class="sq-choice">
-            <div class="sq-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
+        <div class="sq-choose sq-choose--one">
+          <div class="sq-choice{% if not is_pretest %} sq-choice--solo{% endif %}">
+            {% if is_pretest %}<div class="sq-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>
             <h2 class="sq-choice__title">{% if is_pretest %}{% ui "Before-training test" %}{% else %}{% ui "Play alone" %}{% endif %}</h2>
-            <p class="sq-choice__text">{% ui "Your own score, every answer explained, and a certificate in your name." %}</p>
+            <p class="sq-choice__text">{% ui "Your own score, every answer explained, and a certificate in your name." %}</p>{% endif %}
             {% if pending and not is_pretest %}
             <div class="sq-pending" role="status">
               {% if pending.resumable %}<b>{% ui "You have an unfinished attempt" %}</b> · {{ pending.answered }}/{{ pending.total }} {% ui "answered" %}<br>
@@ -86,8 +86,74 @@
               {% else %}<b>{% ui "Your last attempt ran out of time." %}</b> {% ui "Start again below." %}{% endif %}
             </div>
             {% endif %}
-            {% if not is_pretest %}
-            <!-- 2026-12-08 (user "sab karo"): choose length + timer (remembered on this phone in the sq_play cookie,
+            {% if request.user.is_authenticated %}
+        <!-- Training question -- user-requested: ask once, right before
+             Start Quiz, whether this attempt follows a training, and if so
+             which one. A real Training pick (sqTrainingSelect) threads
+             through as ?training=<id> -- exact, no typo risk. Picking
+             "Other" reveals a free-text box instead, threaded as
+             ?training_other=... (see QuizTakeView.get, which resolves
+             both into the new attempt). Plain vanilla JS on click, same
+             pattern as every other control on this page (font-size
+             buttons etc. in quiz_take.html) -- no framework, this page has
+             none. -->
+        {% if is_pretest %}
+        <div class="sq-pre-note" style="margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.35);line-height:1.55">
+          {% if lang == 'hi' %}<strong>ट्रेनिंग से पहले का टेस्ट।</strong> ट्रेनिंग शुरू होने से पहले यह टेस्ट दें। इसमें सही/गलत नहीं दिखेगा और प्रमाणपत्र नहीं मिलेगा। ट्रेनिंग के बाद यही क्विज़ दोबारा देंगे, तब दोनों स्कोर की तुलना होगी।{% else %}<strong>Before-training test.</strong> Take this before the training starts. Right/wrong isn't shown and there's no certificate. You'll take the same quiz after the training, and the two scores will be compared.{% endif %}
+        </div>
+        {% endif %}
+        <div class="sq-training-ask">
+          <label class="sq-training-label" for="sqTrainingSelect">{% if is_pretest %}{% ui "Which training are you about to attend?" %}{% else %}{% ui "Are you taking this quiz after attending a training?" %}{% endif %}</label>
+          <select id="sqTrainingSelect" class="sq-training-select">
+            <option value="">{% ui "— No, taking it directly —" %}</option>
+            {% for t in trainings %}
+            <option value="{{ t.id }}">{{ t.name }}</option>
+            {% endfor %}
+            <option value="__other__">{% ui "My training isn't listed" %}</option>
+          </select>
+          <input type="text" id="sqTrainingOther" class="sq-training-other" style="display:none"
+                 placeholder="{% ui "Type the training's name" %}">
+        </div>
+        <div class="sq-land-cta">
+          <a href="{{ take_url }}" id="sqStartBtn" data-base-href="{{ take_url }}" class="sq-btn">{% if is_pretest %}{% ui "Start before-training test →" %}{% else %}{% ui "Start Quiz →" %}{% endif %}</a>
+        </div>
+        <script>
+        (function(){
+          var sel = document.getElementById('sqTrainingSelect');
+          var other = document.getElementById('sqTrainingOther');
+          var btn = document.getElementById('sqStartBtn');
+          if(!sel || !btn) return;
+          sel.addEventListener('change', function(){
+            other.style.display = sel.value === '__other__' ? 'block' : 'none';
+          });
+          btn.addEventListener('click', function(e){
+            e.preventDefault();
+            var url = btn.getAttribute('data-base-href');
+            if(sel.value === '__other__' && other.value.trim()){
+              url += '&training_other=' + encodeURIComponent(other.value.trim().slice(0, 255));
+            } else if(sel.value){
+              url += '&training=' + encodeURIComponent(sel.value);
+            }
+            window.location.href = url;
+          });
+        })();
+        </script>
+            {% else %}
+            <div class="sq-land-cta">
+              {% if is_pretest %}<a href="{{ login_url }}" class="sq-btn">{% ui "Login to Start Quiz →" %}</a>
+              {% else %}<a href="{% url 'quiz_go' quiz.slug %}?lang={{ lang }}" class="sq-btn">{% ui "Start without login →" %}</a>
+              <a href="{{ login_url }}" class="sq-login-alt">{% ui "or log in" %}</a>{% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        {% if not is_pretest %}
+        {% comment %}2026-12-10 (user: "bahut sare option, group, individual to confusion ho raha hai" -> chose "1 button + More"):
+           the page shows ONE Start button; every other way to play sits in this one closed box.{% endcomment %}
+        <details class="sq-moreways">
+          <summary><svg class="sq-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg> {% ui "More ways to play" %}</summary>
+          <div class="sq-moreways__in">
+                        <!-- 2026-12-08 (user "sab karo"): choose length + timer (remembered on this phone in the sq_play cookie,
                  read by QuizTakeView -- also on the no-login path), and one practice question that does not count -->
             <!-- 2026-12-09: drop-off fix -- the Start button sat ~2.5 phone screens down under all the options.
                  Options now stay folded (opened automatically when a non-default choice is saved). -->
@@ -169,68 +235,7 @@
               }); });
             })();
             </script>
-            {% endif %}
-            {% if request.user.is_authenticated %}
-        <!-- Training question -- user-requested: ask once, right before
-             Start Quiz, whether this attempt follows a training, and if so
-             which one. A real Training pick (sqTrainingSelect) threads
-             through as ?training=<id> -- exact, no typo risk. Picking
-             "Other" reveals a free-text box instead, threaded as
-             ?training_other=... (see QuizTakeView.get, which resolves
-             both into the new attempt). Plain vanilla JS on click, same
-             pattern as every other control on this page (font-size
-             buttons etc. in quiz_take.html) -- no framework, this page has
-             none. -->
-        {% if is_pretest %}
-        <div class="sq-pre-note" style="margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(201,162,39,.14);border:1px solid rgba(201,162,39,.35);line-height:1.55">
-          {% if lang == 'hi' %}<strong>ट्रेनिंग से पहले का टेस्ट।</strong> ट्रेनिंग शुरू होने से पहले यह टेस्ट दें। इसमें सही/गलत नहीं दिखेगा और प्रमाणपत्र नहीं मिलेगा। ट्रेनिंग के बाद यही क्विज़ दोबारा देंगे, तब दोनों स्कोर की तुलना होगी।{% else %}<strong>Before-training test.</strong> Take this before the training starts. Right/wrong isn't shown and there's no certificate. You'll take the same quiz after the training, and the two scores will be compared.{% endif %}
-        </div>
-        {% endif %}
-        <div class="sq-training-ask">
-          <label class="sq-training-label" for="sqTrainingSelect">{% if is_pretest %}{% ui "Which training are you about to attend?" %}{% else %}{% ui "Are you taking this quiz after attending a training?" %}{% endif %}</label>
-          <select id="sqTrainingSelect" class="sq-training-select">
-            <option value="">{% ui "— No, taking it directly —" %}</option>
-            {% for t in trainings %}
-            <option value="{{ t.id }}">{{ t.name }}</option>
-            {% endfor %}
-            <option value="__other__">{% ui "My training isn't listed" %}</option>
-          </select>
-          <input type="text" id="sqTrainingOther" class="sq-training-other" style="display:none"
-                 placeholder="{% ui "Type the training's name" %}">
-        </div>
-        <div class="sq-land-cta">
-          <a href="{{ take_url }}" id="sqStartBtn" data-base-href="{{ take_url }}" class="sq-btn">{% if is_pretest %}{% ui "Start before-training test →" %}{% else %}{% ui "Start Quiz →" %}{% endif %}</a>
-        </div>
-        <script>
-        (function(){
-          var sel = document.getElementById('sqTrainingSelect');
-          var other = document.getElementById('sqTrainingOther');
-          var btn = document.getElementById('sqStartBtn');
-          if(!sel || !btn) return;
-          sel.addEventListener('change', function(){
-            other.style.display = sel.value === '__other__' ? 'block' : 'none';
-          });
-          btn.addEventListener('click', function(e){
-            e.preventDefault();
-            var url = btn.getAttribute('data-base-href');
-            if(sel.value === '__other__' && other.value.trim()){
-              url += '&training_other=' + encodeURIComponent(other.value.trim().slice(0, 255));
-            } else if(sel.value){
-              url += '&training=' + encodeURIComponent(sel.value);
-            }
-            window.location.href = url;
-          });
-        })();
-        </script>
-            {% else %}
-            <div class="sq-land-cta">
-              {% if is_pretest %}<a href="{{ login_url }}" class="sq-btn">{% ui "Login to Start Quiz →" %}</a>
-              {% else %}<a href="{% url 'quiz_go' quiz.slug %}?lang={{ lang }}" class="sq-btn">{% ui "Start without login →" %}</a>
-              <a href="{{ login_url }}" class="sq-login-alt">{% ui "or log in" %}</a>{% endif %}
-            </div>
-            {% endif %}
-          </div>
-          {% if not is_pretest and quiz.group_enabled %}
+                      {% if not is_pretest and quiz.group_enabled %}
           <div class="sq-choice sq-choice--group">
             <span class="sq-choice__badge">{% ui "No login needed" %}</span>
             <div class="sq-choice__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M2.5 20c0-3.4 2.9-6 6.5-6s6.5 2.6 6.5 6"/><path d="M15.5 14.2c3.3-.4 6 1.9 6 5.3"/></svg></div>
@@ -243,20 +248,22 @@
             <a href="/quiz/group/?quiz={{ quiz.id }}" class="sq-btn sq-btn--group">{% ui "Start a group quiz →" %}</a>
           </div>
           {% endif %}
-        </div>
         {% if not is_pretest and champ %}
         {# 2026-12-09: Jaagruk Champion ladder game (quizzes/champion.py) #}
         <div class="sq-champ">
-          <div class="sq-champ__t">🏆 {{ champ.title }}</div>
+          <div class="sq-champ__t"><svg class="sq-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> {{ champ.title }}</div>
           <p>{{ champ.rules }}</p>
           <a href="{% url 'champion_page' quiz.slug %}?lang={{ lang }}" class="sq-btn sq-champ__go">{{ champ.start }} →</a>
-          <p class="sq-champ__grp"><a href="/quiz/daily/?lang={{ lang }}">🏆 {{ champ.daily }} →</a></p>
+          <p class="sq-champ__grp"><a href="/quiz/daily/?lang={{ lang }}">{{ champ.daily }} →</a></p>
           {% if quiz.group_enabled %}<p class="sq-champ__grp"><a href="/quiz/group/?quiz={{ quiz.id }}&mode=champ">{% ui "Play as groups on one screen" %} →</a></p>{% endif %}
         </div>
         {% endif %}
         {% if not is_pretest %}<div class="sq-qrbox"><img src="{% url 'quiz_go_qr' quiz.slug %}" alt="QR code" width="120" height="120" loading="lazy">
           <div><b>{% ui "Scan to take this quiz" %}</b><br><a href="{% url 'quiz_go_poster' quiz.slug %}" target="_blank">{% ui "Print QR poster" %}</a></div></div>{% endif %}
         <p class="sq-join-code">{% ui "Have a code from your trainer?" %} <a href="/quiz/join/?lang={{ lang }}">{% ui "Join here" %}</a></p>
+          </div>
+        </details>
+        {% endif %}
         {% endif %}
         {% if quiz.leaderboard_public %}
         <p class="sq-land-leaderboard"><a href="{% url 'quiz_leaderboard' quiz.id %}">{% ui "View Leaderboard" %}</a></p>
@@ -495,6 +502,18 @@
   .sq-champ__grp a{color:var(--gold-hi,#ffd75e);font-weight:700}
   .sq-champ p{margin:6px 0 12px;font-size:14px;line-height:1.5;color:var(--ink-soft,#adc2b1)}
 
+  .sq-ic{ display:inline-block; vertical-align:-4px; flex:none; }
+
+  /* 2026-12-10: one Start button + one closed "More ways to play" box */
+  .sq-choice--solo{ background:transparent; border:0; padding:0; }
+  .sq-choice--solo .sq-btn{ font-size:19px; padding:16px 20px; }
+  .sq-moreways{ margin:4px 0 18px; border:1px solid var(--line); border-radius:16px; background:rgba(0,0,0,.14); text-align:left; }
+  .sq-moreways > summary{ cursor:pointer; list-style:none; padding:14px 16px; font-weight:700; font-size:16px; color:var(--gold-hi); display:flex; align-items:center; gap:8px; }
+  .sq-moreways > summary::-webkit-details-marker{ display:none; }
+  .sq-moreways > summary::after{ content:"+"; margin-left:auto; font-size:20px; line-height:1; }
+  .sq-moreways[open] > summary::after{ content:"\2212"; }
+  .sq-moreways__in{ padding:0 14px 14px; display:grid; gap:12px; }
+  .sq-moreways__in .sq-choice--group, .sq-moreways__in .sq-champ{ margin:0; }
   .sq-ic{ display:inline-block; vertical-align:-4px; flex:none; }
 </style>
 <script>
