@@ -26,7 +26,7 @@
           <div class="sq-certtop-t"><svg class="sq-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> {% ui "Your certificate is ready" %}</div>
           <div class="sq-certtop-b">
             <a href="{% url 'quiz_certificate' attempt.id %}" class="sq-certtop-main"><svg class="sq-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>&nbsp;{% ui "View Certificate" %}</a>
-            <a href="{% url 'quiz_certificate_download' attempt.id %}" class="sq-certtop-alt" download><svg class="sq-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>&nbsp;{% ui "Download" %}</a>
+            {% if dl_left != 0 %}<a href="{% url 'quiz_certificate_download' attempt.id %}" class="sq-certtop-alt" download><svg class="sq-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>&nbsp;{% ui "Download" %}</a>{% endif %}
           </div>
         </div>
         {% endif %}

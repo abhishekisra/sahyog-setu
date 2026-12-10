@@ -2166,6 +2166,7 @@ class QuizResultView(View):
 
         return render(request, "custom_admin/quizzes/quiz_result.html", {
             "next_quizzes": next_quizzes,
+            "dl_left": cert_downloads_left(request.user, attempt.quiz_id) if request.user.is_authenticated else None,
             "attempt": attempt,
             "responses": responses,
             "review_items": review_items,
@@ -2294,9 +2295,46 @@ class CertificateView(View):
             "share_url": share_url,
             "share_text": share_text,
             "lang": attempt.language or "en",
+            "dl_left": cert_downloads_left(request.user, attempt.quiz_id),
+            "dl_limit": CERT_DOWNLOAD_LIMIT,
+            "dl_blocked": request.GET.get("limit") == "1",
         }
         ctx.update(certificate_context(attempt, display_name))  # design v2 sheet
         return render(request, "custom_admin/quizzes/certificate.html", ctx)
+
+
+# 2026-12-10 (user: "1 certificate 5 baar se jyada download na ho -- ek hi aadmi, ek hi topic, baar baar download kar
+# rahe hain"): at most CERT_DOWNLOAD_LIMIT downloads per person per quiz, all attempts and all formats together
+# (image, PDF, Status image, Share). Counted in QuizAttempt.extra["dl"]; staff are not limited.
+CERT_DOWNLOAD_LIMIT = 5
+
+
+def cert_downloads_used(user, quiz_id):
+    return sum(int((x or {}).get("dl") or 0) for x in
+               QuizAttempt.all_objects.filter(user=user, quiz_id=quiz_id).values_list("extra", flat=True))
+
+
+def cert_downloads_left(user, quiz_id):
+    if user.is_staff:
+        return None
+    return max(0, CERT_DOWNLOAD_LIMIT - cert_downloads_used(user, quiz_id))
+
+
+def _cert_download_take(request, attempt):
+    """Counts one download; None = allowed, else the response to send instead."""
+    if request.user.is_staff:
+        return None
+    with transaction.atomic():
+        a = QuizAttempt.all_objects.select_for_update().get(pk=attempt.pk)
+        if cert_downloads_used(request.user, a.quiz_id) >= CERT_DOWNLOAD_LIMIT:
+            if request.GET.get("share") == "1":
+                return HttpResponse("limit", status=429, content_type="text/plain")
+            return redirect(reverse("quiz_certificate", kwargs={"pk": attempt.id}) + "?limit=1")
+        ex = dict(a.extra or {})
+        ex["dl"] = int(ex.get("dl") or 0) + 1
+        a.extra = ex
+        a.save(update_fields=["extra"])
+    return None
 
 
 @method_decorator(login_required, name='dispatch')
@@ -2314,6 +2352,9 @@ class CertificateImageDownloadView(View):
         if not attempt.certificate_id:
             messages.error(request, "Certificate has not been issued yet.")
             return redirect("quiz_result", pk=attempt.id)
+        stop = _cert_download_take(request, attempt)
+        if stop:
+            return stop
 
         # 2026-11-05: same sheet as the page, screenshotted by headless
         # Chromium (cert_v2). Falls back to the older Pillow drawing if the
@@ -2350,6 +2391,9 @@ class CertificatePdfDownloadView(View):
         if not attempt.quiz.certificate_enabled or not attempt.certificate_id:
             messages.error(request, "Certificate has not been issued yet.")
             return redirect("quiz_result", pk=attempt.id)
+        stop = _cert_download_take(request, attempt)
+        if stop:
+            return stop
         display_name = proper_name((attempt.user.get_full_name() or attempt.user.username or "").strip())
         try:
             pdf_bytes = render_certificate_pdf(attempt, display_name)
@@ -2381,6 +2425,9 @@ class CertificateStoryDownloadView(View):
         if not attempt.certificate_id:
             messages.error(request, "Certificate has not been issued yet.")
             return redirect("quiz_result", pk=attempt.id)
+        stop = _cert_download_take(request, attempt)
+        if stop:
+            return stop
 
         landing_path = reverse("quiz_landing", kwargs={"slug": attempt.quiz.slug})
         quiz_url = request.build_absolute_uri(landing_path) + "?src=story"

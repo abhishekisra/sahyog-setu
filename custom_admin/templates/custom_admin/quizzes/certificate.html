@@ -27,6 +27,11 @@
                 <div class="ssc-fit" id="sscFit">{% include 'custom_admin/quizzes/_cert_sheet.html' %}</div>
                 {% comment %}2026-12-10 (user: "certificate mobile par turant upar dikhe ... share download bhi easy"): the two things
                    people want, right under the certificate; on a phone the same two also stay at the bottom of the screen.{% endcomment %}
+                <span id="ssDlMsg" hidden>{% ui "You have used all 5 downloads of this certificate." %}</span>
+                {% if dl_left is not None %}
+                <p class="ss-dl-left{% if dl_left == 0 %} is-zero{% endif %} no-print" id="ssDlLeft" data-left="{{ dl_left }}">
+                  {% if dl_left == 0 %}{% ui "You have used all 5 downloads of this certificate." %}{% else %}{% ui "Downloads left" %}: <b>{{ dl_left }}</b> / {{ dl_limit }}{% endif %}</p>
+                {% endif %}
                 <div class="ss-quick no-print" id="ssQuick">
                     <button type="button" class="ss-quick-share" onclick="ssShareCertificateImage(this)"
                         data-url="{% url 'quiz_certificate_download' attempt.id %}"
@@ -601,12 +606,23 @@
         .ss-quickbar .ss-quick-dl { background: var(--ss-primary, #f7c948); color: #10231a; }
         .ss-quickbar .ss-quick-share { background: #25d366; color: #fff; border: 0; }
     }
+    .ss-dl-left { margin: 12px 0 0; text-align: center; font-size: 14px; color: #3a4a3c; }
+    .ss-dl-left.is-zero { color: #b42318; font-weight: 700; }
+    .ss-dl-off { opacity: .45; pointer-events: none; filter: grayscale(.6); }
+    @media print { .ss-dl-left { display: none !important; } }
     @media print { .ss-quick, .ss-quickbar { display: none !important; } }
 </style>
 
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-c2f51f094f.css"
     rel="stylesheet">
 
+<script>
+    (function () {   // 2026-12-10: no downloads left -> download/share controls switched off
+        var l = document.getElementById('ssDlLeft'); if (!l || l.getAttribute('data-left') !== '0') return;
+        document.querySelectorAll('a[href*="/download"], a[href*="/pdf"], a[href*="/story"], .ss-quick-share, #ssShareCertBtn').forEach(function (e) {
+            e.classList.add('ss-dl-off'); e.setAttribute('aria-disabled', 'true'); e.removeAttribute('href'); e.onclick = null; if (e.tagName === 'BUTTON') e.disabled = true; });
+    })();
+</script>
 <script>
     (function () {
         var q = document.getElementById('ssQuick'); if (!q) return;
@@ -660,7 +676,9 @@
 
         try {
             span.textContent = "Preparing...";
-            var resp = await fetch(url);
+            var resp = await fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 'share=1');
+            if (resp.status === 429) { alert(document.getElementById('ssDlMsg').textContent); location.reload(); return; }
+            if (!resp.ok) throw new Error('HTTP ' + resp.status);
             var blob = await resp.blob();
             var ext = (blob.type === "image/jpeg") ? "jpg" : "png";
             var file = new File([blob], "certificate." + ext, { type: blob.type || "image/png" });
