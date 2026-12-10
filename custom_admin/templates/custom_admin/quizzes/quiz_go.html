@@ -74,8 +74,8 @@
     <input type="tel" id="mobile" name="mobile" inputmode="numeric" maxlength="10" pattern="[6-9][0-9]{9}" required autocomplete="tel-national" value="{{ form.mobile|default:'' }}">
     <label for="g_state">{% ui "State" %}</label>
     <select id="g_state" name="state" required class="sel"></select>
-    <label for="g_district">{% ui "District" %} <span class="hint">({% ui "optional" %})</span></label>
-    <select id="g_district" name="district" class="sel"><option value="">—</option></select>
+    <label for="g_district">{% ui "District" %}</label>
+    <select id="g_district" name="district" required class="sel"><option value="">—</option></select>
     <label>{% ui "Gender" %} <span class="hint">({% ui "optional" %})</span></label>
     <div class="pills">
       <label><input type="radio" name="gender" value="female" {% if form.gender == 'female' %}checked{% endif %}><span>{% ui "Female" %}</span></label>

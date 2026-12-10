@@ -703,6 +703,8 @@ def quiz_go(request, slug):
         err = "Please enter a 10-digit mobile number."
     elif not st:
         err = "Please choose your state."
+    elif not di:   # 2026-12-10 (user: "geo tagging jaruri har jagah"): district is mandatory for every participant
+        err = "Please choose the district."
     elif age is not None and not 8 <= age <= 100:
         err = "Please enter your age in years (8 to 100), or leave it empty."
     elif not p.get("consent"):
