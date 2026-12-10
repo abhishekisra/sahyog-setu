@@ -84,7 +84,7 @@
     </div>
     <label for="age">{% ui "Age" %} <span class="hint">({% ui "optional" %})</span></label>
     <input type="number" id="age" name="age" min="8" max="100" inputmode="numeric" value="{{ form.age|default:'' }}" style="max-width:140px">
-    {% if langs|length > 1 %}
+    {% if langs|length > 1 and not lang_chosen %}
     <label>{% ui "Language" %}</label>
     <div class="pills">
       {% for l in langs %}<label><input type="radio" name="lang" value="{{ l.code }}" {% if form.lang == l.code %}checked{% endif %}><span>{{ l.native_name }}</span></label>{% endfor %}

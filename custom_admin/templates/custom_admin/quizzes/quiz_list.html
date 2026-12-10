@@ -27,6 +27,14 @@
   <!-- 2026-11-05: quiz banner (user's design), replaces the old text hero.
        No "Know more" page exists, and no quiz-time.png sticker yet, so the
        built-in "QUIZ TIME!!!" text sticker is used. -->
+  {% comment %}2026-12-10 (user: "language quiz page ke shuruwat mein hi select kare, wo hi pure quiz section mein har quiz mein nahi puche"){% endcomment %}
+  <section class="sqz-lang{% if lang_chosen %} is-set{% endif %}" aria-labelledby="sqzLangT">
+    <div class="sqz-lang-head"><b id="sqzLangT"><svg class="sq-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> {% ui "Choose your language" %}</b>
+      <span>{% ui "Every quiz, question and certificate will be in this language." %}</span></div>
+    <div class="sqz-lang-pills" role="group" aria-labelledby="sqzLangT">
+      {% for code, name in quiz_langs %}<a href="?lang={{ code }}" data-lang="{{ code }}" class="sqz-lang-pill{% if lang_chosen and code == lang %} on{% endif %}"{% if lang_chosen and code == lang %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}
+    </div>
+  </section>
   <section class="sqb" aria-labelledby="sqb-title">
     <div class="sqb-copy">
       {% if lang == 'hi' %}
@@ -247,6 +255,17 @@
 
   #sqzWrap :focus-visible{ outline:3px solid var(--gold-hi); outline-offset:2px; }
   .sqb-daily{background:transparent!important;border:2px solid #c9a227!important;color:inherit!important;margin-left:6px}
+  .sqz-lang{ margin:14px auto 18px; padding:14px 16px; border:2px solid #f7c948; border-radius:18px; background:rgba(247,201,72,.08); max-width:1080px; }
+  .sqz-lang.is-set{ border-width:1px; border-color:rgba(247,201,72,.45); padding:10px 14px; }
+  .sqz-lang-head{ display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; margin-bottom:10px; }
+  .sqz-lang-head b{ font-size:18px; color:#f7c948; } .sqz-lang-head span{ font-size:14px; opacity:.85; }
+  .sqz-lang.is-set .sqz-lang-head b{ font-size:15px; } .sqz-lang.is-set .sqz-lang-head span{ display:none; }
+  .sqz-lang-pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .sqz-lang-pill{ min-height:44px; display:inline-flex; align-items:center; padding:8px 18px; border-radius:999px; border:1px solid rgba(247,201,72,.55); color:inherit; text-decoration:none; font-weight:700; font-size:16px; }
+  .sqz-lang-pill.on{ background:#f7c948; color:#10231a; border-color:#f7c948; }
+  @media (max-width:600px){ .sqz-lang{ margin:10px 12px 14px; } .sqz-lang-pills{ display:grid; grid-template-columns:repeat(3,1fr); } .sqz-lang-pill{ justify-content:center; padding:8px 6px; font-size:15px; } }
+
+  .sq-ic{ display:inline-block; vertical-align:-4px; flex:none; }
 </style>
 <style>
   /* Quiz banner (2026-11-05), scoped .sqb-* */
@@ -326,5 +345,12 @@
     Array.prototype.forEach.call(cs,function(c){ c.classList.toggle('sqz-hide', !!k && c.getAttribute('data-prog')!==k); });
   }); });
 })();
+</script>
+<script>
+  // 2026-12-10: the quiz language is chosen ONCE (sq_lang, 1 year) and used by every quiz, form and certificate
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-lang]'); if (!a) return;
+    try { document.cookie = 'sq_lang=' + a.getAttribute('data-lang') + '; path=/; max-age=31536000; samesite=lax'; } catch (x) {}
+  });
 </script>
 {% endblock %}

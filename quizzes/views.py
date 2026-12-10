@@ -1019,6 +1019,29 @@ def clean_language(raw):
     return "en"
 
 
+QUIZ_LANG_COOKIE = "sq_lang"
+QUIZ_LANGS = [("en", "English"), ("hi", "हिन्दी"), ("ta", "தமிழ்"), ("te", "తెలుగు"), ("gu", "ગુજરાતી"), ("mr", "मराठी")]
+
+
+def quiz_lang_pref(request, allowed=None, default="en"):
+    """2026-12-10 (user: "language quiz page ke shuruwat mein hi select kare, wo hi pure quiz section mein har quiz
+    mein nahi puche"): ONE language for the whole quiz section. Order: ?lang= in the link > the choice made on
+    /quizzes/ (sq_lang cookie) > the site language (ss_lang) > the phone language > default.
+    `allowed` = codes this quiz has; a choice the quiz lacks falls through to the next."""
+    accept = (request.META.get("HTTP_ACCEPT_LANGUAGE") or "").split(",")[0].split(";")[0].strip().lower()[:2]
+    for cand in (request.POST.get("lang") if request.method == "POST" else None, request.GET.get("lang"),
+                 request.COOKIES.get(QUIZ_LANG_COOKIE), request.COOKIES.get("ss_lang"), accept):
+        c = (cand or "").strip().lower()[:8]
+        if c and (allowed is None and c in dict(QUIZ_LANGS) or allowed is not None and (c in allowed or c == "en")):
+            return c
+    return default
+
+
+def quiz_lang_chosen(request):
+    """True once the visitor picked a language on /quizzes/ -- then no quiz asks again."""
+    return (request.COOKIES.get(QUIZ_LANG_COOKIE) or "") in dict(QUIZ_LANGS)
+
+
 def available_languages_for(quiz):
     """Only offer languages this SPECIFIC quiz actually has at least one
     translated question in -- an active Language with zero translations
@@ -1238,7 +1261,9 @@ class QuizListView(View):
             "programmes": programmes,
             "is_authenticated": request.user.is_authenticated,
             # Only the top banner is bilingual so far (2026-11-05).
-            "lang": clean_language(request.GET.get("lang", "en")),
+            "lang": clean_language(quiz_lang_pref(request)),
+            "quiz_langs": QUIZ_LANGS,
+            "lang_chosen": quiz_lang_chosen(request),
             "per_question_seconds": PER_QUESTION_SECONDS,
         })
 
@@ -1279,14 +1304,8 @@ class QuizLandingView(View):
 
         # 2026-12-08 (user "sab karo"): no ?lang= -> the visitor's own language: the site language they picked
         # (ss_lang cookie), else the phone/browser language, when this quiz is translated into it.
-        raw_lang = request.GET.get("lang")
-        if not raw_lang:
-            accept = (request.META.get("HTTP_ACCEPT_LANGUAGE") or "").split(",")[0].split(";")[0].strip().lower()[:2]
-            for cand in (request.COOKIES.get("ss_lang") or "", accept):
-                if cand in translated_codes or cand == "en":
-                    raw_lang = cand
-                    break
-        lang = clean_language(raw_lang or "en")
+        # 2026-12-10: one language for the whole quiz section (quiz_lang_pref: link > /quizzes/ choice > site > phone)
+        lang = clean_language(quiz_lang_pref(request, allowed=set(translated_codes)))
         if lang != "en" and lang not in translated_codes:
             lang = "en"
 
@@ -1328,6 +1347,7 @@ class QuizLandingView(View):
             "login_url": login_url,
             "lang": lang,
             "languages": available_languages,
+            "lang_chosen": quiz_lang_chosen(request),
             "quiz_title": quiz.title_for(lang),
             "quiz_description": quiz.description_for(lang),
             "eyebrow": QUIZ_LIST_CARD_META.get(quiz.slug, QUIZ_LIST_CARD_DEFAULT)["eyebrow"],
