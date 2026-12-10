@@ -54,6 +54,7 @@
   .note a,.card a:not(.btn):not(.ses-pick){color:#ffd75e}
   a:not([class]){color:#ffd75e}
   @media(max-width:600px){form.td-card{grid-template-columns:1fr!important}}
+  .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
 </style>
 </head>
 <body>
@@ -63,7 +64,7 @@
   {% if error %}<div class="err">{{ error }}</div>{% endif %}
   {% if open_sessions|length == 1 %}{% with x=open_sessions.0 %}
     <label>{% ui "Session code" %}</label>
-    <div class="code locked">{{ x.code }} <span aria-hidden="true">🔒</span></div>
+    <div class="code locked">{{ x.code }} <svg class="sqx-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
     <div class="ses-info"><b>{{ x.quiz }}</b><br>{% if x.place %}{{ x.place }} · {% endif %}{% if x.trainer %}{% ui "Trainer" %}: {{ x.trainer }}{% endif %}</div>
     <a class="btn" href="{% url 'quiz_session_join' x.code %}?lang={{ lang }}">{% ui "Join →" %}</a>
   {% endwith %}

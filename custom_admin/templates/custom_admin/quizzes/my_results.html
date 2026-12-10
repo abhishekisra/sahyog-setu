@@ -49,15 +49,15 @@
                 <td>{{ attempt.marks }}/{{ attempt.total_marks }} ({{ attempt.percentage|floatformat:0 }}%)</td>
                 <td>
                   {% if attempt.passed %}
-                  <span class="sq-pill sq-pill-pass">✓ Pass</span>
+                  <span class="sq-pill sq-pill-pass"><svg class="sqx-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg> Pass</span>
                   {% else %}
-                  <span class="sq-pill sq-pill-fail">✕ Fail</span>
+                  <span class="sq-pill sq-pill-fail"><svg class="sqx-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg> Fail</span>
                   {% endif %}
                 </td>
                 <td>{{ attempt.completed_at|date:"d M Y" }}</td>
                 <td>
                   {% if attempt.passed and attempt.quiz.certificate_enabled and attempt.percentage >= certificate_min_percentage %}
-                  <a href="{% url 'quiz_certificate' attempt.id %}" class="sq-link">🏆 Certificate</a>
+                  <a href="{% url 'quiz_certificate' attempt.id %}" class="sq-link"><svg class="sqx-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> Certificate</a>
                   {% endif %}
                 </td>
                 <td><a href="{% url 'quiz_result' pk=attempt.id %}" class="sq-link">View</a></td>
@@ -144,5 +144,6 @@
   .sq-link:hover{ text-decoration:underline; }
 
   .sq-page :focus-visible{ outline:3px solid var(--gold-hi); outline-offset:2px; }
+  .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
 </style>
 {% endblock %}

@@ -78,6 +78,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;color:var(--gol
 .show a{color:var(--ok);font-weight:600;text-decoration:none;white-space:nowrap}
 .empty{color:var(--faint);font-size:14px}
 @media(max-width:560px){.hero{padding:20px}h1{font-size:25px}.card{padding:16px}.stepper a{min-width:calc(50% - 4px)}}
+  .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
 </style>
 </head>
 <body>
@@ -258,7 +259,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;color:var(--gol
         '<div class="row" style="grid-template-columns:2fr 1fr">' +
           '<div><label>Group name</label><input data-f="name" maxlength="80" value="' + esc(g.name) + '" placeholder="' + esc(PH[g.type]) + '"></div>' +
           '<div><label>People</label><input data-f="ppl" type="number" min="1" max="200" inputmode="numeric" value="' + esc(g.ppl) + '" placeholder="e.g. 12"></div></div>' +
-        '<div class="loc"><span>📍 ' + esc(loc(g)) + '</span>' +
+        '<div class="loc"><svg class=\"sqx-ic\" viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/></svg><span>' + esc(loc(g)) + '</span>' +
           '<button type="button" class="link" data-act="loc">' + (g.custom ? 'Use training location' : 'Different location?') + '</button></div>' +
         (g.custom ? '<div class="locf row"><div><label>State</label><select data-f="st">' + stateOpts(g.st) + '</select></div>' +
           '<div><label>District</label><select data-f="di">' + distOpts(g.st, g.di) + '</select></div>' +
@@ -272,7 +273,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;color:var(--gol
   function refreshLocs(){
     Array.prototype.forEach.call(document.querySelectorAll('.g'), function(el){
       var g = groups.find(function(x){ return String(x.id) === el.dataset.id; });
-      if (g) el.querySelector('.loc span').textContent = '📍 ' + loc(g);
+      if (g) el.querySelector('.loc span').textContent = loc(g);
     });
     summary();
   }
@@ -296,7 +297,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;color:var(--gol
     var el = e.target.closest('.g'), g = groups.find(function(x){ return String(x.id) === el.dataset.id; });
     g[f] = e.target.value; el.classList.remove('bad');
     if (f === 'st') { g.di = ''; el.querySelector('[data-f=di]').innerHTML = distOpts(g.st, ''); }
-    if (f === 'st' || f === 'di' || f === 'vi') el.querySelector('.loc span').textContent = '📍 ' + loc(g);
+    if (f === 'st' || f === 'di' || f === 'vi') el.querySelector('.loc span').textContent = loc(g);
     summary();
   }
   $('groups').addEventListener('input', onField);

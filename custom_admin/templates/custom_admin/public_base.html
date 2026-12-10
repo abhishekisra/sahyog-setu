@@ -411,7 +411,8 @@
             p, li, blockquote, .content, .description { text-align: left; }
         }
         .text-center p, .text-center li, .premium-footer p, .premium-footer li, .sqz-hero p { text-align: inherit; }
-    </style>
+      .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
+</style>
     {% block head %}{% endblock %}
     {% include 'custom_admin/_ssh_header_style.html' %}
 </head>
@@ -509,7 +510,7 @@
         {% if quiz_pending %}
         {# 2026-11-08: unfinished-quiz reminder (quizzes/reminder.py) #}
         <div id="ssq-qrem" role="status">
-            <span class="ssq-qrem-ic" aria-hidden="true">📝</span>
+            <span class="ssq-qrem-ic" aria-hidden="true"><svg class="sqx-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
             <div class="ssq-qrem-txt">
                 {% with q=quiz_pending.0 %}
                 <b>{% ui "Your quiz is unfinished — complete it" %}</b>
@@ -738,7 +739,7 @@
             }
         ];
 
-        var GREETING = "नमस्ते! 🙏 Main Sahyog Setu Sahayak hoon. Neeche diye gaye topics mein se koi चुनें, ya apna sawal type karein.";
+        var GREETING = "नमस्ते! Main Sahyog Setu Sahayak hoon. Neeche diye gaye topics mein se koi चुनें, ya apna sawal type karein.";
         var FALLBACK = "Maaf kijiye, is sawal ka seedha jawab mere paas nahi hai. Kripya humari " +
             "<a href=\"/helplines-viewer/\">Helpline</a> se sampark karein ya " +
             "<a href=\"/page/3\">About Us</a> page dekhein.";
@@ -844,7 +845,7 @@
     <div id="ssq-bn-more-sheet">
         <div id="ssq-bn-more-panel">
             <div id="ssq-bn-more-handle"></div>
-            <a href="/my-schemes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg><span>★ Schemes for me</span></a>   <!-- 2026-11-08 -->
+            <a href="/my-schemes/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg><span>Schemes for me</span></a>   <!-- 2026-11-08 -->
             <a href="/state-schemes-viewer/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v18"/><path d="M5 4h11l-2 4 2 4H5"/></svg><span>State Govt Scheme</span></a>
             <a href="/important-portals-viewer/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13 13 0 0 1 0 18"/><path d="M12 3a13 13 0 0 0 0 18"/></svg><span>Important Portals</span></a>
             <a href="/important-documents-viewer/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8"/><path d="M8 12h8"/><path d="M8 16h5"/></svg><span>Important Documents</span></a>

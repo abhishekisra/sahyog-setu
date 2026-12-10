@@ -13,6 +13,7 @@
   .sq-verify-row{display:flex;gap:8px;flex-wrap:wrap}
   .sq-verify-row input{flex:1;min-width:180px;padding:10px 12px;border-radius:10px;border:1px solid rgba(201,162,39,.6);font:inherit;text-transform:uppercase}
   .sq-verify-btn{padding:10px 18px;border-radius:10px;border:0;cursor:pointer}
+  .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
 </style>
 <div class="sq-page" id="sqVerifyPage">
   <header class="sq-head">
@@ -37,7 +38,7 @@
           <button type="submit" class="sq-link sq-verify-btn">Verify</button></div>
         </form>
         {% elif attempt %}
-        <div class="sq-status sq-status-ok">✅ Valid Certificate</div>
+        <div class="sq-status sq-status-ok"><svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg> Valid Certificate</div>
         <div class="sq-details">
           <div class="sq-row"><span class="sq-k">Name</span><span class="sq-v">{{ attempt.name }}</span></div>
           <div class="sq-row"><span class="sq-k">Quiz</span><span class="sq-v">{{ attempt.quiz_title }}</span></div>
@@ -47,7 +48,7 @@
           <div class="sq-row"><span class="sq-k">Certificate ID</span><span class="sq-v">{{ cert_id }}</span></div>
         </div>
         {% else %}
-        <div class="sq-status sq-status-bad">❌ Not Found</div>
+        <div class="sq-status sq-status-bad"><svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg> Not Found</div>
         <p class="sq-sub">No valid certificate was found for ID <strong>{{ cert_id }}</strong>. Please check the ID and try again.</p>
         <form class="sq-verify-form" method="get" action="{% url 'verify_certificate_lookup' %}">
           <label for="sqCertId" class="sq-sub">Certificate ID (printed on the certificate, e.g. SAHYOG/10/26/12)</label>

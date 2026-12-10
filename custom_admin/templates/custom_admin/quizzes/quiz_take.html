@@ -13,8 +13,8 @@
     <div class="sq-head-inner">
       <div class="sq-brand"><div class="sq-seal">स</div><b>Sahyog <span>Setu</span></b></div>
       <div class="sq-head-actions">
-        <button class="sq-mute-btn" id="sqTtsBtn" type="button" title="{% ui "Read the question aloud" %}" aria-label="{% ui "Read the question aloud" %}" aria-pressed="false">🗣</button>
-        <button class="sq-mute-btn" id="sqMuteBtn" title="{% ui "Toggle sound" %}" aria-label="{% ui "Mute sound" %}">🔊</button>
+        <button class="sq-mute-btn" id="sqTtsBtn" type="button" title="{% ui "Read the question aloud" %}" aria-label="{% ui "Read the question aloud" %}" aria-pressed="false"><svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg></button>
+        <button class="sq-mute-btn" id="sqMuteBtn" title="{% ui "Toggle sound" %}" aria-label="{% ui "Mute sound" %}"><svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
       </div>
     </div>
   </header>
@@ -43,7 +43,7 @@
       </div>
       <div class="sq-stats">
         <div class="sq-stat"><div class="v" id="sqSScore">0</div><div class="k">{% ui "Score" %}</div></div>
-        <div class="sq-stat sq-streak"><div class="v" id="sqSStreak">0🔥</div><div class="k">{% ui "Streak" %}</div></div>
+        <div class="sq-stat sq-streak"><div class="v"><span id="sqSStreak">0</span><svg class="sqx-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color:#ff9d4d;margin-left:2px"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div><div class="k">{% ui "Streak" %}</div></div>
         <div class="sq-stat"><div class="v" id="sqSRight">0</div><div class="k">{% ui "Correct" %}</div></div>
       </div>
 
@@ -80,7 +80,7 @@
 
       <div class="sq-qfoot">
         <button type="button" class="sq-btn sq-skip sq-fifty" id="sqFiftyBtn" hidden></button>
-        <button type="button" class="sq-btn sq-skip" id="sqSkipBtn">{% ui "Skip ⏭" %}</button>
+        <button type="button" class="sq-btn sq-skip" id="sqSkipBtn">{% ui "Skip" %} <svg class="sqx-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg></button>
         <button type="button" class="sq-btn" id="sqNextBtn" style="display:none">{% ui "Next →" %}</button>
       </div>
       <p class="sq-forward-note">{% if untimed %}{% ui "No timer — take your time. 10 marks for every correct answer — once you move ahead you cannot go back." %}{% else %}{% ui "35 seconds per question, 10 marks for every correct answer — once you move ahead you cannot go back." %}{% endif %}</p>
@@ -274,7 +274,7 @@
     max-height:0; opacity:0; overflow:hidden; transition:max-height .5s ease, opacity .4s;
   }
   .sq-explain.sq-on{ max-height:320px; opacity:1; }
-  .sq-explain::before{ content:"💡"; position:absolute; left:15px; top:13px; font-size:18px; }
+  .sq-explain::before{ content:""; position:absolute; left:15px; top:14px; width:18px; height:18px; background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23ffd75e%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2018h6%22/%3E%3Cpath%20d%3D%22M10%2022h4%22/%3E%3Cpath%20d%3D%22M15.09%2014c.18-.98.65-1.74%201.41-2.5A4.65%204.65%200%200%200%2018%208%206%206%200%200%200%206%208c0%201%20.23%202.23%201.5%203.5A4.61%204.61%200%200%201%208.91%2014%22/%3E%3C/svg%3E") no-repeat center/contain; }
   .sq-explain b{ color:var(--yellow); }
   .sq-explain .sq-verdict{ display:block; font-family:'Fraunces'; font-weight:600; font-size:17px; margin-bottom:3px; }
   .sq-explain .sq-correct-line{ color:var(--yellow); margin-bottom:4px; }
@@ -404,6 +404,7 @@
   .sq-opt{border-bottom-width:1px!important;box-shadow:none!important}
   .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
   .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
+  .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
 </style>
 
 <script>
@@ -512,11 +513,11 @@
   $('sqMuteBtn').addEventListener('click', function(){
     muted = !muted;
     try{ localStorage.setItem('sq_muted', muted?'1':'0'); }catch(e){}
-    $('sqMuteBtn').textContent = muted ? '🔇' : '🔊';
+    $('sqMuteBtn').innerHTML = muted ? '<svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>' : '<svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
     $('sqMuteBtn').setAttribute('aria-label', muted ? data.strings.unmute_sound : data.strings.mute_sound);
     if(!muted) initAudio();
   });
-  $('sqMuteBtn').textContent = muted ? '🔇' : '🔊';
+  $('sqMuteBtn').innerHTML = muted ? '<svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>' : '<svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
   $('sqMuteBtn').setAttribute('aria-label', muted ? data.strings.unmute_sound : data.strings.mute_sound);
   document.addEventListener('click', initAudio, {once:true});
 
@@ -828,7 +829,7 @@
     btns.forEach(function(b,i){ if(i!==correctIdx) b.classList.add('sq-missed-hint'); });
     btns[correctIdx].classList.remove('sq-missed-hint');
     btns[correctIdx].classList.add('sq-correct');
-    btns[correctIdx].querySelector('.sq-ic').textContent = '✓';
+    btns[correctIdx].querySelector('.sq-ic').innerHTML = '<svg class="sqx-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
 
     // Wrong/skipped: the correct button is already highlighted green above,
     // but colour alone isn't enough (screen readers, colour-blind users, or
@@ -839,12 +840,12 @@
     if(chosenIdx === -1){
       streak = 0;
       playBuzz();
-      pulse('var(--yellow)'); stamp(manualSkip ? '⏭' : '⏱', 'var(--yellow)');
+      pulse('var(--yellow)'); stamp(manualSkip ? '<svg class="sqx-ic" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>' : '<svg class="sqx-ic" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>', 'var(--yellow)');
       verdict('yellow', manualSkip ? data.strings.skipped : data.strings.time_up, explanation, correctText);
     } else if(isCorrect){
       var pts = (fiftyQid === QUESTIONS[idx].id) ? 5 : 10;
       score += pts; streak++; right++;
-      playDing(); burst(); flash('sq-goldflash'); cardCelebrate(); pulse('var(--green)'); stamp('✓','#178a4c');
+      playDing(); burst(); flash('sq-goldflash'); cardCelebrate(); pulse('var(--green)'); stamp('<svg class="sqx-ic" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>','#178a4c');
       floatPoints(btns[chosenIdx], '+'+pts, '#178a4c');
       if(streak >= 3) streakPop(streak);
       verdict('green', data.strings.correct_answer_exclaim, explanation);
@@ -853,9 +854,9 @@
       if(idx < QUESTIONS.length - 1){ var at = idx; clearTimeout(autoNext); autoNext = setTimeout(function(){ if(idx === at && answered) nextQ(); }, 2600); }
     } else {
       btns[chosenIdx].classList.add('sq-wrong');
-      btns[chosenIdx].querySelector('.sq-ic').textContent = '✕';
+      btns[chosenIdx].querySelector('.sq-ic').innerHTML = '<svg class="sqx-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
       streak = 0;
-      playBuzz(); flash('sq-redflash'); pulse('var(--red)'); stamp('✕','var(--red)');
+      playBuzz(); flash('sq-redflash'); pulse('var(--red)'); stamp('<svg class="sqx-ic" viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>','var(--red)');
       verdict('red', data.strings.wrong_answer, explanation, correctText);
       if (window.sqTTS) window.sqTTS.say(data.strings.correct_answer_prefix + correctText);
     }
@@ -881,7 +882,7 @@
   }
   function updateStats(){
     animateNumber($('sqSScore'), shownScore, score); shownScore = score;
-    $('sqSStreak').textContent = streak+'🔥';
+    $('sqSStreak').textContent = streak;
     $('sqSRight').textContent = right;
   }
   function nextQ(){
@@ -969,7 +970,7 @@
     setTimeout(function(){ s.remove(); }, 880);
   }
   function flash(cls){ var f = document.createElement('div'); f.className = cls; document.body.appendChild(f); setTimeout(function(){ f.remove(); }, 720); }
-  function streakPop(n){ var p = document.createElement('div'); p.className = 'sq-streakpop'; p.textContent = data.strings.streak_pop+n+'!'; document.body.appendChild(p); setTimeout(function(){ p.remove(); }, 1300); }
+  function streakPop(n){ var p = document.createElement('div'); p.className = 'sq-streakpop'; p.innerHTML = '<svg class="sqx-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> ' + escapeHtml(data.strings.streak_pop+n+'!'); document.body.appendChild(p); setTimeout(function(){ p.remove(); }, 1300); }
   function cardCelebrate(){ $('sqQcard').animate([{transform:'scale(1)'},{transform:'scale(1.025) translateY(-4px)'},{transform:'scale(1)'}],{duration:520,easing:'ease'}); }
   function animateNumber(el,from,to){
     var t0 = performance.now(), dur = 650;
