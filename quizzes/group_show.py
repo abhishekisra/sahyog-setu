@@ -902,11 +902,24 @@ def reach_districts(request):
     from django.contrib.auth import get_user_model
     from django.db.models import Count
     from django.utils import timezone as _tz
+    # 2026-12-10 (user: "quiz ke saare district jitne bhi state se user sab count"): every person once --
+    # the profile district, else the place ("District, State") of their latest quiz (guests included);
+    # demo attempts, staff and test names left out (same rule as the MIS Quiz Activity feed)
+    from .activity import _real, _is_test, _split_place
+    from .models import QuizAttempt
+    where = {}
+    for a in _real(QuizAttempt.all_objects.exclude(place__isnull=True).exclude(place="")).order_by("-started_at"):
+        if a.user_id not in where and not _is_test(a.user):
+            d, st = _split_place(a.place)
+            if d:
+                where[a.user_id] = (d, st)
+    for u in (get_user_model().objects.filter(is_staff=False, is_superuser=False, district__isnull=False)
+              .select_related("district", "state")):
+        if not _is_test(u):
+            where[u.id] = (u.district.name, u.state.state if u.state_id else "")
     cnt = {}
-    for r in (get_user_model().objects.filter(is_staff=False, is_superuser=False, district__isnull=False)
-              .values("district__name", "state__state").annotate(n=Count("id"))):
-        k = (r["district__name"], r["state__state"] or "")
-        cnt.setdefault(k, [0, 0])[0] += r["n"]
+    for k in where.values():
+        cnt.setdefault(k, [0, 0])[0] += 1
     for show in finished_shows(None, only_trainer_hosted=True):
         for g in show.groups or []:
             if g.get("district") and g.get("members"):
@@ -914,7 +927,10 @@ def reach_districts(request):
                 cnt.setdefault(k, [0, 0])[1] += int(g.get("members") or 0)
     few = lambda n: n if n >= 5 else ("few" if n else 0)
     rows = [{"d": d, "s": s, "users": few(u), "groups": few(gp)} for (d, s), (u, gp) in sorted(cnt.items())]
-    resp = JsonResponse({"ok": True, "districts": rows, "updated_at": _tz.now().isoformat(timespec="minutes")},
+    # totals only (no place): every person counts in the website's "People Connected", also where a district has under 5
+    resp = JsonResponse({"ok": True, "districts": rows, "total_users": len(where),
+                         "total_groups": sum(gp for _u, gp in cnt.values()),
+                         "states": sorted({st for (_d, st) in cnt if st}), "updated_at": _tz.now().isoformat(timespec="minutes")},
                         json_dumps_params={"ensure_ascii": False})
     resp["Cache-Control"] = "public, max-age=600"
     return resp
