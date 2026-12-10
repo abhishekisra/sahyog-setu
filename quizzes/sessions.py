@@ -357,7 +357,7 @@ def session_join(request, code):
     lang_codes = {l["code"] for l in langs}
     from .views import quiz_lang_pref, quiz_lang_chosen
     show_lang = quiz_lang_pref(request, allowed=lang_codes, default=s.lang if s.lang in lang_codes else "en")
-    ctx = {"s": s, "langs": langs, "form": {"lang": show_lang}, "lang": show_lang, "lang_chosen": quiz_lang_chosen(request),
+    ctx = {"s": s, "langs": langs, "form": {"lang": show_lang}, "lang": show_lang, "lang_chosen": quiz_lang_chosen(request), "quiz_title": s.quiz.title_for(show_lang),
            "trainer": (s.training.trainer.get_full_name() or getattr(s.training.trainer, "name", "") or "").strip()}
     if not s.is_open:
         ctx["error"] = _t("This quiz session has ended. Please ask your trainer for a new code.", ctx["lang"])
@@ -659,7 +659,7 @@ def quiz_go(request, slug):
     lang_codes = {l["code"] for l in langs}
     from .views import quiz_lang_pref, quiz_lang_chosen
     show_lang = quiz_lang_pref(request, allowed=lang_codes, default="hi" if "hi" in lang_codes else "en")
-    ctx = {"quiz": quiz, "langs": langs, "lang": show_lang, "form": {"lang": show_lang}, "geo": _geo(), "lang_chosen": quiz_lang_chosen(request),
+    ctx = {"quiz": quiz, "langs": langs, "lang": show_lang, "form": {"lang": show_lang}, "geo": _geo(), "lang_chosen": quiz_lang_chosen(request), "quiz_title": quiz.title_for(show_lang),
            "landing": reverse("quiz_landing", kwargs={"slug": quiz.slug})}
     if not quiz.status or not quiz.is_live:
         ctx["error"] = _t("This quiz is not available right now.", show_lang)

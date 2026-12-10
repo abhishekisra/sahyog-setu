@@ -1209,6 +1209,7 @@ class QuizListView(View):
         from .reminder import pending_quizzes
         pending_by_quiz = {p["quiz"].id: p for p in pending_quizzes(request.user)}
 
+        lang = clean_language(quiz_lang_pref(request))
         quizzes = []
         for quiz in Quizzes.objects.filter(status=True).order_by("id"):
             if not quiz.is_live:
@@ -1221,12 +1222,13 @@ class QuizListView(View):
             # is plain text with real "&" characters for autoescape to
             # handle correctly, exactly once.
             # 2026-12-08: the card shows the quiz's own intro line, not the Instructions block (same on every quiz)
-            _d = re.sub(r"(?is)<p>\s*<strong>\s*Instructions:?\s*</strong>\s*</p>\s*<ul>.*?</ul>", " ", quiz.description or "")
+            _d = re.sub(r"(?is)<p>\s*<strong>\s*Instructions:?\s*</strong>\s*</p>\s*<ul>.*?</ul>", " ", quiz.description_for(lang) or "")
             short_desc = " ".join(html.unescape(strip_tags(_d.replace("</p>", "</p> ").replace("</li>", "</li> "))).split())
             short_desc = Truncator(short_desc.strip()).chars(140)
             my_attempt = my_attempts_by_quiz.get(quiz.id)
             quizzes.append({
                 "quiz": quiz,
+                "title": quiz.title_for(lang),   # 2026-12-10: card in the chosen language
                 "icon_svg": QUIZ_ICON_SVGS[meta["icon"]],
                 "tag": meta["tag"],
                 # 2026-12-08: colour = the quiz's Uplift programme (thematic area); topic accent only as fallback
@@ -1261,7 +1263,7 @@ class QuizListView(View):
             "programmes": programmes,
             "is_authenticated": request.user.is_authenticated,
             # Only the top banner is bilingual so far (2026-11-05).
-            "lang": clean_language(quiz_lang_pref(request)),
+            "lang": lang,
             "quiz_langs": QUIZ_LANGS,
             "lang_chosen": quiz_lang_chosen(request),
             "per_question_seconds": PER_QUESTION_SECONDS,

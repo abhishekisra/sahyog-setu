@@ -15,11 +15,11 @@
   <div class="sqz-topbar">
     <div class="sqz-brand"><div class="sqz-seal">स</div><b>Sahyog <span>Setu</span></b></div>
     <div class="sqz-topbar-right">
-      <div class="sqz-navpill"><b>{{ quizzes|length }}</b> Quizzes · Earn Certificates 🎖️</div>
+      <div class="sqz-navpill"><b>{{ quizzes|length }}</b> {% ui "Quizzes" %} · {% ui "Earn Certificates" %}</div>
       {% if is_authenticated %}
-      <a href="{% url 'my_results' %}" class="sqz-myresults">📊 My Results</a>
+      <a href="{% url 'my_results' %}" class="sqz-myresults"><svg class="sqz-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> {% ui "My Results" %}</a>
       {% else %}
-      <a href="{% url 'login' %}" class="sqz-myresults">Login to track your results</a>
+      <a href="{% url 'login' %}" class="sqz-myresults">{% ui "Login to track your results" %}</a>
       {% endif %}
     </div>
   </div>
@@ -29,13 +29,19 @@
        built-in "QUIZ TIME!!!" text sticker is used. -->
   {% comment %}2026-12-10 (user: "language quiz page ke shuruwat mein hi select kare, wo hi pure quiz section mein har quiz mein nahi puche"){% endcomment %}
   <section class="sqz-lang{% if lang_chosen %} is-set{% endif %}" aria-labelledby="sqzLangT">
+    {% if lang_chosen %}
+    <p class="sqz-lang-now" id="sqzLangNow"><svg class="sq-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> {% for code, name in quiz_langs %}{% if code == lang %}<b>{{ name }}</b>{% endif %}{% endfor %}
+      <button type="button" class="sqz-lang-change" onclick="document.getElementById('sqzLangBox').hidden=false;document.getElementById('sqzLangNow').hidden=true;">{% ui "Change language" %}</button></p>
+    {% endif %}
+    <div id="sqzLangBox"{% if lang_chosen %} hidden{% endif %}>
     <div class="sqz-lang-head"><b id="sqzLangT"><svg class="sq-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> {% ui "Choose your language" %}</b>
       <span>{% ui "Every quiz, question and certificate will be in this language." %}</span></div>
     <div class="sqz-lang-pills" role="group" aria-labelledby="sqzLangT">
       {% for code, name in quiz_langs %}<a href="?lang={{ code }}" data-lang="{{ code }}" class="sqz-lang-pill{% if lang_chosen and code == lang %} on{% endif %}"{% if lang_chosen and code == lang %} aria-current="true"{% endif %}>{{ name }}</a>{% endfor %}
     </div>
+    </div>
   </section>
-  <section class="sqb" aria-labelledby="sqb-title">
+  <section class="sqb{% if lang_chosen %} sqb--chosen{% endif %}" aria-labelledby="sqb-title">
     <div class="sqb-copy">
       {% if lang == 'hi' %}
       <h2 id="sqb-title">जो जानते हैं उसे परखें, कुछ नया सीखें</h2>
@@ -72,32 +78,32 @@
     <article class="sqz-card{% if item.locked %} sqz-locked{% endif %}" style="--accent:{{ item.accent }}" data-prog="{{ item.programme.key|default:'' }}">
       <div class="sqz-media">
         <span class="sqz-tag">{{ item.tag }}</span>
-        <span class="sqz-dur">⏱ {{ per_question_seconds }}s / Q</span>
+        <span class="sqz-dur"><svg class="sqz-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> {{ per_question_seconds }}s</span>
         <span class="sqz-icon-badge">{{ item.icon_svg|safe }}</span>
-        {% if item.quiz.certificate_enabled %}<span class="sqz-cert-badge">🎖️ Certificate</span>{% endif %}
-        {% if item.locked %}<span class="sqz-done-badge">🔒 Completed</span>{% endif %}
+        {% if item.quiz.certificate_enabled %}<span class="sqz-cert-badge"><svg class="sqz-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg> {% ui "Certificate" %}</span>{% endif %}
+        {% if item.locked %}<span class="sqz-done-badge"><svg class="sqz-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> {% ui "Completed" %}</span>{% endif %}
       </div>
       <div class="sqz-body">
-        {% if item.programme %}<a class="sqz-prog-line" href="{{ item.programme.url }}" target="_blank" rel="noopener"><i></i>{% ui item.programme.name %}</a>{% endif %}
-        <div class="sqz-title">{{ item.quiz.title }}</div>
+        {% if item.programme %}<span class="sqz-prog-line"><i></i>{% ui item.programme.name %}</span>{% endif %}
+        <div class="sqz-title">{{ item.title }}</div>
         <div class="sqz-desc">{{ item.short_desc }}</div>
         <div class="sqz-meta">
-          <span class="sqz-chip">📋 <b>{{ item.question_count }}</b> Questions</span>
-          <span class="sqz-chip">🏅 <b>{{ item.total_marks }} marks</b></span>
-          <span class="sqz-chip">⏱ <b>~{{ item.estimated_minutes }} min</b></span>
+          <span class="sqz-chip"><svg class="sqz-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg> <b>{{ item.question_count }}</b> {% ui "Questions" %}</span>
+          <span class="sqz-chip"><svg class="sqz-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> <b>{{ item.total_marks }}</b> {% ui "marks" %}</span>
+          <span class="sqz-chip"><svg class="sqz-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> <b>~{{ item.estimated_minutes }}</b> {% ui "min" %}</span>
         </div>
         {% if item.my_attempt %}
-        <div class="sqz-my-score">Your score: <b>{{ item.my_attempt.percentage|floatformat:0 }}%</b> {% if item.my_attempt.passed %}✅{% else %}❌{% endif %}</div>
+        <div class="sqz-my-score">{% ui "Your score" %}: <b>{{ item.my_attempt.percentage|floatformat:0 }}%</b> {% if item.my_attempt.passed %}<svg class="sqz-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>{% else %}<svg class="sqz-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>{% endif %}</div>
         {% endif %}
         {% if item.pending and not item.locked %}
-        <div class="sqz-pending">📝 {% ui "Unfinished" %}{% if item.pending.total %} · {{ item.pending.answered }}/{{ item.pending.total }}{% endif %}</div>
+        <div class="sqz-pending"><svg class="sqz-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> {% ui "Unfinished" %}{% if item.pending.total %} · {{ item.pending.answered }}/{{ item.pending.total }}{% endif %}</div>
         <a class="sqz-go sqz-go-pending" href="{% url 'quiz_landing' item.quiz.slug %}">{% ui "Complete Quiz →" %}</a>
         {% elif item.locked %}
-        <a class="sqz-go sqz-go-done" href="{% url 'quiz_result' pk=item.my_attempt.id %}">View Result →</a>
+        <a class="sqz-go sqz-go-done" href="{% url 'quiz_result' pk=item.my_attempt.id %}">{% ui "View Result →" %}</a>
         {% elif item.my_attempt %}
-        <a class="sqz-go" href="{% url 'quiz_landing' item.quiz.slug %}">Try Again →</a>
+        <a class="sqz-go" href="{% url 'quiz_landing' item.quiz.slug %}">{% ui "Try Again →" %}</a>
         {% else %}
-        <a class="sqz-go" href="{% url 'quiz_landing' item.quiz.slug %}">Start Quiz →</a>
+        <a class="sqz-go" href="{% url 'quiz_landing' item.quiz.slug %}">{% ui "Start Quiz →" %}</a>
         {% endif %}
       </div>
     </article>
@@ -266,6 +272,12 @@
   @media (max-width:600px){ .sqz-lang{ margin:10px 12px 14px; } .sqz-lang-pills{ display:grid; grid-template-columns:repeat(3,1fr); } .sqz-lang-pill{ justify-content:center; padding:8px 6px; font-size:15px; } }
 
   .sq-ic{ display:inline-block; vertical-align:-4px; flex:none; }
+  .sqz-ic{ display:inline-block; vertical-align:-2px; flex:none; }
+  .sqz-lang-now{ margin:0; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:15px; }
+  .sqz-lang-change{ margin-left:auto; min-height:40px; padding:6px 14px; border-radius:999px; border:1px solid rgba(247,201,72,.55); background:transparent; color:inherit; font:inherit; font-weight:700; cursor:pointer; }
+  #sqzLangBox[hidden], .sqz-lang-now[hidden]{ display:none; }
+  /* phones: once the language is chosen, the quiz cards come straight after it (the big banner was a full screen) */
+  @media (max-width:700px){ .sqb--chosen{ display:none !important; } }
 </style>
 <style>
   /* Quiz banner (2026-11-05), scoped .sqb-* */

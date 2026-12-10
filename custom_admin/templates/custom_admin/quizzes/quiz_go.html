@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>{{ quiz.title }} — Sahyog Setu</title>
+<title>{{ quiz_title|default:quiz.title }} — Sahyog Setu</title>
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
   :root{--bg:#122019;--ink:#f4efe1;--soft:#adc2b1;--faint:#8fa695;--gold:#c9a227;--gold-hi:#ffd75e;--line:rgba(201,162,39,.22);--green:#4cc38a;--red:#ff7b72}
@@ -52,7 +52,7 @@
 <body>
 <div class="top">
   <div class="seal">स</div>
-  <h1>{{ quiz.title }}</h1>
+  <h1>{{ quiz_title|default:quiz.title }}</h1>
   <div class="meta"><span>{{ quiz.questions_per_attempt }} {% ui "Questions" %}</span><span>{% ui "No login needed" %}</span><span>{% ui "Certificate on passing" %}</span></div>
 </div>
 <div class="card">
