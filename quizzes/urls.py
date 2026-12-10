@@ -16,6 +16,7 @@ urlpatterns = [
     path('quiz/group/', group_show.show_home, name='group_show_home'),
     path('quiz/group/analysis/', group_show.show_analysis, name='group_show_analysis'),
     path('quiz/group/public-summary/', group_show.public_summary, name='group_show_public_summary'),
+    path('quiz/group/reach-districts/', group_show.reach_districts, name='quiz_group_reach_districts'),
     path('quiz/group/fo-feed/', group_show.fo_feed, name='group_show_fo_feed'),
     path('quiz/group/<int:pk>/', group_show.show_host, name='group_show_host'),
     path('quiz/group/<int:pk>/state/', group_show.show_state, name='group_show_state'),

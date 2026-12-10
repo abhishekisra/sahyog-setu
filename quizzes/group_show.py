@@ -892,3 +892,29 @@ def fo_feed(request):
                     "groups": groups, "participants": sum(g["members"] for g in groups),
                     "correctPct": round(right_all * 100 / asked_all) if asked_all else None})
     return JsonResponse({"ok": True, "shows": out}, json_dumps_params={"ensure_ascii": False})
+
+
+def reach_districts(request):
+    """2026-12-10 (user: Uplift website map of everyone connected with us): Sahyog Setu people per district --
+    registered participants (profile district) + people in trainer-hosted group quiz shows (each group's
+    district). Counts only. Privacy (same rule as ULF MIS, PRIV_MIN_CELL 5): a count under 5 is sent as
+    'few', never as a number."""
+    from django.contrib.auth import get_user_model
+    from django.db.models import Count
+    from django.utils import timezone as _tz
+    cnt = {}
+    for r in (get_user_model().objects.filter(is_staff=False, is_superuser=False, district__isnull=False)
+              .values("district__name", "state__state").annotate(n=Count("id"))):
+        k = (r["district__name"], r["state__state"] or "")
+        cnt.setdefault(k, [0, 0])[0] += r["n"]
+    for show in finished_shows(None, only_trainer_hosted=True):
+        for g in show.groups or []:
+            if g.get("district") and g.get("members"):
+                k = (g["district"], g.get("state") or "")
+                cnt.setdefault(k, [0, 0])[1] += int(g.get("members") or 0)
+    few = lambda n: n if n >= 5 else ("few" if n else 0)
+    rows = [{"d": d, "s": s, "users": few(u), "groups": few(gp)} for (d, s), (u, gp) in sorted(cnt.items())]
+    resp = JsonResponse({"ok": True, "districts": rows, "updated_at": _tz.now().isoformat(timespec="minutes")},
+                        json_dumps_params={"ensure_ascii": False})
+    resp["Cache-Control"] = "public, max-age=600"
+    return resp
