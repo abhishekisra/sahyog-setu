@@ -1096,6 +1096,13 @@ QUIZ_ICON_SVGS = {
         '<path d="M8 8h6M8 11.5h6"/>'
         '</svg>'
     ),
+    "share": (
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/>'
+        '<path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/>'
+        '</svg>'
+    ),
     "megaphone": (
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
         'stroke-linecap="round" stroke-linejoin="round">'
@@ -1143,6 +1150,8 @@ QUIZ_LIST_CARD_META = {
     "bio-enzyme-training-quiz": {"icon": "leaf", "tag": "Bio-Enzyme", "accent": "#7bd88f", "eyebrow": "Livelihood Skills · Knowledge Test"},
     "candle-making-training-quiz": {"icon": "flame", "tag": "Candle", "accent": "#ffb454", "eyebrow": "Livelihood Skills · Knowledge Test"},
     "business-plan": {"icon": "rocket", "tag": "Business Plan", "accent": "#ff9d6e", "eyebrow": "Business Skills · Knowledge Test"},
+    "bookkeeping": {"icon": "book", "tag": "Bookkeeping", "accent": "#4fd1b8", "eyebrow": "Self-Help Groups · Knowledge Test"},
+    "social-media-use": {"icon": "share", "tag": "Social Media", "accent": "#7aa2ff", "eyebrow": "Digital Literacy · Knowledge Test"},
 }
 QUIZ_LIST_CARD_DEFAULT = {"icon": "book", "tag": "Quiz", "accent": "#c9a227", "eyebrow": "Training · Knowledge Test"}
 
