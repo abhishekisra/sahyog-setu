@@ -2151,18 +2151,7 @@ class QuizResultView(View):
             f"You try it too: {share_url}?src=whatsapp"
         )
 
-        # 2026-12-10 (user: "ek quiz khatam to wahi se aur quiz khelne ka option mile, baar baar back na karna pade"):
-        # the other live quizzes, ones this person has not passed yet first, in the chosen language.
-        _passed = set(QuizAttempt.objects.filter(user=request.user, passed=True, completed_at__isnull=False)
-                      .values_list("quiz_id", flat=True)) if request.user.is_authenticated else set()
-        next_quizzes = []
-        for q in Quizzes.objects.filter(status=True).exclude(id=attempt.quiz_id).order_by("id"):
-            if not q.is_live:
-                continue
-            next_quizzes.append({"title": q.title_for(lang), "url": reverse("quiz_landing", kwargs={"slug": q.slug}),
-                                 "done": q.id in _passed,
-                                 "color": (q.programme_info or {}).get("color") or "#ffd75e"})
-        next_quizzes.sort(key=lambda x: x["done"])
+        next_quizzes = next_quizzes_for(request, attempt, lang)
 
         return render(request, "custom_admin/quizzes/quiz_result.html", {
             "next_quizzes": next_quizzes,
@@ -2298,9 +2287,26 @@ class CertificateView(View):
             "dl_left": cert_downloads_left(request.user, attempt.quiz_id),
             "dl_limit": CERT_DOWNLOAD_LIMIT,
             "dl_blocked": request.GET.get("limit") == "1",
+            "next_quizzes": next_quizzes_for(request, attempt, attempt.language or "en"),
         }
         ctx.update(certificate_context(attempt, display_name))  # design v2 sheet
         return render(request, "custom_admin/quizzes/certificate.html", ctx)
+
+
+# 2026-12-10 (user: "ek quiz khatam to wahi se aur quiz khelne ka option mile, baar baar back na karna pade"):
+# the other live quizzes, ones this person has not passed yet first, in the chosen language.
+# Used by the result page and the certificate page.
+def next_quizzes_for(request, attempt, lang):
+    passed = set(QuizAttempt.objects.filter(user=request.user, passed=True, completed_at__isnull=False)
+                 .values_list("quiz_id", flat=True)) if request.user.is_authenticated else set()
+    out = []
+    for q in Quizzes.objects.filter(status=True).exclude(id=attempt.quiz_id).order_by("id"):
+        if not q.is_live:
+            continue
+        out.append({"title": q.title_for(lang), "url": reverse("quiz_landing", kwargs={"slug": q.slug}),
+                    "done": q.id in passed, "color": (q.programme_info or {}).get("color") or "#ffd75e"})
+    out.sort(key=lambda x: x["done"])
+    return out
 
 
 # 2026-12-10 (user: "1 certificate 5 baar se jyada download na ho -- ek hi aadmi, ek hi topic, baar baar download kar
