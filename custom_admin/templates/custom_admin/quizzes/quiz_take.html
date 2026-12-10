@@ -13,7 +13,7 @@
     <div class="sq-head-inner">
       <div class="sq-brand"><div class="sq-seal">स</div><b>Sahyog <span>Setu</span></b></div>
       <div class="sq-head-actions">
-        <button class="sq-mute-btn" id="sqTtsBtn" type="button" title="{% ui "Read the question aloud" %}" aria-label="{% ui "Read the question aloud" %}" aria-pressed="false"><svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg></button>
+        <button class="sq-mute-btn" id="sqTtsBtn" type="button" title="{% ui "Read the question aloud" %}" aria-label="{% ui "Read the question aloud" %}" aria-pressed="false"><svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="13" y2="13"/></svg><span class="sq-tts-lbl">{% ui "Listen" %}</span></button>
         <button class="sq-mute-btn" id="sqMuteBtn" title="{% ui "Toggle sound" %}" aria-label="{% ui "Mute sound" %}"><svg class="sqx-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
       </div>
     </div>
@@ -405,6 +405,35 @@
   .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
   .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
   .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
+
+  /* 2026-12-10 take page phone pass (user: "sab 7 kar do") -- laptop unchanged */
+  .sq-tts-lbl{ display:none; }
+  @media (max-width:700px){
+    /* 2: no site bottom menu / chat bubble during the quiz (one wrong tap left the quiz) */
+    #ssq-bottom-nav, #ssq-chatbot-root{ display:none !important; }
+    /* 7 + 5: the read-aloud / sound row joins the question-count row; 44px, read-aloud has a word */
+    .sq-head{ display:none !important; }
+    .sq-topbar{ gap:8px; align-items:center; }
+    .sq-topbar .sq-head-actions{ display:flex; gap:6px; flex:none; order:3; }
+    .sq-topbar .sq-mute-btn{ width:auto !important; min-width:44px; height:44px !important; padding:0 10px; display:inline-flex; align-items:center; justify-content:center; gap:5px; }
+    .sq-topbar .sq-tts-lbl{ display:inline; font-size:13px; font-weight:700; }
+    /* 1: score / streak / right in one thin row */
+    .sq-stats{ gap:6px !important; padding-bottom:6px !important; }
+    .sq-stat{ display:flex; align-items:center; justify-content:center; gap:6px; padding:4px 6px !important; border-radius:10px !important; }
+    .sq-stat .v{ font-size:17px !important; line-height:1.2; }
+    .sq-stat .k{ font-size:11.5px !important; margin:0 !important; }
+    /* timer ring sits in the corner of the question card instead of its own row */
+    .sq-qcard{ position:relative; padding-top:16px !important; }
+    .sq-ring-row{ position:absolute; top:10px; right:12px; margin:0 !important; }
+    .sq-ring{ transform:scale(.8); transform-origin:top right; }
+    .sq-qtags{ min-height:34px; padding-right:52px; }
+    .sq-qhi{ padding-right:4px; }
+    /* 3 + 4: Skip / 50-50 / Next stay stuck at the bottom of the screen */
+    .sq-qfoot{ position:fixed; left:0; right:0; bottom:0; z-index:2147483000; margin:0 !important; padding:10px 12px calc(10px + env(safe-area-inset-bottom)) !important;
+      background:rgba(14,30,22,.97); border-top:1px solid var(--line); box-shadow:0 -8px 22px rgba(0,0,0,.35); }
+    .sq-qfoot .sq-btn{ min-height:50px; margin:0; }
+    .sq-page{ padding-bottom:96px !important; }
+  }
 </style>
 
 <script>
@@ -1001,6 +1030,27 @@
     finish();
   } else {
     loadQ();
+  }
+})();
+</script>
+<script>
+/* 2026-12-10 phone: sound buttons move into the question-count row; after an answer the explanation scrolls into view */
+(function(){
+  if(!window.matchMedia('(max-width:700px)').matches) return;
+  var acts=document.querySelector('.sq-head-actions'), bar=document.querySelector('.sq-topbar');
+  if(acts && bar) bar.appendChild(acts);
+  var nx=document.getElementById('sqNextBtn'), ex=document.getElementById('sqExplain');
+  if(nx && ex && 'MutationObserver' in window){
+    new MutationObserver(function(){
+      if(nx.style.display === 'none') return;
+      var fit=function(){   // the explanation opens with an animation: check a few times until it is fully above the bottom bar
+        if(!ex.textContent.trim()) return;
+        var r=ex.getBoundingClientRect(), foot=document.querySelector('.sq-qfoot'), fh=foot?foot.offsetHeight:0;
+        if(r.bottom > window.innerHeight - fh - 8) window.scrollBy({top: r.bottom - (window.innerHeight - fh - 16), behavior:'smooth'});
+      };
+      [200, 650, 1200].forEach(function(t){ setTimeout(fit, t); });
+    }).observe(nx, {attributes:true, attributeFilter:['style']});
+    nx.addEventListener('click', function(){ setTimeout(function(){ window.scrollTo({top:0, behavior:'smooth'}); }, 60); });
   }
 })();
 </script>
