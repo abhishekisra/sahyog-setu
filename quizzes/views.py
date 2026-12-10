@@ -1142,6 +1142,7 @@ QUIZ_LIST_CARD_META = {
     "pricing-strategies-and-standards": {"icon": "tag", "tag": "Pricing", "accent": "#f472b6", "eyebrow": "Business Skills · Knowledge Test"},
     "bio-enzyme-training-quiz": {"icon": "leaf", "tag": "Bio-Enzyme", "accent": "#7bd88f", "eyebrow": "Livelihood Skills · Knowledge Test"},
     "candle-making-training-quiz": {"icon": "flame", "tag": "Candle", "accent": "#ffb454", "eyebrow": "Livelihood Skills · Knowledge Test"},
+    "business-plan": {"icon": "rocket", "tag": "Business Plan", "accent": "#ff9d6e", "eyebrow": "Business Skills · Knowledge Test"},
 }
 QUIZ_LIST_CARD_DEFAULT = {"icon": "book", "tag": "Quiz", "accent": "#c9a227", "eyebrow": "Training · Knowledge Test"}
 
