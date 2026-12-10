@@ -62,9 +62,6 @@
         {% elif attempt.passed %}
         <div class="sq-notice sq-notice-pass">
           <p>{{ rl.passed }}</p>
-          {% if attempt.quiz.certificate_enabled and percentage >= certificate_min_percentage %}
-          <a href="{% url 'quiz_certificate' attempt.id %}" class="sq-btn-outline">{% ui "🏆 View Certificate" %}</a>
-          {% endif %}
         </div>
         {% else %}
         <div class="sq-notice">
@@ -73,6 +70,18 @@
         </div>
         {% endif %}
 
+        {% if next_quizzes %}
+        {% comment %}2026-12-10: next quiz straight from here -- no going back to the list{% endcomment %}
+        <div class="sq-next">
+          <div class="sq-next-t">{% ui "Play another quiz" %}</div>
+          <div class="sq-next-list">
+            {% for q in next_quizzes|slice:":4" %}<a class="sq-next-item" href="{{ q.url }}" style="--c:{{ q.color }}"><span>{{ q.title }}</span>{% if q.done %}<em>{% ui "Passed" %}</em>{% endif %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>{% endfor %}
+          </div>
+          {% if next_quizzes|length > 4 %}<details class="sq-next-more"><summary>{% ui "See all quizzes" %} ({{ next_quizzes|length }})</summary><div class="sq-next-list">
+            {% for q in next_quizzes|slice:"4:" %}<a class="sq-next-item" href="{{ q.url }}" style="--c:{{ q.color }}"><span>{{ q.title }}</span>{% if q.done %}<em>{% ui "Passed" %}</em>{% endif %}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>{% endfor %}
+          </div></details>{% endif %}
+        </div>
+        {% endif %}
         {% if practice %}
         <!-- 2026-12-08 (user "sab karo"): play only the wrong/missed questions again, right here; nothing is saved -->
         <div class="sq-notice sq-practice-box">
@@ -381,6 +390,14 @@
   .sq-pr-close{ background:none; border:0; color:inherit; text-decoration:underline; cursor:pointer; font:inherit; min-height:44px; }
 
   .sq-ic{ display:inline-block; vertical-align:-4px; flex:none; }
+  .sq-next{ margin:0 0 22px; text-align:left; }
+  .sq-next-t{ font-family:'Mukta'; font-weight:800; font-size:18px; color:var(--gold-hi); margin:0 0 10px; }
+  .sq-next-list{ display:grid; gap:8px; }
+  .sq-next-item{ display:flex; align-items:center; gap:10px; min-height:52px; padding:10px 12px 10px 14px; border-radius:14px; text-decoration:none;
+    color:var(--ink); background:rgba(0,0,0,.18); border:1px solid var(--line); border-left:5px solid var(--c); font-weight:700; font-size:15px; line-height:1.3; }
+  .sq-next-item span{ flex:1; } .sq-next-item svg{ flex:none; color:var(--gold-hi); }
+  .sq-next-item em{ font-style:normal; font-size:12px; color:#7bd88f; border:1px solid rgba(123,216,143,.5); border-radius:99px; padding:2px 8px; }
+  .sq-next-more{ margin-top:8px; } .sq-next-more > summary{ cursor:pointer; padding:10px 0; font-weight:700; color:var(--gold-hi); }
 </style>
 
 <script>

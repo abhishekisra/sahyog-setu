@@ -2151,7 +2151,21 @@ class QuizResultView(View):
             f"You try it too: {share_url}?src=whatsapp"
         )
 
+        # 2026-12-10 (user: "ek quiz khatam to wahi se aur quiz khelne ka option mile, baar baar back na karna pade"):
+        # the other live quizzes, ones this person has not passed yet first, in the chosen language.
+        _passed = set(QuizAttempt.objects.filter(user=request.user, passed=True, completed_at__isnull=False)
+                      .values_list("quiz_id", flat=True)) if request.user.is_authenticated else set()
+        next_quizzes = []
+        for q in Quizzes.objects.filter(status=True).exclude(id=attempt.quiz_id).order_by("id"):
+            if not q.is_live:
+                continue
+            next_quizzes.append({"title": q.title_for(lang), "url": reverse("quiz_landing", kwargs={"slug": q.slug}),
+                                 "done": q.id in _passed,
+                                 "color": (q.programme_info or {}).get("color") or "#ffd75e"})
+        next_quizzes.sort(key=lambda x: x["done"])
+
         return render(request, "custom_admin/quizzes/quiz_result.html", {
+            "next_quizzes": next_quizzes,
             "attempt": attempt,
             "responses": responses,
             "review_items": review_items,
