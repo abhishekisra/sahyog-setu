@@ -199,6 +199,28 @@
     .ud-cards{grid-template-columns:repeat(3,minmax(0,1fr));}
     .ud-sb ol{grid-template-columns:repeat(8,minmax(0,1fr));}
   }
+  /* 2026-12-11 (user): typing boxes and click buttons must look like boxes/buttons */
+  @media screen{
+    .ud input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=range]),.ud select,.ud textarea{
+      background:#FFFFFF !important;border:2px solid #A39A80 !important;border-radius:8px !important;color:#1E1E1A !important;
+      min-height:44px;box-shadow:inset 0 1px 2px rgba(0,0,0,.06);transition:border-color .15s,box-shadow .15s;}
+    .ud textarea{min-height:70px;}
+    .ud input::placeholder,.ud textarea::placeholder{color:#8B8676;opacity:1;}
+    .ud input:hover:not([type=checkbox]):not([type=radio]),.ud select:hover,.ud textarea:hover{border-color:#6F6750 !important;}
+    .ud input:focus,.ud select:focus,.ud textarea:focus{outline:none;border-color:var(--deep) !important;box-shadow:0 0 0 4px rgba(255,215,0,.45) !important;background:#FFFEF5 !important;}
+    .ud table input,.ud table select{background:#FFFCEB !important;border:1.5px solid #C9BF9F !important;border-radius:6px !important;min-height:38px;padding:6px 8px !important;}
+    .ud select{cursor:pointer;-webkit-appearance:none;appearance:none;padding-right:34px !important;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2328352A' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") !important;
+      background-repeat:no-repeat !important;background-position:right 11px center !important;}
+    .ud input[type=checkbox],.ud input[type=radio]{width:20px;height:20px;accent-color:var(--deep);cursor:pointer;}
+    .ud label{font-weight:700;color:var(--deep);}
+    .ud-opts label{border:2px solid #A39A80 !important;background:#fff !important;min-height:42px;}
+    .ud-btn.alt,.ud-chip{border:2px solid var(--deep) !important;background:#fff !important;color:var(--deep) !important;}
+    .ud-btn.alt:hover,.ud-chip:hover{background:var(--deep) !important;color:#fff !important;}
+    .ud-btn{box-shadow:0 2px 0 rgba(0,0,0,.18);}
+    .ud-act{border-width:2px !important;background:#fff;}
+    .ud button,.ud a.ud-btn,.ud .ud-chip,.ud .ud-act{cursor:pointer;}
+  }
   {% block style %}{% endblock %}
 </style>
 <div class="ud">
