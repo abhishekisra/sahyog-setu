@@ -38,6 +38,8 @@ P = {
     "umbrella": '<path d="M23 12a11 11 0 0 0-22 0zM12 12v8a2 2 0 0 0 4 0"/>',
     "calendar": '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     "bank": '<path d="M3 21h18M3 10h18M5 6l7-3 7 3M4 10v11M20 10v11M8 14v3M12 14v3M16 14v3"/>',
+    "arrow": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "external": '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     "milk": '<path d="M7 6h10l1 3v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9z"/><path d="M9 6V3h6v3M6 13h12"/>',
     "mushroom": '<path d="M3 11a9 7 0 0 1 18 0z"/><path d="M9 11v7a3 3 0 0 0 6 0v-7"/><circle cx="9" cy="7" r="1"/><circle cx="15" cy="6.5" r="1"/>',
     "bee": '<ellipse cx="12" cy="15" rx="5" ry="6"/><path d="M7.4 13h9.2M7.4 17h9.2"/><path d="M12 9c-2-4-7-4-7-1s4 3 7 1zM12 9c2-4 7-4 7-1s-4 3-7 1z"/>',

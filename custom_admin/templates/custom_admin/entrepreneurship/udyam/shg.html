@@ -10,7 +10,7 @@
 <section class="ud-panel" id="{{ s.id }}">
   <header class="ud-ph"><span class="ud-pi">{% udicon s.icon 22 %}</span><h2>{{ forloop.counter }}. {{ s.title }}</h2></header>
   <ul class="ud-pts">{% for p in s.points %}<li>{% udicon "check" 20 %}<span>{{ p }}</span></li>{% endfor %}</ul>
-  {% if s.links %}<div class="ud-pl">{% for l in s.links %}<a class="ud-act" href="{{ l.url }}"{% if l.ext %} target="_blank" rel="noopener"{% endif %}>{{ l.title }} →</a>{% endfor %}</div>{% endif %}
+  {% if s.links %}<div class="ud-pl">{% for l in s.links %}<a class="ud-act" href="{{ l.url }}"{% if l.ext %} target="_blank" rel="noopener"{% endif %}>{{ l.title }} {% if l.ext %}{% udicon "external" 16 %}{% else %}{% udicon "arrow" 16 %}{% endif %}</a>{% endfor %}</div>{% endif %}
 </section>
 {% endfor %}</div>
 <p class="ud-note" style="margin-top:20px">{{ note }}</p>

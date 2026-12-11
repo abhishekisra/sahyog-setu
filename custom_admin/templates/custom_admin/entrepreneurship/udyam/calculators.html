@@ -1,4 +1,4 @@
-{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}{% load ud_icons %}
 {% comment %}2026-12-11 calculators (step 8). All maths in the browser; nothing is sent or stored.{% endcomment %}
 {% block style %}
   .cx{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
@@ -89,11 +89,11 @@
 <section class="ud-sec">
   <h2>{% if lang == 'hi' %}आगे बढ़ने के लिए{% else %}To grow further{% endif %}</h2>
   <div class="ud-grid">
-    <a class="ud-link" href="/entrepreneurship-viewer/project-report/{{ q }}"><span>{% if lang == 'hi' %}पूरी प्रोजेक्ट रिपोर्ट बनाएँ{% else %}Make a full project report{% endif %}</span><b>→</b></a>
-    <a class="ud-link" href="/entrepreneurship/artificial-intelligence-viewer/"><span>{% if lang == 'hi' %}व्यवसाय के लिए AI टूल{% else %}AI tools for your business{% endif %}</span><b>→</b></a>
-    <a class="ud-link" href="/entrepreneurship/business-related-schemes-viewer/"><span>{% if lang == 'hi' %}व्यवसाय योजनाएँ{% else %}Business schemes{% endif %}</span><b>→</b></a>
-    <a class="ud-link" href="/entrepreneurship/organization-registrations-viewer/"><span>{% if lang == 'hi' %}FPO, सहकारी, LLP, कंपनी बनाना{% else %}Form an FPO, cooperative, LLP or company{% endif %}</span><b>→</b></a>
-    <a class="ud-link" href="/quiz/bookkeeping/{{ q }}"><span>{% if lang == 'hi' %}हिसाब-किताब क्विज़{% else %}Bookkeeping quiz{% endif %}</span><b>→</b></a>
+    <a class="ud-link ud-c-more" href="/entrepreneurship-viewer/project-report/{{ q }}"><span class="li">{% udicon "clipboard" 24 %}</span><span class="lt">{% if lang == 'hi' %}पूरी प्रोजेक्ट रिपोर्ट बनाएँ{% else %}Make a full project report{% endif %}</span><span class="la">{% udicon "arrow" 18 %}</span></a>
+    <a class="ud-link ud-c-reg" href="/entrepreneurship/artificial-intelligence-viewer/"><span class="li">{% udicon "monitor" 24 %}</span><span class="lt">{% if lang == 'hi' %}व्यवसाय के लिए AI टूल{% else %}AI tools for your business{% endif %}</span><span class="la">{% udicon "arrow" 18 %}</span></a>
+    <a class="ud-link ud-c-sch" href="/entrepreneurship/business-related-schemes-viewer/"><span class="li">{% udicon "rupee" 24 %}</span><span class="lt">{% if lang == 'hi' %}व्यवसाय योजनाएँ{% else %}Business schemes{% endif %}</span><span class="la">{% udicon "arrow" 18 %}</span></a>
+    <a class="ud-link ud-c-reg" href="/entrepreneurship/organization-registrations-viewer/"><span class="li">{% udicon "building" 24 %}</span><span class="lt">{% if lang == 'hi' %}FPO, सहकारी, LLP, कंपनी बनाना{% else %}Form an FPO, cooperative, LLP or company{% endif %}</span><span class="la">{% udicon "arrow" 18 %}</span></a>
+    <a class="ud-link ud-c-quiz" href="/quiz/bookkeeping/{{ q }}"><span class="li">{% udicon "award" 24 %}</span><span class="lt">{% if lang == 'hi' %}हिसाब-किताब क्विज़{% else %}Bookkeeping quiz{% endif %}</span><span class="la">{% udicon "arrow" 18 %}</span></a>
   </div>
 </section>
 <p class="ud-note" style="margin-top:16px">{% if lang == 'hi' %}आपके आँकड़े कहीं भेजे या सेव नहीं होते।{% else %}Your figures are not sent or saved anywhere.{% endif %}</p>

@@ -37,12 +37,12 @@
   <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "store" 22 %}</span><h2>{{ L.sell }}</h2></header><ul class="ud-pts">{% for x in t.sell %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
   <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "alert" 22 %}</span><h2>{{ L.tips }}</h2></header><ul class="ud-pts">{% for x in t.tips %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
 </div>
-{% if regs %}<section class="ud-sec"><h2>{{ L.regs }}</h2>
-  <div class="ud-grid">{% for r in regs %}<a class="ud-link" href="{{ r.url }}"><span>{{ r.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
-{% if schemes %}<section class="ud-sec"><h2>{{ L.schemes }}</h2>
-  <div class="ud-grid">{% for s in schemes %}<a class="ud-link" href="{{ s.url }}"><span>{{ s.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
-{% if quizzes %}<section class="ud-sec"><h2>{{ L.quizzes }}</h2>
-  <div class="ud-grid">{% for q in quizzes %}<a class="ud-link" href="{{ q.url }}"><span>{{ q.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
+{% if regs %}<section class="ud-sec ud-c-reg"><h2 class="ud-h2i"><span class="ud-pi">{% udicon "file" 20 %}</span>{{ L.regs }}</h2>
+  <div class="ud-grid">{% for r in regs %}<a class="ud-link ud-c-reg" href="{{ r.url }}"><span class="li">{% udicon "file" 24 %}</span><span class="lt">{{ r.title }}</span><span class="la">{% udicon "arrow" 18 %}</span></a>{% endfor %}</div></section>{% endif %}
+{% if schemes %}<section class="ud-sec ud-c-sch"><h2 class="ud-h2i"><span class="ud-pi">{% udicon "rupee" 20 %}</span>{{ L.schemes }}</h2>
+  <div class="ud-grid">{% for s in schemes %}<a class="ud-link ud-c-sch" href="{{ s.url }}"><span class="li">{% udicon "rupee" 24 %}</span><span class="lt">{{ s.title }}</span><span class="la">{% udicon "arrow" 18 %}</span></a>{% endfor %}</div></section>{% endif %}
+{% if quizzes %}<section class="ud-sec ud-c-quiz"><h2 class="ud-h2i"><span class="ud-pi">{% udicon "award" 20 %}</span>{{ L.quizzes }}</h2>
+  <div class="ud-grid">{% for q in quizzes %}<a class="ud-link ud-c-quiz" href="{{ q.url }}"><span class="li">{% udicon "award" 24 %}</span><span class="lt">{{ q.title }}</span><span class="la">{% udicon "arrow" 18 %}</span></a>{% endfor %}</div></section>{% endif %}
 <section class="ud-sec"><h2>{{ L.all_guides }}</h2>
   <div class="ud-chips">{% for o in others %}<a class="ud-chip" href="{{ o.url }}">{{ o.name }}</a>{% endfor %}<a class="ud-chip" href="/entrepreneurship-viewer/business-guides/{{ q }}">{{ L.all_guides }} →</a></div></section>
 {% endblock %}

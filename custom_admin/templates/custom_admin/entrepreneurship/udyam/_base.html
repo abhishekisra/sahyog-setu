@@ -133,6 +133,22 @@
   @media (max-width:760px){.ud-cards{grid-template-columns:1fr;}}
   /* 2026-12-11 (user): all cards same size; step bar shows "Step 1, Step 2" */
   .ud-cards{align-items:stretch;}
+  /* 2026-12-11 (user): link cards attractive, with icons */
+  .ud-h2i{display:flex;align-items:center;gap:10px;}
+  .ud-h2i .ud-pi{width:38px;height:38px;flex:0 0 38px;background:var(--c,var(--deep));color:#fff;}
+  .ud-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;grid-auto-rows:1fr;}
+  .ud-link{--c:var(--deep);position:relative;display:flex;align-items:center;gap:14px;background:#fff !important;border:1px solid #E3DCC7 !important;border-left:5px solid var(--c) !important;
+    border-radius:10px !important;padding:14px 14px 14px 14px;min-height:78px;box-shadow:0 2px 8px rgba(40,53,42,.08);transition:box-shadow .15s,transform .15s;font-weight:700;color:var(--deep);}
+  .ud-link:hover{box-shadow:0 8px 22px rgba(40,53,42,.14);transform:translateY(-2px);}
+  .ud-link .li{flex:0 0 46px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);}
+  .ud-link .lt{flex:1;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere;}
+  .ud-link .la{flex:0 0 34px;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--c);color:var(--c);transition:background .15s,color .15s;}
+  .ud-link:hover .la{background:var(--c);color:#fff;}
+  .ud-link>b{display:none;}
+  .ud-c-reg{--c:#1F4E79;} .ud-c-sch{--c:#2D6A4F;} .ud-c-quiz{--c:#5B2C6F;} .ud-c-more{--c:#8A3B1E;}
+  .ud-act{display:inline-flex;align-items:center;gap:6px;}
+  .ud-act .udi{width:16px;height:16px;}
+  @media (prefers-reduced-motion:reduce){.ud-link{transition:none;transform:none !important;}}
   .hs li:nth-child(7) a{--c:#9C2F4F;} .hs li:nth-child(8) a{--c:#3E6B1F;}
   @media (min-width:761px){.ud-cards{grid-auto-rows:1fr;}.ud-ix,.hs,.ud-tiles{grid-auto-rows:1fr;}}
   .ud-cards>.ud-panel{display:flex;flex-direction:column;}

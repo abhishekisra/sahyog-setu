@@ -1,4 +1,4 @@
-{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}{% load ud_icons %}
 {% block style %}
   .ud-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
   .ud-q{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:0;min-width:0;}
@@ -31,7 +31,7 @@
   <p class="ud-note">{% if lang == 'hi' %}यह सिर्फ़ मार्गदर्शन है। अंतिम फ़ैसला बैंक या विभाग करता है। हर योजना की पूरी शर्तें उसके पेज पर देखें।{% else %}This is guidance only. The bank or department makes the final decision. Read each scheme's full conditions on its page.{% endif %}</p>
 </section>
 {% if state_schemes %}<section class="ud-sec"><h2>{% if lang == 'hi' %}आपके राज्य की आजीविका और रोज़गार योजनाएँ{% else %}Livelihood and employment schemes in your state{% endif %}</h2>
-  <div class="ud-grid">{% for s in state_schemes %}<a class="ud-link" href="{{ s.url }}"><span>{{ s.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
+  <div class="ud-grid">{% for s in state_schemes %}<a class="ud-link ud-c-sch" href="{{ s.url }}"><span class="li">{% udicon "rupee" 24 %}</span><span class="lt">{{ s.title }}</span><span class="la">{% udicon "arrow" 18 %}</span></a>{% endfor %}</div></section>{% endif %}
 <section class="ud-sec"><h2>{% if lang == 'hi' %}आपको ये पंजीकरण चाहिए होंगे{% else %}Registrations you will likely need{% endif %}</h2>
   <div class="ud-res">{% for r in regs %}<a href="{{ r.url }}"><b>{{ r.title }}</b><span>{{ r.why }}</span></a>{% endfor %}</div></section>
 <section class="ud-sec"><a class="ud-btn" href="{{ report_url }}">{{ L.make_plan }} →</a></section>
