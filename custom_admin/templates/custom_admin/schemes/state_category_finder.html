@@ -62,43 +62,32 @@
   .yk-results-head{margin-top:24px;margin-bottom:16px;}
   .yk-results-head h3{font-size:18px;}
 
-  .yk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;}
+  /* 2026-12-11 (user): same card as Central Schemes / Scheme Announcements -- square dark green + gold
+     picture with the state's own outline, then name, count. No ministry/department on state cards. */
+  .yk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;}
   .yk-card{
-    background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;
-    position:relative;min-width:0;text-decoration:none;color:inherit;display:block;
+    background:var(--card);border:1px solid var(--border);border-top:4px solid var(--card-accent,var(--gold));border-radius:14px;padding:18px;
+    position:relative;min-width:0;display:flex;flex-direction:column;text-decoration:none;color:inherit;
     box-shadow:0 1px 3px rgba(24,32,25,.08), 0 10px 22px -12px rgba(24,32,25,.16);
-    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    transition:transform .18s ease, box-shadow .18s ease;
   }
-  .yk-card:hover{
-    transform:translateY(-4px);
-    box-shadow:0 2px 6px rgba(24,32,25,.1), 0 22px 40px -14px rgba(40,53,42,.32);
-    color:inherit;
-  }
-  .yk-card-texture{
-    width:100%;aspect-ratio:4/3;position:relative;overflow:hidden;
-    background-color:var(--sunken);
-    background-image:radial-gradient(circle at 10px 10px, rgba(138,108,9,.16) 2px, transparent 2.5px);
-    background-size:22px 22px;
-    display:flex;align-items:center;justify-content:center;text-align:center;padding:14px;
-    border-top:4px solid var(--card-accent, var(--gold));
-  }
-  .yk-card-texture::before{
-    content:'';position:absolute;inset:0;
-    background:linear-gradient(135deg, rgba(0,0,0,.05), transparent 65%);
-  }
-  .yk-card-texture-name{
-    position:relative;z-index:1;
-    font-family:'Mukta',-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-    font-weight:800;font-size:21px;line-height:1.25;
-    color:var(--card-accent, var(--brand-deep));
-    text-transform:uppercase;letter-spacing:.01em;
-    text-shadow:0 1px 0 rgba(255,255,255,.5);
-  }
-  .yk-card-body{padding:14px 16px 16px;}
-  .yk-card h4{font-size:16px;font-weight:700;line-height:1.32;margin:0 0 10px;overflow-wrap:break-word;min-height:2.5em;}
-  .yk-card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;}
-  .yk-card-count{font-size:12px;font-weight:700;color:var(--brand-deep);}
-  .yk-view-link{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--terracotta);}
+  .yk-card:hover{transform:translateY(-4px);box-shadow:0 2px 6px rgba(24,32,25,.1), 0 22px 40px -14px rgba(40,53,42,.32);color:inherit;}
+  .yk-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+  .yk-thumb{width:100%;aspect-ratio:1/1;border-radius:9px;margin-bottom:12px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,#1b2a1f,#2f4a37);display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:14% 10%;gap:6px;container-type:inline-size;}
+  .yk-thumb::before{content:'';position:absolute;inset:4%;border:2px solid #ffcd28;border-radius:2px;pointer-events:none;}
+  .yk-thumb-ic{color:#ffcd28;width:46cqw;height:46cqw;margin-bottom:4cqw;border-radius:50%;padding:6cqw;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 35% 30%,rgba(255,205,40,.22),rgba(255,205,40,.06) 70%);border:.9cqw solid rgba(255,205,40,.85);box-shadow:0 0 0 1.6cqw rgba(255,205,40,.12);}
+  .yk-thumb-ic svg{width:100%;height:100%;overflow:visible;}
+  .yk-thumb-ic path{fill:rgba(255,205,40,.32);stroke:#ffcd28;stroke-linejoin:round;}
+  .yk-thumb-name{color:#ffcd28;font-weight:800;font-size:8.5cqw;line-height:1.2;}
+  .yk-thumb-line{width:46%;height:2px;background:#ffcd28;margin:2cqw 0;}
+  .yk-thumb-foot{position:absolute;bottom:7%;left:0;right:0;color:#c8d2c3;font-size:3.6cqw;}
+  .yk-card h4{font-size:16px;font-weight:700;line-height:1.32;margin:0 0 14px;overflow-wrap:break-word;}
+  .yk-card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:12px;margin-top:auto;}
+  .yk-card-count{font-size:13.5px;font-weight:700;color:var(--brand-deep);}
+  .yk-view-link{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:600;color:var(--card-accent,var(--terracotta));}
 
   .yk-credits-link{display:block;text-align:center;margin-top:28px;font-size:13px;color:var(--text-muted);}
   .yk-credits-link a{color:var(--text-muted);text-decoration:underline;}
@@ -146,31 +135,34 @@
       style="width:100%;box-sizing:border-box;padding:13px 16px;font-size:16px;border:2px solid #d8cdb8;border-radius:12px;margin:0 0 14px;background:#fff">
     <div class="yk-grid" id="ssStateGrid">
       {% for s in states %}
-      {% cycle '#B8532F' '#28352A' '#8A6C09' '#2F7A4D' '#5E7A86' '#7A4F9E' as card_accent silent %}
-      <a class="yk-card" data-name="{{ s.display_state|lower }}" data-n="{{ s.scheme_count }}" href="/scheme-viewer/?state={{ s.id }}{% if lang != 'en' %}&lang={{ lang }}{% endif %}" style="--card-accent:{{ card_accent }};">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">{{ s.display_state }}</span></div>
-        <div class="yk-card-body">
-          <div class="yk-card-foot">
-            <span class="yk-card-count">{{ s.scheme_count }} scheme{{ s.scheme_count|pluralize }}</span>
-            <span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </div>
-        </div>
+      {% cycle '#B8532F' '#2F6B45' '#8A6C09' '#2F7A4D' '#4E6E7A' '#7A4F9E' as card_accent silent %}
+      <a class="yk-card" data-name="{{ s.display_state|lower }} {{ s.state|lower }}" data-n="{{ s.scheme_count }}" href="/scheme-viewer/?state={{ s.id }}{% if lang != 'en' %}&lang={{ lang }}{% endif %}" style="--card-accent:{{ card_accent }};">
+        <span class="yk-thumb" aria-hidden="true">
+          {% if s.shape %}<span class="yk-thumb-ic"><svg viewBox="{{ s.shape.vb }}"><path d="{{ s.shape.d }}" stroke-width="{{ s.shape.sw }}"/></svg></span>{% endif %}
+          <span class="yk-thumb-name">{{ s.display_state }}</span>
+          <span class="yk-thumb-line"></span>
+          <span class="yk-thumb-foot">{{ words.foot }}</span>
+        </span>
+        <h4>{{ s.display_state }}</h4>
+        <span class="yk-card-foot">
+          <span class="yk-card-count">{{ s.scheme_count }} {% if s.scheme_count == 1 %}{{ words.scheme }}{% else %}{{ words.schemes }}{% endif %}</span>
+          <span class="yk-view-link">{{ words.explore }} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </span>
       </a>
       {% endfor %}
     </div>
   </div>
 </div>
 <style>
-  /* phone: one short row per state instead of a half-screen card */
+  /* phone: one short row per state (36 big squares would be a very long scroll) -- small outline badge + name + count */
   @media (max-width:700px){
     #ssStateGrid{grid-template-columns:1fr !important;gap:8px !important}
-    #ssStateGrid .yk-card{display:flex !important;align-items:center;min-height:0 !important;height:auto !important;aspect-ratio:auto !important}
-    #ssStateGrid .yk-card *{min-height:0 !important;aspect-ratio:auto !important}
-    #ssStateGrid .yk-card-texture{height:auto !important}
-    #ssStateGrid .yk-card-texture{height:auto !important;min-height:0 !important;padding:14px 14px !important;flex:1;background:none !important}
-    #ssStateGrid .yk-card-texture-name{font-size:16px !important;position:static !important;transform:none !important}
-    #ssStateGrid .yk-card-body{padding:0 14px !important;border:0 !important}
-    #ssStateGrid .yk-card-foot{border:0 !important;padding:0 !important;gap:10px}
+    #ssStateGrid .yk-card{flex-direction:row;align-items:center;gap:12px;padding:10px 14px}
+    #ssStateGrid .yk-thumb{width:52px;min-width:52px;margin:0;padding:6px;border-radius:50%;}
+    #ssStateGrid .yk-thumb::before,#ssStateGrid .yk-thumb-name,#ssStateGrid .yk-thumb-line,#ssStateGrid .yk-thumb-foot{display:none}
+    #ssStateGrid .yk-thumb-ic{width:100%;height:100%;margin:0;padding:5px;border:0;box-shadow:none;background:none}
+    #ssStateGrid h4{flex:1;margin:0;font-size:16px}
+    #ssStateGrid .yk-card-foot{border:0;padding:0;margin:0;flex-direction:column;align-items:flex-end;gap:2px}
   }
   #ssStateGrid .yk-card.ss-zero{opacity:.55}
 </style>

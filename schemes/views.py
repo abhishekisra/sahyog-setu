@@ -471,6 +471,15 @@ def central_category_finder(request):
     })
 
 
+# 2026-12-11 (user: "same state scheme mein bhi card karo"): each state's outline, taken from the old
+# /schemes/map SVG (matched by name -- that map sends Arunachal to Andhra's id), with a square viewBox.
+try:
+    with open(os.path.join(settings.BASE_DIR, "schemes", "data", "state_shapes.json"), encoding="utf-8") as _f:
+        STATE_SHAPES = json.load(_f)
+except (OSError, ValueError):
+    STATE_SHAPES = {}
+
+
 def state_category_finder(request):
     """Public, no login -- new card-grid landing page for "State Govt
     Scheme" (state-schemes-viewer/), same treatment as
@@ -498,7 +507,11 @@ def state_category_finder(request):
         # directly here.
         t = None if lang == "en" else s._translation(lang)
         s.display_state = (t.state_name if t and t.state_name else s.state)
+        s.shape = STATE_SHAPES.get(str(s.id))  # state outline for the card picture (user 12-11)
+    words = {"en": {"schemes": "schemes", "scheme": "scheme", "explore": "Explore", "foot": "Sahyog Setu · State Govt Schemes"},
+             "hi": {"schemes": "योजनाएँ", "scheme": "योजना", "explore": "देखें", "foot": "सहयोग सेतु · राज्य सरकार की योजनाएँ"}}
     return render(request, "custom_admin/schemes/state_category_finder.html", {
+        "words": words.get(lang, words["en"]),
         "states": states,
         "languages": languages,
         "lang": lang,
