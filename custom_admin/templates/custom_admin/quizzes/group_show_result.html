@@ -41,7 +41,7 @@
 <body>
 <header>
   <b>Sahyog Setu · Group Quiz Show</b>
-  <nav><button type="button" onclick="window.print()">Print</button><a href="{% url 'group_show_home' %}">All shows</a></nav>
+  <nav>{% if show.finished_at and pic.top %}<button type="button" id="gsPic">Winners picture</button>{% endif %}<button type="button" onclick="window.print()">Print</button><a href="{% url 'group_show_home' %}">All shows</a></nav>
 </header>
 <main>
   <h1>{{ show.title|default:show.quiz.title }}</h1>
@@ -68,5 +68,44 @@
   </table>
   <p class="note">Each certificate is issued in the group's name and can be checked at sahyogsetu.in/certificate/verify/ with its number. The first download of a certificate takes a few seconds.</p>
 </main>
+{{ pic|json_script:"gs-pic" }}
+<script>
+/* 2026-12-11 winners picture: 1080x1350, drawn in the browser, shared or downloaded (no server work) */
+(function(){
+  var b=document.getElementById('gsPic'); if(!b) return;
+  var D=JSON.parse(document.getElementById('gs-pic').textContent);
+  function wrap(x,t,cx,y,w,lh,max){var ws=String(t).split(' '),l='',out=[];ws.forEach(function(s){var n=l?l+' '+s:s;if(x.measureText(n).width>w&&l){out.push(l);l=s;}else l=n;});if(l)out.push(l);out=out.slice(0,max);out.forEach(function(s,k){x.fillText(s,cx,y+k*lh);});return y+out.length*lh;}
+  function draw(){
+    var W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+    var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1d3227');g.addColorStop(1,'#0f1d16');x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.fillStyle='#c9a227';x.fillRect(0,0,W,16);x.fillRect(0,H-16,W,16);x.textAlign='center';
+    x.fillStyle='#ffd75e';x.font='600 46px Georgia, serif';x.fillText('Sahyog Setu',W/2,105);
+    x.fillStyle='#adc2b1';x.font='600 32px sans-serif';x.fillText('Group Quiz Show · Winners',W/2,160);
+    x.fillStyle='#f4efe1';x.font='700 54px sans-serif';var y=wrap(x,D.title,W/2,255,940,64,2);
+    x.fillStyle='#adc2b1';x.font='500 30px sans-serif';x.fillText([D.place,D.date,D.n+' groups'].filter(Boolean).join('  ·  '),W/2,y+20);
+    var medal=['#ffd75e','#d9dde3','#d49a63'],top=y+90;
+    D.top.forEach(function(r,i){
+      var yy=top+i*230,h=200;x.fillStyle=i===0?'rgba(255,215,94,.16)':'rgba(255,255,255,.06)';
+      x.beginPath();x.roundRect?x.roundRect(90,yy,W-180,h,24):x.rect(90,yy,W-180,h);x.fill();
+      x.lineWidth=i===0?5:2;x.strokeStyle=medal[r.rank-1]||'#adc2b1';x.stroke();
+      x.beginPath();x.arc(190,yy+h/2,58,0,Math.PI*2);x.fillStyle=medal[r.rank-1]||'#adc2b1';x.fill();
+      x.fillStyle='#1d3227';x.font='800 60px sans-serif';x.fillText(String(r.rank),190,yy+h/2+21);
+      x.textAlign='left';x.fillStyle='#f4efe1';x.font='700 46px sans-serif';wrap(x,r.name,280,yy+88,700,52,2);
+      x.fillStyle='#ffd75e';x.font='600 34px sans-serif';x.fillText(r.score+' points',280,yy+h-34);x.textAlign='center';
+    });
+    x.fillStyle='#f4efe1';x.font='600 34px sans-serif';x.fillText('Play this quiz too:',W/2,H-110);
+    x.fillStyle='#ffd75e';x.font='700 36px sans-serif';x.fillText(D.url,W/2,H-60);
+    return c;
+  }
+  b.addEventListener('click',function(){
+    draw().toBlob(function(blob){
+      var f=null;try{f=new File([blob],'group-quiz-winners.png',{type:'image/png'});}catch(e){}
+      var text='Winners of the '+D.title+' Group Quiz Show on Sahyog Setu. Play too: https://'+D.url;
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:text}).catch(function(){});return;}
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='group-quiz-winners.png';document.body.appendChild(a);a.click();a.remove();
+    },'image/png');
+  });
+})();
+</script>
 </body>
 </html>

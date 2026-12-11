@@ -570,7 +570,12 @@ def show_result(request, pk):
                      "members": gi.get("members"), "place": ", ".join(x for x in (gi.get("village"), gi.get("district"), gi.get("state")) if x),
                      "trained_on": gi.get("trained_on"), "trained_by": gi.get("trained_by"),
                      **group_stats(show, i), "cert_id": cert_id(show, i)})
-    return render(request, "custom_admin/quizzes/group_show_result.html", {"show": show, "rows": rows})
+    # 2026-12-11 (virality idea 3): data for the client-drawn "winners picture" (group names + points only)
+    pic = {"title": show.title or show.quiz.title, "quiz": show.quiz.title, "place": show.place or "",
+           "date": show.finished_at.strftime("%d %b %Y") if show.finished_at else "", "n": len(show.groups),
+           "top": [{"rank": r["rank"], "name": __import__("quizzes.cert_v2", fromlist=["proper_name"]).proper_name(r["name"]), "score": r["score"]} for r in rows[:3] if r["score"] > 0],
+           "url": "sahyogsetu.in/quiz/" + show.quiz.slug + "/"}
+    return render(request, "custom_admin/quizzes/group_show_result.html", {"show": show, "rows": rows, "pic": pic})
 
 
 # ---------------------------------------------------------------- certificates
