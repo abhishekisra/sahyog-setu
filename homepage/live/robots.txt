@@ -4,3 +4,4 @@ Disallow:
 
 Sitemap: https://sahyogsetu.in/sitemap.xml
 Sitemap: https://sahyogsetu.in/sitemap-schemes.xml
+Sitemap: https://sahyogsetu.in/quiz/sitemap.xml
