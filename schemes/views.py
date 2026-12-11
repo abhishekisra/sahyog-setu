@@ -417,6 +417,22 @@ def admin_scheme_detail(request, id):
     }})
 
 
+CENTRAL_CATEGORY_CARD = {
+    4: {"icon": "sprout", "en": "Farming, crops, irrigation and farmer income", "hi": "खेती, फसल, सिंचाई और किसानों की आय"},
+    10: {"icon": "fish", "en": "Dairy, livestock, poultry and fishing", "hi": "डेयरी, पशुधन, मुर्गी पालन और मछली पालन"},
+    8: {"icon": "hands", "en": "Cooperative societies and group enterprises", "hi": "सहकारी समितियाँ और सामूहिक उद्यम"},
+    6: {"icon": "access", "en": "Support, aids and pensions for persons with disabilities", "hi": "दिव्यांगजनों के लिए सहायता, उपकरण और पेंशन"},
+    5: {"icon": "book", "en": "Scholarships, schooling and higher studies", "hi": "छात्रवृत्ति, स्कूली शिक्षा और उच्च शिक्षा"},
+    7: {"icon": "heart", "en": "Free treatment, health cover and sanitation", "hi": "मुफ़्त इलाज, स्वास्थ्य बीमा और स्वच्छता"},
+    14: {"icon": "shield", "en": "Life and accident cover, old-age pension savings", "hi": "जीवन व दुर्घटना बीमा, बुढ़ापे की पेंशन"},
+    1: {"icon": "briefcase", "en": "Jobs, skill training, loans and self-employment", "hi": "रोज़गार, कौशल प्रशिक्षण, ऋण और स्वरोज़गार"},
+    2: {"icon": "elder", "en": "Pension, health and care for older people", "hi": "बुज़ुर्गों के लिए पेंशन, स्वास्थ्य और देखभाल"},
+    9: {"icon": "tree", "en": "Education, livelihood and rights of tribal families", "hi": "आदिवासी परिवारों की शिक्षा, आजीविका और अधिकार"},
+    3: {"icon": "family", "en": "Women, mothers, girls and child nutrition", "hi": "महिलाएँ, माताएँ, बेटियाँ और बच्चों का पोषण"},
+    11: {"icon": "trophy", "en": "Youth programmes, sports and fitness", "hi": "युवा कार्यक्रम, खेल और फ़िटनेस"},
+}
+
+
 def central_category_finder(request):
     """Public, no login -- replaces the old SPA's Central Govt Schemes
     category-grid landing page (/schemes-and-services/central), which used
@@ -435,6 +451,14 @@ def central_category_finder(request):
     for c in categories:
         c.scheme_count = counts.get(c.id, 0)
         c.display_title = c.field_for('title', lang)
+        # 2026-12-11 (user: "central scheme ke card accha karo"): compact cards -- icon + one line
+        # saying what is inside; English names in Title Case instead of ALL CAPS
+        if c.display_title == c.title:
+            c.display_title = c.title.title()
+        meta = CENTRAL_CATEGORY_CARD.get(c.id, {})
+        c.icon = meta.get('icon', 'doc')
+        c.desc = meta.get('hi' if lang == 'hi' else 'en', '')
+    categories.sort(key=lambda c: -c.scheme_count)
     return render(request, "custom_admin/schemes/central_category_finder.html", {
         "categories": categories,
         "languages": languages,
