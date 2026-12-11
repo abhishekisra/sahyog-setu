@@ -1042,6 +1042,41 @@ QUIZ_UI_BNOR = {
 for _k, (_bn, _or) in QUIZ_UI_BNOR.items():
     QUIZ_UI_STRINGS[_k].update(bn=_bn, **{"or": _or})
 
+# 2026-12-11 (virality idea 1 "challenge a friend"): WhatsApp message + landing banner, in the player's language.
+QUIZ_UI_STRINGS.update({
+    "challenge_text": {
+        "en": "I scored {p}% in the \"{q}\" quiz on Sahyog Setu. Can you beat my score?",
+        "hi": "मैंने सहयोग सेतु पर \"{q}\" क्विज़ में {p}% अंक पाए। क्या आप मुझसे ज़्यादा ला सकते हैं?",
+        "ta": "சஹயோக் சேதுவில் \"{q}\" வினாடி வினாவில் நான் {p}% பெற்றேன். என்னை விட அதிகம் பெற முடியுமா?",
+        "te": "సహయోగ్ సేతులో \"{q}\" క్విజ్‌లో నాకు {p}% వచ్చింది. నాకంటే ఎక్కువ తెచ్చుకోగలరా?",
+        "gu": "મેં સહયોગ સેતુ પર \"{q}\" ક્વિઝમાં {p}% મેળવ્યા. શું તમે મારાથી વધુ લાવી શકો?",
+        "mr": "मी सहयोग सेतूवर \"{q}\" क्विझमध्ये {p}% मिळवले. तुम्ही माझ्यापेक्षा जास्त मिळवू शकता का?",
+        "bn": "আমি সহযোগ সেতুতে \"{q}\" কুইজে {p}% পেয়েছি। আপনি কি আমার চেয়ে বেশি পেতে পারবেন?",
+        "or": "ମୁଁ ସହଯୋଗ ସେତୁରେ \"{q}\" କୁଇଜରେ {p}% ପାଇଛି। ଆପଣ ମୋଠାରୁ ଅଧିକ ପାଇପାରିବେ କି?",
+    },
+    "challenge_banner": {
+        "en": "Your friend scored {p}% in this quiz. Can you beat it?",
+        "hi": "आपके दोस्त ने इस क्विज़ में {p}% अंक पाए हैं। क्या आप उससे ज़्यादा ला सकते हैं?",
+        "ta": "உங்கள் நண்பர் இந்த வினாடி வினாவில் {p}% பெற்றார். அதை விட அதிகம் பெற முடியுமா?",
+        "te": "మీ స్నేహితుడికి ఈ క్విజ్‌లో {p}% వచ్చింది. దాన్ని మించగలరా?",
+        "gu": "તમારા મિત્રએ આ ક્વિઝમાં {p}% મેળવ્યા છે. શું તમે તેનાથી વધુ લાવી શકો?",
+        "mr": "तुमच्या मित्राने या क्विझमध्ये {p}% मिळवले. तुम्ही त्यापेक्षा जास्त मिळवू शकता का?",
+        "bn": "আপনার বন্ধু এই কুইজে {p}% পেয়েছেন। আপনি কি তার চেয়ে বেশি পেতে পারবেন?",
+        "or": "ଆପଣଙ୍କ ବନ୍ଧୁ ଏହି କୁଇଜରେ {p}% ପାଇଛନ୍ତି। ଆପଣ ତାଠାରୁ ଅଧିକ ପାଇପାରିବେ କି?",
+    },
+    "challenge_btn": {"en": "Challenge a friend", "hi": "दोस्त को चुनौती दें", "ta": "நண்பருக்கு சவால் விடுங்கள்", "te": "స్నేహితుడికి సవాలు చేయండి",
+                      "gu": "મિત્રને પડકાર આપો", "mr": "मित्राला आव्हान द्या", "bn": "বন্ধুকে চ্যালেঞ্জ করুন", "or": "ବନ୍ଧୁଙ୍କୁ ଚ୍ୟାଲେଞ୍ଜ କରନ୍ତୁ"},
+})
+
+
+def clean_beat(raw):
+    """?beat= on a shared link: a whole percentage 1-100, anything else ignored (it is shown back on the page)."""
+    try:
+        n = int(str(raw or "").strip())
+    except ValueError:
+        return None
+    return n if 1 <= n <= 100 else None
+
 
 def quiz_ui_strings(lang):
     """Flat {key: text} for this one language, falling back to English for
@@ -1436,6 +1471,8 @@ class QuizLandingView(View):
             "champ": __import__("quizzes.champion", fromlist=["strings"]).strings(lang),
             "round_mix": round_mix(quiz, lang),
             "fifty_note": "" if is_pretest else quiz_ui_strings(lang)["fifty_once"],
+            "beat_text": (quiz_ui_strings(lang)["challenge_banner"].replace("{p}", str(clean_beat(request.GET.get("beat"))))
+                          if clean_beat(request.GET.get("beat")) and not is_pretest else ""),
             "focus_opts": focus_options(quiz, lang) if question_count > SHORT_QUIZ_QUESTIONS else [],
         })
 
@@ -2220,11 +2257,12 @@ class QuizResultView(View):
         lang = attempt.language
         quiz_title = attempt.quiz.title_for(lang)
 
-        whatsapp_text = (
-            f"I completed the \"{quiz_title}\" quiz on Sahyog Setu "
-            f"with {round(attempt.percentage)}%\n"
-            f"You try it too: {share_url}?src=whatsapp"
-        )
+        # 2026-12-11 "challenge a friend": in the attempt's language, link carries the score (?beat=) so the
+        # friend's landing page shows "Your friend scored N%. Can you beat it?" -- only the number, no name.
+        _pct = round(attempt.percentage or 0)
+        _beat = f"&beat={_pct}" if _pct >= 1 else ""
+        whatsapp_text = (quiz_ui_strings(lang)["challenge_text"].replace("{p}", str(_pct)).replace("{q}", quiz_title)
+                         + f"\n{share_url}?src=whatsapp{_beat}")
 
         next_quizzes = next_quizzes_for(request, attempt, lang)
 
@@ -2257,6 +2295,7 @@ class QuizResultView(View):
             "is_short": attempt.kind == QuizAttempt.KIND_SHORT,
             "practice": practice,
             "practice_strings": quiz_ui_strings(lang),
+            "challenge_btn": quiz_ui_strings(lang)["challenge_btn"],
             "share_card": {
                 "title": quiz_title, "pct": round(attempt.percentage or 0), "passed": bool(attempt.passed),
                 "url": re.sub(r"^https?://", "", share_url), "color": (attempt.quiz.programme_info or {}).get("color") or "#ffd75e",

@@ -59,6 +59,7 @@
         </div>
         {% endif %}
 
+        {% if beat_text %}<p class="sq-beat" role="note"><svg class="sq-ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>{{ beat_text }}</span></p>{% endif %}
         <h1 class="sq-land-title">{{ quiz_title }}</h1>
         {% if quiz_description %}
         <div class="sq-land-desc" id="sqLandDesc">{{ quiz_description|sanitize_html }}</div>
@@ -548,6 +549,9 @@
     .sq-moreways summary{ min-height:44px; display:flex; align-items:center; }
     .sq-moreways a{ display:inline-flex; align-items:center; min-height:44px; }
   }
+  /* 2026-12-11 challenge-a-friend banner (?beat=N) */
+  .sq-beat{display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:rgba(255,215,94,.14);border:1px solid rgba(255,215,94,.45);color:#ffd75e;font-weight:700;line-height:1.4;}
+  .sq-beat svg{flex:0 0 auto;}
 </style>
 <script>
   // 2026-12-10: the quiz language is chosen ONCE (sq_lang, 1 year) and used by every quiz, form and certificate
