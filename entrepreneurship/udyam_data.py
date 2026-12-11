@@ -383,4 +383,11 @@ BUSINESSES = [
     },
 ]
 
+# 2026-12-11: 12 more businesses without a PDF (example figures are estimates)
+from .udyam_data_more import MORE as _MORE  # noqa: E402
+for _b in _MORE:
+    _b.setdefault("pdf_id", None)
+    _b["estimate"] = True
+BUSINESSES += _MORE
+
 BY_SLUG = {b["slug"]: b for b in BUSINESSES}

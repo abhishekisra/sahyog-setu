@@ -2,7 +2,7 @@
 
 Pages under /entrepreneurship-viewer/ (nginx already sends that prefix to Django):
   start/                         the A to Z path (hub)
-  business-guides/               18 business guides
+  business-guides/               30 business guides
   business-guides/<slug>/        one guide
   project-report/ , <slug>/      fillable bank-style project report (runs in the browser, nothing is sent or stored on the server)
   check-eligibility/             which loans and schemes fit (answers in the URL only; nothing stored)
@@ -92,8 +92,8 @@ def _ctx(request, lang, path, title, desc, crumbs, extra_ld=None):
 # ------------------------------------------------------------------ hub
 STEPS = [
     ("idea", "business-guides/", ("Choose a business", "व्यवसाय चुनें"),
-     ("18 tested small business ideas with skills, machines, raw material and where to sell.",
-      "कौशल, मशीन, कच्चा माल और बिक्री की जगह के साथ 18 परखे हुए छोटे व्यवसाय।")),
+     ("30 small business ideas with skills, machines, raw material and where to sell.",
+      "कौशल, मशीन, कच्चा माल और बिक्री की जगह के साथ 30 छोटे व्यवसाय।")),
     ("learn", "udyami-ready/", ("Learn the skills", "कौशल सीखें"),
      ("Pass four free quizzes on business planning, pricing, branding and bookkeeping and get the Udyami Ready certificate.",
       "व्यवसाय योजना, मूल्य निर्धारण, ब्रांडिंग और हिसाब-किताब की चार मुफ़्त क्विज़ पास करें और उद्यमी रेडी प्रमाण पत्र पाएँ।")),
@@ -169,7 +169,7 @@ def guides(request):
                   "url": f"{ROOT}business-guides/{b['slug']}/" + _q(lang)} for b in BUSINESSES if b["cat"] == key]
         if items:
             cats.append({"name": names[hi], "items": items})
-    title = "छोटे व्यवसाय गाइड: 18 व्यवसाय, लागत, मशीन और प्रोजेक्ट रिपोर्ट" if hi else "Small Business Guides: 18 Ideas with Cost, Machines and Project Report"
+    title = "छोटे व्यवसाय गाइड: 30 व्यवसाय, लागत, मशीन और प्रोजेक्ट रिपोर्ट" if hi else "Small Business Guides: 30 Ideas with Cost, Machines and Project Report"
     desc = ("पापड़, अचार, मसाले, टिफ़िन, बकरी पालन, मोमबत्ती, सेनेटरी नैपकिन और अन्य छोटे व्यवसायों की पूरी गाइड और भरने योग्य प्रोजेक्ट रिपोर्ट।" if hi else
             "Complete guides for papad, pickle, spices, tiffin, goat farming, candles, sanitary napkins and more small businesses, each with a fillable project report.")
     ctx = _ctx(request, lang, ROOT + "business-guides/", title, desc, [(L[lang]["guides"], ROOT + "business-guides/")],
@@ -190,7 +190,7 @@ def guide(request, slug):
     schemes = [{"title": names[i], "url": SCHEME_URL.format(i)} for i in b["schemes"] if i in names]
     pdf = ""
     try:
-        row = _m("Business_Plans").objects.filter(status=1, id=b["pdf_id"]).first()
+        row = _m("Business_Plans").objects.filter(status=1, id=b["pdf_id"]).first() if b.get("pdf_id") else None
         pdf = row.pdf.url if row and row.pdf else ""
     except Exception:
         pass
@@ -220,6 +220,8 @@ PROD_HI = {"Papad packet (20 pcs)": ("पापड़ पैकेट (20 पी
            "Fish feed": ("मछली दाना", "किलो"), "Compost (packed)": ("कम्पोस्ट (पैक)", "किलो"), "Vermicompost (packed)": ("वर्मीकम्पोस्ट (पैक)", "किलो"),
            "Candles": ("मोमबत्तियाँ", "किलो"), "Jewellery piece": ("आभूषण", "पीस"), "Napkin packet (10 pads)": ("नैपकिन पैकेट (10 पैड)", "पैकेट"),
            "Garment stitched": ("सिला गया कपड़ा", "कपड़ा")}
+from .udyam_data_more import PROD_HI_MORE  # noqa: E402
+PROD_HI.update(PROD_HI_MORE)
 
 BLANK = {"pm": 0, "furn": 0, "wc": 0, "products": [["", "", 0, 0, 5]], "util": [50, 55, 60, 65, 70],
          "cons": 45, "power": 8, "other": 5, "sal": 0, "sa": 5, "emp": 1}
