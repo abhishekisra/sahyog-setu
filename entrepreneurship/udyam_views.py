@@ -58,14 +58,14 @@ def _quizzes(slugs, lang):
 
 
 L = {
-    "en": {"home": "Home", "ent": "Entrepreneurship", "lang": "हिन्दी में पढ़ें", "start": "A to Z Path",
+    "en": {"home": "Home", "ent": "Entrepreneurship", "lang": "हिन्दी में पढ़ें", "start": "Udyam Yatra",
            "guides": "Business Guides", "report": "Project Report", "elig": "Check Eligibility", "shg": "SHG Legal Guide", "sellg": "Selling Guide",
            "skills": "Skills you need", "raw": "Raw material", "machines": "Machines and equipment", "sell": "Where to sell",
            "tips": "Good to know", "regs": "Registrations", "schemes": "Loans and schemes that may help",
            "quizzes": "Learn with free quizzes", "make_plan": "Make your project report", "pdf": "Sample report (PDF)",
            "cost": "Example project cost", "lakh": "lakh", "open": "Open", "all_guides": "All business guides",
            "disclaimer": "Figures are examples from Sahyog Setu's sample report. Prices and costs differ by place; use your own numbers."},
-    "hi": {"home": "होम", "ent": "उद्यमिता", "lang": "Read in English", "start": "A से Z रास्ता",
+    "hi": {"home": "होम", "ent": "उद्यमिता", "lang": "Read in English", "start": "उद्यम यात्रा",
            "guides": "व्यवसाय गाइड", "report": "प्रोजेक्ट रिपोर्ट", "elig": "पात्रता जाँचें", "shg": "SHG क़ानूनी गाइड", "sellg": "बिक्री गाइड",
            "skills": "ज़रूरी कौशल", "raw": "कच्चा माल", "machines": "मशीनें और उपकरण", "sell": "कहाँ बेचें",
            "tips": "ध्यान रखें", "regs": "पंजीकरण", "schemes": "मदद कर सकने वाले ऋण और योजनाएँ",
@@ -130,7 +130,7 @@ def _stepbar(lang, cur):
     return {"pos": pos, "items": items, "cur": idx is not None, "n": (idx + 1) if idx is not None else 0, "total": len(items),
             "prev": items[idx - 1] if idx else None, "next": items[idx + 1] if idx is not None and idx + 1 < len(items) else None,
             "label": ("चरण" if hi else "Step"), "of": ("में से" if hi else "of"), "prev_l": ("पिछला" if hi else "Previous"),
-            "next_l": ("अगला" if hi else "Next"), "all": ("A से Z रास्ता" if hi else "A to Z path"), "all_url": ROOT + "start/" + _q(lang)}
+            "next_l": ("अगला" if hi else "Next"), "all": ("उद्यम यात्रा" if hi else "Udyam Yatra"), "all_url": ROOT + "start/" + _q(lang)}
 
 
 def hub(request):
@@ -140,7 +140,7 @@ def hub(request):
     for i, (key, href, title, text) in enumerate(STEPS, start=1):
         url = (href if href.startswith("/") else ROOT + href)
         steps.append({"n": i, "key": key, "title": title[hi], "text": text[hi], "url": url + _q(lang), "icon": STEP_ICON.get(key, "check")})
-    title = ("उद्यमिता और आजीविका: A से Z रास्ता" if hi else "Entrepreneurship and Livelihood: A to Z Path")
+    title = ("उद्यम यात्रा: अपने व्यवसाय के 8 कदम" if hi else "Udyam Yatra: 8 Steps to Your Own Business")
     desc = ("व्यवसाय चुनने से लेकर प्रोजेक्ट रिपोर्ट, ऋण, पंजीकरण, बिक्री और बढ़ने तक, छोटे उद्यमियों और SHG के लिए पूरा मुफ़्त रास्ता।" if hi else
             "A free, complete path for small entrepreneurs and SHGs: choose a business, make a project report, find loans, register, sell and grow.")
     ctx = _ctx(request, lang, ROOT + "start/", title, desc, [(L[lang]["start"], ROOT + "start/")],

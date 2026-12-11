@@ -192,7 +192,7 @@ TOPICS = {
         "portals": [14, 16],
         "documents": [7, 11],
         "schemes": {"business_related": 1},
-        "more": [("A to Z Path", "A से Z रास्ता", "/entrepreneurship-viewer/start/"),
+        "more": [("Udyam Yatra: 8 Steps", "उद्यम यात्रा: 8 कदम", "/entrepreneurship-viewer/start/"),
                  ("Business Guides", "व्यवसाय गाइड", "/entrepreneurship-viewer/business-guides/"),
                  ("Project Report", "प्रोजेक्ट रिपोर्ट", "/entrepreneurship-viewer/project-report/"),
                  ("Check Loan Eligibility", "ऋण पात्रता जाँचें", "/entrepreneurship-viewer/check-eligibility/"),
