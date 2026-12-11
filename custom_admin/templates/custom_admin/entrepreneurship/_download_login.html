@@ -1,0 +1,10 @@
+{# 2026-12-11 (CEO): registration required before any download. Included at the end of the public entrepreneurship pages. #}
+{% if not request.user.is_authenticated %}{# 2026-12-11 (CEO): registration required before any download -- print / Save as PDF too #}
+<style>@media print{body>*{display:none !important;}body::before{visibility:visible !important;display:block;content:"{% if lang == 'hi' %}डाउनलोड या प्रिंट के लिए sahyogsetu.in पर मुफ़्त पंजीकरण करें।{% else %}Register free on sahyogsetu.in to download or print this page.{% endif %}";font:700 20pt sans-serif;padding:40pt;color:#000;}}</style>
+<script>(function(){var L='/accounts/login/?why=download&next=';
+window.print=function(){location.href=L+encodeURIComponent(location.pathname+location.search);};
+var D=/^\/media\/.+\.(pdf|docx?|xlsx?|pptx?)$/i, wo=window.open;
+window.open=function(u){try{var x=new URL(u,location.href);if(x.origin===location.origin&&D.test(x.pathname)){location.href=L+encodeURIComponent(x.pathname);return null;}}catch(e){}return wo.apply(window,arguments);};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.href,location.href);
+if(u.origin===location.origin&&/^\/media\/.+\.(pdf|docx?|xlsx?|pptx?)$/i.test(u.pathname)){e.preventDefault();location.href=L+encodeURIComponent(u.pathname);}},true);})();</script>
+{% endif %}

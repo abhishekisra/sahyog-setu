@@ -529,6 +529,31 @@
 </style>
 <script id="ssq-link-names">/* links without text get a name for screen readers (2026-11-26) */
 setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),function(a){if(!a.textContent.trim()&&!a.getAttribute('aria-label')&&!a.querySelector('img[alt]:not([alt=""]):not([alt="img"])')){var h=a.getAttribute('href')||'';a.setAttribute('aria-label',/scheme-viewer/.test(h)?'All schemes':/portal/.test(h)?'Important portals':'Open');}});},2000);</script>
+<script id="ss-route-seo">/* 2026-12-11 SEO: the SPA serves /eligibility and /schemes/map from this same file, so they
+   carried the homepage's title, description and canonical (Google saw them as copies of the homepage). */
+(function(){
+  var M = {
+    '/eligibility': ['Check Your Eligibility for Government Schemes — Sahyog Setu',
+      'Answer a few questions about your age, income, category and family to see the central and state government schemes you may qualify for. Free, no login needed.'],
+    '/schemes/map': ['State Government Schemes on the India Map — Sahyog Setu',
+      'Pick your state on the map of India to see its government welfare schemes, who can apply and how to apply.']
+  };
+  var p = location.pathname.replace(/\/+$/, '') || '/', m = M[p];
+  if (!m) return;
+  function set(){
+    document.title = m[0];
+    var q = function(sel){ return document.querySelector(sel); };
+    var d = q('meta[name="description"]'); if (d) d.setAttribute('content', m[1]);
+    var ot = q('meta[property="og:title"]'); if (ot) ot.setAttribute('content', m[0]);
+    var od = q('meta[property="og:description"]'); if (od) od.setAttribute('content', m[1]);
+    var ou = q('meta[property="og:url"]'); if (ou) ou.setAttribute('content', 'https://sahyogsetu.in' + p);
+    var c = q('link[rel="canonical"]'); if (c) c.setAttribute('href', 'https://sahyogsetu.in' + p);
+  }
+  set();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', set);
+  window.addEventListener('load', function(){ setTimeout(set, 0); });
+})();
+</script>
 </head>
 
 <body oncopy="return!1" oncut="return!1"><noscript>You need to enable JavaScript to run this app.</noscript>
@@ -703,7 +728,25 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),func
     <script defer src="/assets/js/custom-progress-bar.js"></script>
     <script defer src="/assets/js/custom-scroll-count.js"></script>
     <script defer src="/assets/js/video.js"></script>
-    <script defer="defer" src="/static/js/main.8fca9b23.p1.js?v=20261126b"></script>
+    <script id="ss-dl-login">/* 2026-12-11 (CEO): registration required before any download. nginx already
+   sends logged-out visitors from /media/*.pdf to the login page; this stops the React "Download"
+   buttons (FileSaver XHR) from saving that login page as a .pdf, and opens login in the same tab. */
+(function(){
+  var RX=/\/media\/[^?#]+\.(pdf|docx?|xlsx?|pptx?)(?:[?#]|$)/i, P=null;
+  function ok(){ if(!P){ P=fetch('/accounts/status/',{credentials:'same-origin'}).then(function(r){return r.ok?r.json():{};})
+      .then(function(j){return !!j.authenticated;}).catch(function(){return false;}); } return P; }
+  function login(u){ var n=u||(location.pathname+location.search);
+    try{ var x=new URL(u,location.href); if(x.origin===location.origin) n=x.pathname; else n=location.pathname; }catch(e){}
+    location.href='/accounts/login/?why=download&next='+encodeURIComponent(n); }
+  var O=XMLHttpRequest.prototype.open, S=XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open=function(m,u){ this.__ssDl=RX.test(String(u))?String(u):null; return O.apply(this,arguments); };
+  XMLHttpRequest.prototype.send=function(b){ var x=this; if(!x.__ssDl) return S.apply(x,arguments);
+    ok().then(function(y){ if(y) S.call(x,b); else { try{x.abort();}catch(e){} login(x.__ssDl); } }); };
+  var A=null; ok().then(function(y){A=y;});
+  document.addEventListener('click',function(e){ if(A===true) return; var a=e.target.closest&&e.target.closest('a[href]');
+    if(a&&RX.test(a.href)){ e.preventDefault(); e.stopPropagation(); ok().then(function(y){ if(y) window.open(a.href,a.target||'_self'); else login(a.href); }); } },true);
+})();</script>
+<script defer="defer" src="/static/js/main.8fca9b23.p1.js?v=20261126b"></script>
     <script type="text/javascript"></script>
 
     <!-- Sahyog Setu FAQ chatbot widget -- pure vanilla HTML/CSS/JS, no external

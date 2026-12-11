@@ -103,7 +103,10 @@ class SignupView(View):
 class LoginView(View):
 
     def get(self, request):
-        return render(request, 'custom_admin/accounts/login.html', {'next': _safe_next(request, request.GET.get('next')) if request.GET.get('next') else ''})
+        nxt = _safe_next(request, request.GET.get('next')) if request.GET.get('next') else ''
+        # 2026-12-11: downloads need an account -- say why the visitor landed here
+        why = request.GET.get('why') == 'download' or nxt.lower().split('?')[0].endswith(('.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx'))
+        return render(request, 'custom_admin/accounts/login.html', {'next': nxt, 'why_download': why})
 
     def post(self, request):
         mobile = request.POST.get('mobile', '').strip()
@@ -400,3 +403,12 @@ def districts_for_state(request):
     rows.sort(key=lambda r: r['name'])
     return JsonResponse({"districts": rows})
 
+
+
+def download_check(request):
+    """2026-12-11 (CEO: registration required before ANY download). nginx
+    auth_request sub-request for /media/*.pdf|doc|xls|ppt: 204 = logged in,
+    serve the file; 401 = nginx sends the visitor to /accounts/login/?why=download.
+    Only reachable from nginx (location = ... internal)."""
+    from django.http import HttpResponse
+    return HttpResponse(status=204 if request.user.is_authenticated else 401)

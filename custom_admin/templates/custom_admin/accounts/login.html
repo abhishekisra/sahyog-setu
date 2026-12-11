@@ -23,6 +23,9 @@
         <div class="sq-eyebrow">Welcome Back</div>
         <h1 class="sq-auth-title">Login to Your Account</h1>
 
+        {% if why_download %}
+        <div class="sq-alert" style="background:#FFF6D6;border-color:#E0B400;color:#3A2E00"><b>Register to download.</b> Downloads on Sahyog Setu need a free account. New here? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a> (1 minute), or log in below.<br><span lang="hi">डाउनलोड के लिए पंजीकरण ज़रूरी है। मुफ़्त खाता बनाएँ या लॉग इन करें।</span></div>
+        {% endif %}
         {% if error %}
         <div class="sq-alert">{{ error }}</div>
         {% endif %}
@@ -45,7 +48,7 @@
           <button type="submit" class="sq-btn sq-btn-block">Login →</button>
         </form>
 
-        <p class="sq-switch">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+        <p class="sq-switch">New here? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
       </div>
     </section>
   </main>
