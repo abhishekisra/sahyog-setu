@@ -155,6 +155,12 @@ T = {
     "tc3": ("Selling and operations", "बिक्री और संचालन", "विक्री व कामकाज"), "tc4": ("Money plan", "पैसे की योजना", "आर्थिक आराखडा"),
     "tc5": ("Risks and goals", "जोखिम और लक्ष्य", "जोखीम व ध्येय"), "tcomment": ("Trainer's comments", "प्रशिक्षक की टिप्पणी", "प्रशिक्षकाचा अभिप्राय"),
     "tsign": ("Trainer's signature", "प्रशिक्षक के हस्ताक्षर", "प्रशिक्षकाची सही"),
+    "gate_t": ("First read the business plan guide", "पहले व्यवसाय योजना गाइड पढ़ें", "आधी व्यवसाय आराखडा मार्गदर्शिका वाचा"),
+    "gate_p": ("It takes about 10 minutes: the 7 steps, market research, break-even with examples and the common mistakes. Your plan will be much better after it.",
+               "लगभग 10 मिनट लगेंगे: 7 चरण, बाज़ार शोध, उदाहरण के साथ ब्रेक-ईवन और आम गलतियाँ। इसके बाद आपकी योजना बहुत बेहतर बनेगी।",
+               "सुमारे 10 मिनिटे लागतील: 7 टप्पे, बाजार संशोधन, उदाहरणांसह ना नफा ना तोटा आणि नेहमीच्या चुका. त्यानंतर तुमचा आराखडा खूप चांगला होईल."),
+    "gate_btn": ("Read the guide", "गाइड पढ़ें", "मार्गदर्शिका वाचा"),
+    "reread": ("Business plan guide", "व्यवसाय योजना गाइड", "व्यवसाय आराखडा मार्गदर्शिका"),
     "lang_en": ("English", "English", "English"), "lang_hi": ("हिन्दी", "हिन्दी", "हिन्दी"), "lang_mr": ("मराठी", "मराठी", "मराठी"),
 }
 
@@ -250,8 +256,31 @@ def business_plan(request, slug=None):
         "sample": json.dumps(SAMPLE[lang], ensure_ascii=False),
         "guides_url": ROOT + "business-guides/" + ("?lang=hi" if base_lang == "hi" else ""),
         "pdfs_url": "/entrepreneurship/business-plans-viewer/",
+        "guide_url": ROOT + "business-plan-guide/" + q + ((("&" if q else "?") + "b=" + slug) if slug else ""),
         "report_url": ROOT + "project-report/" + (f"{slug}/" if slug else "") + ("?lang=hi" if base_lang == "hi" else ""),
         "rows_survey": range(1, 11), "rows_sched": range(1, 5), "rows_risk": range(1, 4),
         "periods": [tx["p1"], tx["p2"], tx["p3"], tx["p4"], tx["p5"]],
     })
     return render(request, "custom_admin/entrepreneurship/udyam/business_plan.html", ctx)
+
+
+def business_plan_guide(request):
+    """Must be read before the form (the form stays locked until "I have read the guide" sets ss_bp_guide_read)."""
+    from .bplan_guide import G, UI
+    from .udyam_views import ROOT, _ctx, _stepbar
+    lang = _lang(request)
+    i = LANGS.index(lang)
+    ui = {k: v[i] for k, v in UI.items()}
+    base_lang = "hi" if lang == "mr" else lang
+    nxt = (request.GET.get("b") or "").strip()
+    nxt = nxt if nxt in BY_SLUG else ""
+    q = "" if lang == "en" else f"?lang={lang}"
+    path = ROOT + "business-plan-guide/"
+    secs = [{"id": sid, "title": d[lang][0], "intro": d[lang][1], "points": d[lang][2], "table": (t[lang] if t else None)} for sid, d, t in G]
+    faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": s["title"], "acceptedAnswer": {"@type": "Answer",
+            "text": " ".join([s["intro"]] + s["points"]).strip()}} for s in secs if s["intro"] or s["points"]][:8]}
+    ctx = _ctx(request, base_lang, path, ui["title"], ui["desc"], [(T["eyebrow"][i], ROOT + "business-plan/"), (ui["eyebrow"], path)], [faq])
+    ctx.update({"lang": lang, "canonical": "https://sahyogsetu.in" + path + q, "U": ui, "title": ui["title"], "desc": ui["desc"], "secs": secs,
+                "lang_links": [{"code": c, "label": ("English" if c == "en" else T["lang_" + c][1]), "url": path + ("" if c == "en" else f"?lang={c}") + (("&" if c != "en" else "?") + "b=" + nxt if nxt else ""), "on": c == lang} for c in LANGS],
+                "form_url": ROOT + "business-plan/" + (f"{nxt}/" if nxt else "") + q, "sb": _stepbar(base_lang, "plan")})
+    return render(request, "custom_admin/entrepreneurship/udyam/business_plan_guide.html", ctx)

@@ -1,0 +1,40 @@
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% comment %}2026-12-11 guide that must be read before the fillable business plan (entrepreneurship/bplan_guide.py).{% endcomment %}
+{% block style %}
+  .bg-langs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .bg-langs a{padding:5px 12px;border:1px solid var(--border);border-radius:16px;text-decoration:none;color:var(--deep);font-weight:700;font-size:14px;background:var(--card);}
+  .bg-langs a.on{background:var(--deep);color:#fff;border-color:var(--deep);}
+  .bg-toc{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;margin-top:16px;}
+  .bg-toc b{color:var(--deep);} .bg-toc ol{margin:6px 0 0;padding-left:22px;columns:2;column-gap:28px;} .bg-toc li{margin:3px 0;break-inside:avoid;}
+  .bg-toc a{color:var(--deep);text-decoration:none;font-weight:600;}
+  .bg-sec{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-top:16px;scroll-margin-top:90px;}
+  .bg-sec h2{font-size:20px;margin:0 0 6px;} .bg-sec p{margin:0 0 8px;line-height:1.6;}
+  .bg-sec ol,.bg-sec ul{margin:6px 0 0;padding-left:22px;line-height:1.6;} .bg-sec li{margin:3px 0;}
+  .bg-scroll{overflow-x:auto;margin-top:8px;}
+  .bg-t{width:100%;border-collapse:collapse;font-size:14.5px;min-width:480px;}
+  .bg-t th,.bg-t td{border:1px solid var(--border);padding:7px 9px;text-align:left;vertical-align:top;}
+  .bg-t thead th{background:var(--deep);color:#fff;} .bg-t tbody th{background:var(--sunken);color:var(--deep);}
+  .bg-done{margin-top:22px;background:var(--deep);color:#fff;border-radius:14px;padding:18px 20px;text-align:center;}
+  .bg-done .ud-btn{background:var(--gold);color:var(--deep);font-size:17px;}
+  @media (max-width:640px){.bg-toc ol{columns:1;}.bg-sec{padding:14px 12px;}}
+{% endblock %}
+{% block content %}
+<header class="ud-hero">
+  <span class="ud-eyebrow">{{ U.eyebrow }}</span>
+  <h1>{{ title }}</h1>
+  <p>{{ desc }}</p>
+  <nav class="bg-langs" aria-label="Language">{% for l in lang_links %}<a href="{{ l.url }}" hreflang="{{ l.code }}"{% if l.on %} class="on" aria-current="true"{% endif %}>{{ l.label }}</a>{% endfor %}</nav>
+</header>
+<nav class="bg-toc"><b>{{ U.contents }}</b><ol>{% for s in secs %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ol></nav>
+{% for s in secs %}
+<section class="bg-sec" id="{{ s.id }}"><h2>{{ forloop.counter }}. {{ s.title }}</h2>
+  {% if s.intro %}<p>{{ s.intro }}</p>{% endif %}
+  {% if s.points %}{% if s.id == "steps" %}<ol>{% else %}<ul>{% endif %}{% for p in s.points %}<li>{{ p }}</li>{% endfor %}{% if s.id == "steps" %}</ol>{% else %}</ul>{% endif %}{% endif %}
+  {% if s.table %}<div class="bg-scroll"><table class="bg-t"><thead><tr>{% for h in s.table.0 %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>
+    {% for r in s.table|slice:"1:" %}<tr>{% for c in r %}{% if forloop.first %}<th>{{ c }}</th>{% else %}<td>{{ c }}</td>{% endif %}{% endfor %}</tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+</section>
+{% endfor %}
+<div class="bg-done"><a class="ud-btn" id="bgDone" href="{{ form_url }}">{{ U.read_done }} →</a></div>
+<script>document.getElementById("bgDone").addEventListener("click",function(){try{localStorage.setItem("ss_bp_guide_read","1");}catch(e){}});</script>
+{% endblock %}

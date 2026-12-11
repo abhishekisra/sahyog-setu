@@ -15,6 +15,7 @@ urlpatterns = [
     path('entrepreneurship-viewer/selling-guide/', udyam_views.selling, name='udyam_selling'),
     path('entrepreneurship-viewer/calculators/', udyam_views.calculators, name='udyam_calculators'),
     path('entrepreneurship-viewer/udyami-ready/', udyam_views.udyami_ready, name='udyami_ready'),
+    path('entrepreneurship-viewer/business-plan-guide/', bplan.business_plan_guide, name='business_plan_guide'),
     path('entrepreneurship-viewer/business-plan/', bplan.business_plan, name='business_plan_form'),
     path('entrepreneurship-viewer/business-plan/<slug:slug>/', bplan.business_plan, name='business_plan_form_b'),
     path('entrepreneurship-viewer/udyami-ready/certificate.<str:fmt>', udyam_views.udyami_ready_file, name='udyami_ready_file'),

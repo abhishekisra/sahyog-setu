@@ -39,6 +39,10 @@
   .bp-saved{font-size:13px;color:var(--muted);}
   @media (max-width:640px){.bp-swot,.bp-sign{grid-template-columns:1fr;}.bp-sec{padding:14px 12px;}}
   .bp-ptitle{display:none;}
+  .bp-gate{margin-top:16px;background:var(--deep);color:#fff;border-radius:14px;padding:18px 20px;}
+  .bp-gate h2{color:var(--gold);margin:0 0 6px;font-size:20px;} .bp-gate p{margin:0 0 12px;line-height:1.55;}
+  .bp-gate .ud-btn{background:var(--gold);color:var(--deep);}
+  .bp-reread{font-size:14px;}
   @media print{
     @page{size:A4;margin:12mm 11mm;}
     html,body{background:#fff !important;}
@@ -67,7 +71,12 @@
   <nav class="bp-langs" aria-label="Language">{% for l in lang_links %}<a href="{{ l.url }}" hreflang="{{ l.code }}"{% if l.on %} class="on" aria-current="true"{% endif %}>{{ l.label }}</a>{% endfor %}</nav>
 </header>
 
-<div class="bp-look no-print"><b>{{ T.look_first }}</b><a class="ud-chip" href="{{ guides_url }}">{{ T.guides }} →</a><a class="ud-chip" href="{{ pdfs_url }}">{{ T.pdfs }} →</a></div>
+<div class="bp-gate no-print" id="bpGate" hidden>
+  <h2>{{ T.gate_t }}</h2><p>{{ T.gate_p }}</p>
+  <a class="ud-btn" href="{{ guide_url }}">{{ T.gate_btn }} →</a>
+</div>
+<div id="bpMain">
+<div class="bp-look no-print"><a class="ud-chip" href="{{ guide_url }}">{{ T.reread }} →</a><b>{{ T.look_first }}</b><a class="ud-chip" href="{{ guides_url }}">{{ T.guides }} →</a><a class="ud-chip" href="{{ pdfs_url }}">{{ T.pdfs }} →</a></div>
 
 <div class="bp-tools no-print">
   <select id="bpFrom" aria-label="{{ T.start_from }}"><option value="">{{ T.start_from }}</option>{% for x in businesses %}<option value="{{ x.slug }}"{% if x.slug == slug %} selected{% endif %}>{{ x.name }}</option>{% endfor %}</select>
@@ -234,10 +243,14 @@
   <div class="bp-sign"><div>{{ T.tsign }}</div><div>{{ T.date }}</div></div>
 </section>
 </form></div>
+</div>
 
 {{ preset|json_script:"bp-preset" }}{{ presets_all|json_script:"bp-presets" }}{{ sample|json_script:"bp-sample" }}
 <script>
 (function(){
+  /* guide must be read first (set on /business-plan-guide/ "I have read the guide") */
+  var read = false; try { read = localStorage.getItem("ss_bp_guide_read") === "1"; } catch(e){ read = true; }
+  if (!read) { document.getElementById("bpGate").hidden = false; document.getElementById("bpMain").hidden = true; }
   var KEY = "ss_bp_{{ slug|default:'own' }}", TX = {
     confirm: "{{ T.confirm|escapejs }}", ok: "{{ T.f_ok|escapejs }}", short: "{{ T.f_short|escapejs }}", extra: "{{ T.f_extra|escapejs }}",
     line: "{{ T.bep_line|escapejs }}", need: "{{ T.bep_need|escapejs }}", loss: "{{ T.bep_loss|escapejs }}",
