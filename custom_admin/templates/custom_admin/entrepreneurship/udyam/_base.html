@@ -1,0 +1,68 @@
+{% extends 'custom_admin/public_base.html' %}
+{% comment %}2026-12-11 Entrepreneurship A to Z pages (entrepreneurship/udyam_views.py). Same paper/brand look as the topic pages.{% endcomment %}
+{% block title %}{{ title }} | Sahyog Setu{% endblock %}
+{% block html_lang %}{{ lang }}{% endblock %}
+{% block canonical %}<link rel="canonical" href="{{ canonical }}">
+<link rel="alternate" hreflang="en" href="{{ alt_en }}">
+<link rel="alternate" hreflang="hi" href="{{ alt_hi }}">
+<link rel="alternate" hreflang="x-default" href="{{ alt_en }}">{% endblock %}
+{% block head %}
+<meta name="description" content="{{ desc }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-c89ffb657d.css" rel="stylesheet">
+{% block extra_head %}{% endblock %}
+{% endblock %}
+{% block body %}
+<style>
+  .ud{--deep:#28352A;--gold:#FFD700;--gold-ink:#8A6C09;--paper:#FAF6EC;--card:#fff;--sunken:#EEF1E5;--terra:#B8532F;
+    --text:#26251F;--muted:#6B6A5E;--border:#E3DCC7;background:var(--paper);color:var(--text);
+    font-family:'Mukta',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;overflow-x:hidden;}
+  .ud *{box-sizing:border-box;}
+  .ud h1,.ud h2,.ud h3{font-family:inherit;font-weight:800;margin:0;color:var(--text);}
+  .ud p,.ud li{text-align:left;}
+  .ud-wrap{max-width:1100px;margin:0 auto;padding:0 24px 80px;}
+  .ud-crumbs{max-width:1100px;margin:0 auto;padding:18px 24px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;}
+  .ud-crumbs a{color:var(--muted);font-weight:600;text-decoration:none;}
+  .ud-crumbs a:hover{color:var(--terra);}
+  .ud-hero{padding:22px 0 6px;}
+  .ud-eyebrow{display:inline-block;background:var(--sunken);color:var(--deep);font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:20px;}
+  .ud-hero h1{font-size:34px;line-height:1.22;max-width:800px;margin-top:12px;}
+  .ud-hero p{color:var(--muted);font-size:17px;line-height:1.65;max-width:760px;margin:12px 0 0;}
+  .ud-sec{margin-top:28px;}
+  .ud-sec h2{font-size:21px;margin-bottom:12px;color:var(--deep);}
+  .ud-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 18px;}
+  .ud-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;}
+  .ud-link{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--text);font-weight:600;line-height:1.35;min-width:0;}
+  .ud-link:hover{border-color:var(--deep);}
+  .ud-link span{overflow-wrap:anywhere;}
+  .ud-link b{flex-shrink:0;font-size:13px;color:var(--terra);}
+  .ud-list{margin:0;padding-left:20px;line-height:1.7;}
+  .ud-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:24px;background:var(--deep);color:#fff;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:15px;font-family:inherit;}
+  .ud-btn.alt{background:var(--card);color:var(--deep);border:1px solid var(--border);}
+  .ud-btn.gold{background:var(--gold);color:var(--deep);}
+  .ud-note{font-size:14px;color:var(--muted);line-height:1.6;}
+  .ud-chips{display:flex;flex-wrap:wrap;gap:10px;}
+  .ud-chip{display:inline-block;padding:8px 15px;border-radius:22px;background:var(--card);color:var(--deep);border:1px solid var(--border);text-decoration:none;font-weight:600;font-size:15px;}
+  @media (max-width:640px){
+    .ud-wrap,.ud-crumbs{padding-left:16px;padding-right:16px;}
+    .ud-hero h1{font-size:25px;}
+    .ud-hero p{font-size:15px;}
+  }
+  {% block style %}{% endblock %}
+</style>
+<div class="ud">
+  <nav class="ud-crumbs no-print" aria-label="Breadcrumb">
+    <span><a href="/">{{ L.home }}</a> / <a href="/entrepreneurship-viewer/">{{ L.ent }}</a>{% for c in crumbs %} / {% if forloop.last %}<span>{{ c.name }}</span>{% else %}<a href="{{ c.url }}">{{ c.name }}</a>{% endif %}{% endfor %}</span>
+    <a href="{{ other_lang_url }}" hreflang="{% if lang == 'hi' %}en{% else %}hi{% endif %}">{{ L.lang }}</a>
+  </nav>
+  <div class="ud-wrap">
+    {% block content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

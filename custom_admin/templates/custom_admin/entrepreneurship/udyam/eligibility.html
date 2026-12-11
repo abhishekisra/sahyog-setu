@@ -1,0 +1,52 @@
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% block style %}
+  .ud-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+  .ud-q{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin:0;min-width:0;}
+  .ud-q legend,.ud-q label.t{font-weight:700;font-size:15.5px;margin-bottom:8px;display:block;padding:0;}
+  .ud-opts{display:flex;flex-wrap:wrap;gap:8px;}
+  .ud-opts label{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid var(--border);border-radius:20px;cursor:pointer;font-size:14.5px;background:var(--paper);}
+  .ud-opts input{accent-color:var(--deep);}
+  .ud-opts label:has(input:checked){border-color:var(--deep);background:var(--sunken);font-weight:700;}
+  .ud-q input[type=number],.ud-q select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:16px;font-family:inherit;background:#fff;}
+  .ud-res{display:grid;gap:10px;}
+  .ud-res a{display:block;background:var(--card);border:1px solid var(--border);border-left:5px solid var(--gold);border-radius:12px;padding:13px 16px;text-decoration:none;color:var(--text);}
+  .ud-res a.good{border-left-color:#2f7d4a;}
+  .ud-res b{display:block;font-size:16px;margin-bottom:3px;}
+  .ud-res span{color:var(--muted);font-size:14.5px;line-height:1.5;}
+  .ud-tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:12px;margin-left:6px;vertical-align:middle;background:#fff4c2;color:#6b5300;}
+  .ud-tag.good{background:#e2f2e6;color:#1f5e34;}
+{% endblock %}
+{% block content %}
+<header class="ud-hero">
+  <span class="ud-eyebrow">{{ L.elig }}</span>
+  <h1>{{ title }}</h1>
+  <p>{{ desc }}</p>
+</header>
+{% if asked %}
+<section class="ud-sec" id="results">
+  <h2>{% if lang == 'hi' %}आपके लिए हो सकने वाली योजनाएँ{% else %}Schemes that may fit you{% endif %} ({{ results|length }})</h2>
+  {% if results %}<div class="ud-res">{% for r in results %}
+    <a href="{{ r.url }}" class="{% if r.good %}good{% endif %}"><b>{{ r.title }} <span class="ud-tag {% if r.good %}good{% endif %}">{% if r.good %}{% if lang == 'hi' %}अच्छा मेल{% else %}Good match{% endif %}{% else %}{% if lang == 'hi' %}जाँच करें{% else %}Check details{% endif %}{% endif %}</span></b><span>{{ r.why }}</span></a>{% endfor %}
+  </div>{% else %}<p class="ud-note">{% if lang == 'hi' %}आपके जवाबों से कोई केंद्रीय योजना साफ़ मेल नहीं खाती। नीचे राज्य की योजनाएँ देखें या अपनी बैंक शाखा से बात करें।{% else %}No central scheme clearly matches these answers. See your state's schemes below or talk to your bank branch.{% endif %}</p>{% endif %}
+  <p class="ud-note">{% if lang == 'hi' %}यह सिर्फ़ मार्गदर्शन है। अंतिम फ़ैसला बैंक या विभाग करता है। हर योजना की पूरी शर्तें उसके पेज पर देखें।{% else %}This is guidance only. The bank or department makes the final decision. Read each scheme's full conditions on its page.{% endif %}</p>
+</section>
+{% if state_schemes %}<section class="ud-sec"><h2>{% if lang == 'hi' %}आपके राज्य की आजीविका और रोज़गार योजनाएँ{% else %}Livelihood and employment schemes in your state{% endif %}</h2>
+  <div class="ud-grid">{% for s in state_schemes %}<a class="ud-link" href="{{ s.url }}"><span>{{ s.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
+<section class="ud-sec"><h2>{% if lang == 'hi' %}आपको ये पंजीकरण चाहिए होंगे{% else %}Registrations you will likely need{% endif %}</h2>
+  <div class="ud-res">{% for r in regs %}<a href="{{ r.url }}"><b>{{ r.title }}</b><span>{{ r.why }}</span></a>{% endfor %}</div></section>
+<section class="ud-sec"><a class="ud-btn" href="{{ report_url }}">{{ L.make_plan }} →</a></section>
+<h2 class="ud-sec" style="font-size:19px;color:var(--deep)">{% if lang == 'hi' %}जवाब बदलें{% else %}Change your answers{% endif %}</h2>
+{% endif %}
+<form method="get" action="#results" class="ud-sec">
+  {% if lang == 'hi' %}<input type="hidden" name="lang" value="hi">{% endif %}
+  <div class="ud-form">
+    {% for qq in qs %}<fieldset class="ud-q"><legend>{{ qq.label }}</legend><div class="ud-opts">{% for o in qq.opts %}
+      <label><input type="radio" name="{{ qq.name }}" value="{{ o.v }}"{% if o.on %} checked{% endif %}{% if qq.name in 'who work amount stage' %} required{% endif %}> {{ o.t }}</label>{% endfor %}</div></fieldset>{% endfor %}
+    <div class="ud-q"><label class="t" for="ud-age">{% if lang == 'hi' %}उम्र (साल){% else %}Age (years){% endif %}</label><input id="ud-age" type="number" name="age" min="14" max="99" value="{{ age }}" required inputmode="numeric"></div>
+    {% if states %}<div class="ud-q"><label class="t" for="ud-state">{% if lang == 'hi' %}राज्य{% else %}State{% endif %}</label>
+      <select id="ud-state" name="state"><option value="">{% if lang == 'hi' %}चुनें{% else %}Choose{% endif %}</option>{% for sid, sname in states %}<option value="{{ sid }}"{% if sid == state %} selected{% endif %}>{{ sname }}</option>{% endfor %}</select></div>{% endif %}
+  </div>
+  <p style="margin-top:16px"><button class="ud-btn" type="submit">{% if lang == 'hi' %}योजनाएँ दिखाएँ{% else %}Show schemes{% endif %} →</button></p>
+  <p class="ud-note">{% if lang == 'hi' %}आपके जवाब सेव नहीं होते और किसी को नहीं भेजे जाते।{% else %}Your answers are not saved or sent to anyone.{% endif %}</p>
+</form>
+{% endblock %}

@@ -148,7 +148,8 @@ TOPICS = {
         "portals": [15, 12, 9],
         "documents": [10, 8],
         "schemes": {"category": 1},
-        "more": [("Business Plans", "व्यवसाय योजनाएँ", "/entrepreneurship/business-plans-viewer/"), ("Check Eligibility", "पात्रता जाँचें", "/eligibility")],
+        "more": [("Business Guides", "व्यवसाय गाइड", "/entrepreneurship-viewer/business-guides/"), ("SHG Legal Guide", "SHG क़ानूनी गाइड", "/entrepreneurship-viewer/shg-legal-guide/"),
+                 ("Check Loan Eligibility", "ऋण पात्रता जाँचें", "/entrepreneurship-viewer/check-eligibility/"), ("Check Eligibility", "पात्रता जाँचें", "/eligibility")],
     },
     "entrepreneurship": {
         "en": {
@@ -191,7 +192,11 @@ TOPICS = {
         "portals": [14, 16],
         "documents": [7, 11],
         "schemes": {"business_related": 1},
-        "more": [("Legal Registrations", "कानूनी पंजीकरण", "/entrepreneurship/legal-registrations-viewer/"),
+        "more": [("A to Z Path", "A से Z रास्ता", "/entrepreneurship-viewer/start/"),
+                 ("Business Guides", "व्यवसाय गाइड", "/entrepreneurship-viewer/business-guides/"),
+                 ("Project Report", "प्रोजेक्ट रिपोर्ट", "/entrepreneurship-viewer/project-report/"),
+                 ("Check Loan Eligibility", "ऋण पात्रता जाँचें", "/entrepreneurship-viewer/check-eligibility/"),
+                 ("Legal Registrations", "कानूनी पंजीकरण", "/entrepreneurship/legal-registrations-viewer/"),
                  ("Entity Registrations", "संस्था पंजीकरण", "/entrepreneurship/organization-registrations-viewer/"),
                  ("Business Plans", "व्यवसाय योजनाएँ", "/entrepreneurship/business-plans-viewer/"),
                  ("Marketing", "मार्केटिंग", "/entrepreneurship/marketing-viewer/"),

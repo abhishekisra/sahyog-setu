@@ -1,0 +1,42 @@
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% block style %}
+  .ud-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .ud-cost{width:100%;border-collapse:collapse;font-size:15px;}
+  .ud-cost td{padding:7px 4px;border-bottom:1px solid var(--border);}
+  .ud-cost td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
+  .ud-cost tr:last-child td{border-bottom:0;color:var(--deep);font-size:16px;}
+  .ud-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
+  @media (max-width:760px){.ud-two{grid-template-columns:1fr;}}
+{% endblock %}
+{% block content %}
+<header class="ud-hero">
+  <span class="ud-eyebrow">{{ L.guides }}</span>
+  <h1>{{ title }}</h1>
+  <p>{{ t.summary }}</p>
+  <div class="ud-cta"><a class="ud-btn" href="{{ plan_url }}">{{ L.make_plan }} →</a><a class="ud-btn alt" href="{{ elig_url }}">{{ L.elig }}</a>{% if pdf %}<a class="ud-btn alt" href="{{ pdf }}" target="_blank" rel="noopener">{{ L.pdf }}</a>{% endif %}</div>
+</header>
+<div class="ud-two ud-sec">
+  <section class="ud-card"><h2>{{ L.skills }}</h2><ul class="ud-list">{% for x in t.skills %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section class="ud-card"><h2>{{ L.cost }}</h2>
+    <table class="ud-cost">
+      <tr><td>{% if lang == 'hi' %}मशीनें और उपकरण{% else %}Machines and equipment{% endif %}</td><td>₹{{ cost.pm }} {{ L.lakh }}</td></tr>
+      <tr><td>{% if lang == 'hi' %}फ़र्नीचर और फ़िक्सचर{% else %}Furniture and fixtures{% endif %}</td><td>₹{{ cost.furn }} {{ L.lakh }}</td></tr>
+      <tr><td>{% if lang == 'hi' %}कार्यशील पूंजी{% else %}Working capital{% endif %}</td><td>₹{{ cost.wc }} {{ L.lakh }}</td></tr>
+      <tr><td>{% if lang == 'hi' %}कुल{% else %}Total{% endif %}</td><td>₹{{ cost.total }} {{ L.lakh }}</td></tr>
+    </table>
+    <p class="ud-note">{{ L.disclaimer }}</p>
+  </section>
+  <section class="ud-card"><h2>{{ L.raw }}</h2><ul class="ud-list">{% for x in t.raw %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section class="ud-card"><h2>{{ L.machines }}</h2><ul class="ud-list">{% for x in t.machines %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section class="ud-card"><h2>{{ L.sell }}</h2><ul class="ud-list">{% for x in t.sell %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  <section class="ud-card"><h2>{{ L.tips }}</h2><ul class="ud-list">{% for x in t.tips %}<li>{{ x }}</li>{% endfor %}</ul></section>
+</div>
+{% if regs %}<section class="ud-sec"><h2>{{ L.regs }}</h2>
+  <div class="ud-grid">{% for r in regs %}<a class="ud-link" href="{{ r.url }}"><span>{{ r.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
+{% if schemes %}<section class="ud-sec"><h2>{{ L.schemes }}</h2>
+  <div class="ud-grid">{% for s in schemes %}<a class="ud-link" href="{{ s.url }}"><span>{{ s.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
+{% if quizzes %}<section class="ud-sec"><h2>{{ L.quizzes }}</h2>
+  <div class="ud-grid">{% for q in quizzes %}<a class="ud-link" href="{{ q.url }}"><span>{{ q.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
+<section class="ud-sec"><h2>{{ L.all_guides }}</h2>
+  <div class="ud-chips">{% for o in others %}<a class="ud-chip" href="{{ o.url }}">{{ o.name }}</a>{% endfor %}<a class="ud-chip" href="/entrepreneurship-viewer/business-guides/{{ q }}">{{ L.all_guides }} →</a></div></section>
+{% endblock %}

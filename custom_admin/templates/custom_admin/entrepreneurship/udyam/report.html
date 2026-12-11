@@ -1,0 +1,347 @@
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% comment %}Fillable bank-style project report. All maths runs in the browser; figures are kept only in this browser
+(localStorage), never sent to the server. Same layout as Sahyog Setu's sample PDFs: top sheet, cost of project, means of
+finance, revenue, profitability, depreciation, term loan, break-even, DSCR, cash flow, balance sheet.{% endcomment %}
+{% block style %}
+  .pr-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;}
+  .pr-bar select{padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;max-width:100%;}
+  .pr-step{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-top:16px;}
+  .pr-step>summary{list-style:none;cursor:pointer;padding:15px 18px;font-weight:800;font-size:17px;color:var(--deep);display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  .pr-step>summary::-webkit-details-marker{display:none}
+  .pr-step>summary i{font-style:normal;font-size:13px;color:var(--muted);font-weight:600;}
+  .pr-body{padding:0 18px 18px;}
+  .pr-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
+  .pr-f label{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--muted);min-width:0;}
+  .pr-f input,.pr-f select,.pr-rows input{padding:9px 10px;border:1px solid var(--border);border-radius:9px;font-size:15px;font-family:inherit;background:#fff;color:var(--text);width:100%;min-width:0;}
+  .pr-rows{width:100%;border-collapse:collapse;margin-top:6px;}
+  .pr-rows th{font-size:12.5px;color:var(--muted);text-align:left;padding:4px;font-weight:700;}
+  .pr-rows td{padding:4px;vertical-align:middle;}
+  .pr-rows .x{background:none;border:0;color:var(--terra);font-size:20px;cursor:pointer;padding:0 6px;}
+  .pr-add{margin-top:8px;background:none;border:1px dashed var(--border);border-radius:9px;padding:8px 14px;cursor:pointer;font-family:inherit;font-weight:700;color:var(--deep);}
+  .pr-hint{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.5;}
+  .pr-sum{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:18px;}
+  .pr-sum div{background:var(--deep);color:#fff;border-radius:12px;padding:12px 14px;}
+  .pr-sum b{display:block;font-size:20px;color:var(--gold);font-variant-numeric:tabular-nums;}
+  .pr-sum span{font-size:12.5px;opacity:.85;}
+  #pr-print{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;margin-top:18px;}
+  #pr-print h2{font-size:18px;margin:22px 0 8px;color:var(--deep);border-bottom:2px solid var(--gold);padding-bottom:4px;}
+  #pr-print h2:first-of-type{margin-top:6px;}
+  .pr-doc-title{text-align:center;font-size:22px;font-weight:800;margin:0 0 2px;}
+  .pr-doc-sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 8px;}
+  .pr-scroll{overflow-x:auto;}
+  .pr-t{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums;}
+  .pr-t th,.pr-t td{border:1px solid #d9d3bf;padding:5px 7px;}
+  .pr-t th{background:#f3efe2;text-align:left;font-weight:700;}
+  .pr-t td.n,.pr-t th.n{text-align:right;white-space:nowrap;}
+  .pr-t tr.tot td{font-weight:800;background:#faf7ee;}
+  .pr-t tr.sub td{font-weight:700;}
+  .pr-unit{font-size:12px;color:var(--muted);margin:0 0 4px;}
+  .pr-warn{background:#fff4c2;border:1px solid #e9d27a;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px;}
+  @media print{
+    body *{visibility:hidden !important;}
+    #pr-print,#pr-print *{visibility:visible !important;}
+    #pr-print{position:absolute;left:0;top:0;width:100%;border:0;padding:0;margin:0;}
+    .pr-scroll{overflow:visible;}
+    .pr-t{font-size:10.5px;}
+    #pr-print h2{break-after:avoid;}
+    .pr-t{break-inside:auto;} .pr-t tr{break-inside:avoid;}
+  }
+{% endblock %}
+{% block content %}
+<header class="ud-hero">
+  <span class="ud-eyebrow">{{ L.report }}</span>
+  <h1>{{ title }}</h1>
+  <p>{% if lang == 'hi' %}अपने व्यवसाय के आँकड़े भरें। लागत, ऋण, 5 साल का मुनाफ़ा, ब्रेक-ईवन और DSCR अपने आप निकलेंगे, बैंक में दी जाने वाली रिपोर्ट के प्रारूप में। फिर प्रिंट करें या PDF में सेव करें।{% else %}Fill in your business figures. Cost, loan, 5-year profit, break-even and DSCR are worked out for you in the format banks ask for. Then print it or save it as PDF.{% endif %}</p>
+  <div class="pr-bar">
+    <select id="pr-pick" aria-label="{% if lang == 'hi' %}व्यवसाय चुनें{% else %}Choose business{% endif %}">
+      <option value="">{% if lang == 'hi' %}कोई भी व्यवसाय (खाली प्रारूप){% else %}Any business (blank format){% endif %}</option>
+      {% for x in businesses %}<option value="{{ x.slug }}"{% if x.slug == slug %} selected{% endif %}>{{ x.name }}</option>{% endfor %}
+    </select>
+    <button class="ud-btn gold" type="button" id="pr-printbtn">{% if lang == 'hi' %}प्रिंट / PDF में सेव करें{% else %}Print / Save as PDF{% endif %}</button>
+    <button class="ud-btn alt" type="button" id="pr-reset">{% if lang == 'hi' %}उदाहरण आँकड़े वापस लाएँ{% else %}Restore example figures{% endif %}</button>
+  </div>
+  <p class="ud-note" style="margin-top:10px">{% if lang == 'hi' %}आपके आँकड़े सिर्फ़ इसी फ़ोन/कंप्यूटर में रहते हैं, कहीं भेजे नहीं जाते।{% if b %} {{ L.disclaimer }}{% endif %}{% else %}Your figures stay only on this phone or computer and are not sent anywhere.{% if b %} {{ L.disclaimer }}{% endif %}{% endif %}</p>
+</header>
+
+<form id="pr-form" autocomplete="off" onsubmit="return false">
+<details class="pr-step" open><summary>1. <span style="flex:1">{% if lang == 'hi' %}आवेदक और व्यवसाय{% else %}Applicant and business{% endif %}</span><i>▾</i></summary><div class="pr-body pr-f">
+  <label>{% if lang == 'hi' %}आवेदक / समूह का नाम{% else %}Name of applicant / group{% endif %}<input data-k="name"></label>
+  <label>{% if lang == 'hi' %}पिता / पति का नाम{% else %}Father / spouse name{% endif %}<input data-k="father"></label>
+  <label>{% if lang == 'hi' %}क़ानूनी स्थिति{% else %}Constitution (legal status){% endif %}<select data-k="constitution">
+    <option>{% if lang == 'hi' %}व्यक्तिगत (प्रोप्राइटर){% else %}Individual (proprietor){% endif %}</option><option>{% if lang == 'hi' %}स्वयं सहायता समूह{% else %}Self Help Group{% endif %}</option>
+    <option>{% if lang == 'hi' %}साझेदारी फ़र्म{% else %}Partnership firm{% endif %}</option><option>LLP</option><option>{% if lang == 'hi' %}सहकारी समिति / FPO{% else %}Cooperative / FPO{% endif %}</option><option>{% if lang == 'hi' %}कंपनी{% else %}Company{% endif %}</option></select></label>
+  <label>{% if lang == 'hi' %}व्यवसाय / गतिविधि का नाम{% else %}Name of business / activity{% endif %}<input data-k="activity" value="{{ bname }}"></label>
+  <label>{% if lang == 'hi' %}यूनिट का पता{% else %}Unit address{% endif %}<input data-k="address"></label>
+  <label>{% if lang == 'hi' %}ब्लॉक / तहसील{% else %}Block / taluk{% endif %}<input data-k="block"></label>
+  <label>{% if lang == 'hi' %}ज़िला{% else %}District{% endif %}<input data-k="district"></label>
+  <label>{% if lang == 'hi' %}राज्य{% else %}State{% endif %}<input data-k="state"></label>
+  <label>{% if lang == 'hi' %}पिन कोड{% else %}PIN code{% endif %}<input data-k="pin" inputmode="numeric"></label>
+  <label>{% if lang == 'hi' %}मोबाइल{% else %}Mobile{% endif %}<input data-k="mobile" inputmode="tel"></label>
+  <label>{% if lang == 'hi' %}रोज़गार (लोगों की संख्या){% else %}Employment (number of people){% endif %}<input data-k="emp" type="number" min="0"></label>
+  <label>{% if lang == 'hi' %}बिजली की ज़रूरत (kW){% else %}Power requirement (kW){% endif %}<input data-k="kw" type="number" min="0" step="0.5"></label>
+</div></details>
+
+<details class="pr-step" open><summary>2. <span style="flex:1">{% if lang == 'hi' %}प्रोजेक्ट की लागत (₹){% else %}Cost of project (₹){% endif %}</span><i>▾</i></summary><div class="pr-body">
+  <table class="pr-rows" id="pr-mach"><thead><tr><th>{% if lang == 'hi' %}मशीन / उपकरण{% else %}Machine / equipment{% endif %}</th><th style="width:34%">₹</th><th></th></tr></thead><tbody></tbody></table>
+  <button type="button" class="pr-add" data-add="mach">+ {% if lang == 'hi' %}मशीन जोड़ें{% else %}Add machine{% endif %}</button>
+  <div class="pr-f" style="margin-top:12px">
+    <label>{% if lang == 'hi' %}फ़र्नीचर और फ़िक्सचर (₹){% else %}Furniture and fixtures (₹){% endif %}<input data-k="furn" type="number" min="0"></label>
+    <label>{% if lang == 'hi' %}शुरुआती खर्च (₹){% else %}Pre-operative expenses (₹){% endif %}<input data-k="preop" type="number" min="0"></label>
+    <label>{% if lang == 'hi' %}कार्यशील पूंजी (₹){% else %}Working capital (₹){% endif %}<input data-k="wc" type="number" min="0"></label>
+  </div>
+  <p class="pr-hint">{% if lang == 'hi' %}कार्यशील पूंजी = कच्चा माल, वेतन और दूसरे रोज़ के खर्च के लिए शुरुआत में चाहिए पैसा (आमतौर पर 1 से 3 महीने का)।{% else %}Working capital = money needed at the start for raw material, wages and other running costs (usually 1 to 3 months).{% endif %}</p>
+</div></details>
+
+<details class="pr-step" open><summary>3. <span style="flex:1">{% if lang == 'hi' %}पैसे का इंतज़ाम और ऋण{% else %}Means of finance and loan{% endif %}</span><i>▾</i></summary><div class="pr-body pr-f">
+  <label>{% if lang == 'hi' %}अपना योगदान (%){% else %}Own contribution (%){% endif %}<input data-k="own" type="number" min="0" max="100" step="0.5"></label>
+  <label>{% if lang == 'hi' %}टर्म लोन ब्याज (% सालाना){% else %}Term loan interest (% a year){% endif %}<input data-k="rate" type="number" min="0" step="0.1"></label>
+  <label>{% if lang == 'hi' %}कार्यशील पूंजी ऋण ब्याज (%){% else %}Working capital loan interest (%){% endif %}<input data-k="wcrate" type="number" min="0" step="0.1"></label>
+  <label>{% if lang == 'hi' %}छूट अवधि (महीने){% else %}Moratorium (months){% endif %}<input data-k="mor" type="number" min="0" max="24"></label>
+  <label>{% if lang == 'hi' %}किस्तें (महीने){% else %}Repayment instalments (months){% endif %}<input data-k="rep" type="number" min="1" max="96"></label>
+  <label>{% if lang == 'hi' %}मालिक की निकासी (₹ प्रति माह){% else %}Owner's drawings (₹ a month){% endif %}<input data-k="draw" type="number" min="0"></label>
+  <label>{% if lang == 'hi' %}सरकारी सब्सिडी / अनुदान (₹, अगर मिले){% else %}Government subsidy / grant (₹, if any){% endif %}<input data-k="subsidy" type="number" min="0"></label>
+</div><p class="pr-hint" style="padding:0 18px 16px;margin:0">{% if lang == 'hi' %}टर्म लोन = मशीन, फ़र्नीचर और शुरुआती खर्च का (100 − अपना योगदान)%; कार्यशील पूंजी ऋण = कार्यशील पूंजी का (100 − अपना योगदान)%। सब्सिडी को अपने योगदान की तरह गिना गया है (ऋण उतना कम)।{% else %}Term loan = (100 − own contribution)% of machines, furniture and pre-operative costs; working capital loan = (100 − own contribution)% of working capital. A subsidy is counted like own money (the loan is reduced by that amount).{% endif %}</p></details>
+
+<details class="pr-step" open><summary>4. <span style="flex:1">{% if lang == 'hi' %}उत्पाद / सेवा और बिक्री{% else %}Products / services and sales{% endif %}</span><i>▾</i></summary><div class="pr-body">
+  <div class="pr-scroll"><table class="pr-rows" id="pr-prod"><thead><tr><th>{% if lang == 'hi' %}उत्पाद / सेवा{% else %}Product / service{% endif %}</th><th>{% if lang == 'hi' %}इकाई{% else %}Unit{% endif %}</th><th>{% if lang == 'hi' %}पूरी क्षमता पर सालाना{% else %}Yearly at full capacity{% endif %}</th><th>{% if lang == 'hi' %}दाम ₹/इकाई{% else %}Price ₹/unit{% endif %}</th><th>{% if lang == 'hi' %}दाम बढ़त %/साल{% else %}Price rise %/yr{% endif %}</th><th></th></tr></thead><tbody></tbody></table></div>
+  <button type="button" class="pr-add" data-add="prod">+ {% if lang == 'hi' %}उत्पाद जोड़ें{% else %}Add product{% endif %}</button>
+  <p class="pr-hint">{% if lang == 'hi' %}पूरी क्षमता = रोज़ का उत्पादन × काम के दिन (आमतौर पर 300)। पहले साल पूरी क्षमता नहीं चलती, इसलिए नीचे क्षमता उपयोग % डालें।{% else %}Full capacity = daily output × working days (usually 300). A unit does not run at full capacity in year 1, so enter capacity use % below.{% endif %}</p>
+  <div class="pr-f" style="margin-top:10px">{% for y in "12345" %}<label>{% if lang == 'hi' %}क्षमता उपयोग साल {{ y }} (%){% else %}Capacity use year {{ y }} (%){% endif %}<input data-k="u{{ y }}" type="number" min="0" max="100"></label>{% endfor %}</div>
+</div></details>
+
+<details class="pr-step" open><summary>5. <span style="flex:1">{% if lang == 'hi' %}चलाने के खर्च{% else %}Running costs{% endif %}</span><i>▾</i></summary><div class="pr-body pr-f">
+  <label>{% if lang == 'hi' %}कच्चा माल / सामग्री (बिक्री का %){% else %}Raw material / consumables (% of sales){% endif %}<input data-k="cons" type="number" min="0" max="100" step="0.5"></label>
+  <label>{% if lang == 'hi' %}बिजली और ईंधन (बिक्री का %){% else %}Power and fuel (% of sales){% endif %}<input data-k="power" type="number" min="0" max="100" step="0.5"></label>
+  <label>{% if lang == 'hi' %}अन्य सीधे खर्च (बिक्री का %){% else %}Other direct costs (% of sales){% endif %}<input data-k="other" type="number" min="0" max="100" step="0.5"></label>
+  <label>{% if lang == 'hi' %}बिक्री और प्रशासन (बिक्री का %){% else %}Selling and admin (% of sales){% endif %}<input data-k="sa" type="number" min="0" max="100" step="0.5"></label>
+  <label>{% if lang == 'hi' %}कुल वेतन (₹ प्रति माह){% else %}Total salaries and wages (₹ a month){% endif %}<input data-k="sal" type="number" min="0"></label>
+  <label>{% if lang == 'hi' %}वेतन बढ़त (% प्रति साल){% else %}Salary rise (% a year){% endif %}<input data-k="salrise" type="number" min="0" step="0.5"></label>
+  <label>{% if lang == 'hi' %}किराया (₹ प्रति माह){% else %}Rent (₹ a month){% endif %}<input data-k="rent" type="number" min="0"></label>
+  <label>{% if lang == 'hi' %}मूल्यह्रास मशीन (%){% else %}Depreciation, machines (%){% endif %}<input data-k="dpm" type="number" min="0" max="100"></label>
+  <label>{% if lang == 'hi' %}मूल्यह्रास फ़र्नीचर (%){% else %}Depreciation, furniture (%){% endif %}<input data-k="dfu" type="number" min="0" max="100"></label>
+</div></details>
+</form>
+
+<div class="pr-sum" id="pr-sum"></div>
+<div id="pr-warn"></div>
+<div id="pr-print"></div>
+<p class="ud-note" style="margin-top:14px">{% if lang == 'hi' %}यह अनुमान है, टैक्स से पहले। बैंक अपनी जाँच के बाद आँकड़े बदल सकता है।{% else %}These are estimates, before tax. The bank may change figures after its own appraisal.{% endif %}</p>
+{% if b %}<p><a class="ud-chip" href="/entrepreneurship-viewer/business-guides/{{ slug }}/{{ q }}">← {{ bname }}</a></p>{% endif %}
+
+<script>
+(function(){
+  var LANG = "{{ lang }}", SLUG = "{{ slug }}", PRESET = {{ preset|safe }};
+  var HI = LANG === "hi";
+  var T = HI ? {
+    title:"प्रोजेक्ट रिपोर्ट", sub:"सहयोग सेतु प्रारूप से तैयार · sahyogsetu.in", lakh:"₹ लाख में",
+    glance:"एक नज़र में (टॉप शीट)", cost:"प्रोजेक्ट की लागत", fin:"पैसे का इंतज़ाम", rev:"बिक्री की गणना", pl:"अनुमानित लाभ-हानि विवरण",
+    dep:"मूल्यह्रास की गणना", tl:"टर्म लोन वापसी", bep:"ब्रेक-ईवन और अनुपात", dscr:"ऋण चुकाने की क्षमता (DSCR)", cf:"अनुमानित नकद प्रवाह", bs:"अनुमानित बैलेंस शीट",
+    name:"आवेदक / समूह", father:"पिता / पति", constitution:"क़ानूनी स्थिति", activity:"व्यवसाय", address:"पता", block:"ब्लॉक", district:"ज़िला", state:"राज्य", pin:"पिन", mobile:"मोबाइल", emp:"रोज़गार", kw:"बिजली (kW)",
+    pm:"मशीन और उपकरण", furn:"फ़र्नीचर और फ़िक्सचर", preop:"शुरुआती खर्च", wc:"कार्यशील पूंजी", total:"कुल", own:"अपना योगदान", subsidy:"सब्सिडी / अनुदान", tl_:"टर्म लोन", wcl:"कार्यशील पूंजी ऋण",
+    yr:"साल", part:"विवरण", util:"क्षमता उपयोग", sales:"बिक्री", cons:"कच्चा माल / सामग्री", power:"बिजली और ईंधन", other:"अन्य सीधे खर्च", sal:"वेतन", rent:"किराया", sa:"बिक्री और प्रशासन",
+    depn:"मूल्यह्रास", itl:"टर्म लोन ब्याज", iwc:"कार्यशील पूंजी ब्याज", tc:"कुल खर्च", np:"शुद्ध लाभ", npr:"शुद्ध लाभ %", ca:"नकद उपार्जन (लाभ + मूल्यह्रास)",
+    qty:"मात्रा", price:"दाम ₹", amount:"राशि", open:"शुरुआती शेष", repay:"किस्त", close:"अंतिम शेष", interest:"ब्याज",
+    fixed:"तय खर्च", variable:"बदलते खर्च", contrib:"योगदान (बिक्री − बदलते खर्च)", bepc:"ब्रेक-ईवन (स्थापित क्षमता का %)", bes:"ब्रेक-ईवन बिक्री", avg:"औसत DSCR",
+    src:"पैसे के स्रोत", app:"पैसे का उपयोग", fa:"स्थायी संपत्ति", draw:"निकासी", surplus:"अधिशेष", ocash:"शुरुआती नकद और बैंक", ccash:"अंतिम नकद और बैंक",
+    capital:"पूंजी खाता", liab:"देनदारियाँ", assets:"संपत्तियाँ", nfa:"शुद्ध स्थायी संपत्ति", cash:"नकद और बैंक", ownfund:"अपना धन (पूंजी + लाभ − निकासी)",
+    s_cost:"प्रोजेक्ट लागत", s_loan:"कुल ऋण", s_np:"पहले साल का लाभ", s_dscr:"औसत DSCR", s_bep:"ब्रेक-ईवन", inl:"लाख",
+    w_dscr:"औसत DSCR 1.5 से कम है। बैंक आमतौर पर 1.5 या ज़्यादा चाहते हैं; बिक्री बढ़ाएँ, खर्च घटाएँ या ऋण अवधि बढ़ाएँ।", w_loss:"किसी साल में घाटा है; दाम, बिक्री या खर्च दोबारा देखें।", w_sales:"बिक्री के लिए कम से कम एक उत्पाद, मात्रा और दाम डालें।",
+    del:"हटाएँ", eg_m:"जैसे: ग्राइंडर", eg_p:"जैसे: अचार", eg_u:"किलो"
+  } : {
+    title:"Project Report", sub:"Prepared with the Sahyog Setu format · sahyogsetu.in", lakh:"₹ in lakh",
+    glance:"Project at a glance (top sheet)", cost:"Cost of project", fin:"Means of finance", rev:"Computation of sales", pl:"Projected profitability statement",
+    dep:"Computation of depreciation", tl:"Term loan repayment", bep:"Break-even point and ratios", dscr:"Debt service coverage ratio (DSCR)", cf:"Projected cash flow statement", bs:"Projected balance sheet",
+    name:"Applicant / group", father:"Father / spouse", constitution:"Constitution", activity:"Business activity", address:"Address", block:"Block", district:"District", state:"State", pin:"PIN", mobile:"Mobile", emp:"Employment", kw:"Power (kW)",
+    pm:"Plant, machinery and equipment", furn:"Furniture and fixtures", preop:"Pre-operative expenses", wc:"Working capital", total:"Total", own:"Own contribution", subsidy:"Subsidy / grant", tl_:"Term loan", wcl:"Working capital loan",
+    yr:"Year", part:"Particulars", util:"Capacity use", sales:"Sales", cons:"Raw material / consumables", power:"Power and fuel", other:"Other direct costs", sal:"Salaries and wages", rent:"Rent", sa:"Selling and admin",
+    depn:"Depreciation", itl:"Interest on term loan", iwc:"Interest on working capital", tc:"Total cost", np:"Net profit", npr:"Net profit %", ca:"Cash accruals (profit + depreciation)",
+    qty:"Quantity", price:"Price ₹", amount:"Amount", open:"Opening balance", repay:"Repayment", close:"Closing balance", interest:"Interest",
+    fixed:"Fixed cost", variable:"Variable cost", contrib:"Contribution (sales − variable cost)", bepc:"Break-even (% of installed capacity)", bes:"Break-even sales", avg:"Average DSCR",
+    src:"Sources of funds", app:"Application of funds", fa:"Fixed assets", draw:"Drawings", surplus:"Surplus", ocash:"Opening cash and bank", ccash:"Closing cash and bank",
+    capital:"Capital account", liab:"Liabilities", assets:"Assets", nfa:"Net fixed assets", cash:"Cash and bank", ownfund:"Own funds (capital + profit − drawings)",
+    s_cost:"Project cost", s_loan:"Total loan", s_np:"Profit in year 1", s_dscr:"Average DSCR", s_bep:"Break-even", inl:"lakh",
+    w_dscr:"Average DSCR is below 1.5. Banks usually look for 1.5 or more; raise sales, cut costs or lengthen the loan period.", w_loss:"There is a loss in at least one year; check prices, sales or costs.", w_sales:"Enter at least one product with quantity and price to see sales.",
+    del:"Remove", eg_m:"e.g. Grinder", eg_p:"e.g. Pickle", eg_u:"kg"
+  };
+  var KEY = "ss_pr_" + (SLUG || "blank");
+  var form = document.getElementById("pr-form");
+
+  function example(){
+    var p = PRESET, d = {constitution:"", activity: document.querySelector('[data-k=activity]').defaultValue || "",
+      furn:p.furn, preop:0, wc:p.wc, own:p.own, rate:p.rate, wcrate:p.rate, mor:3, rep:45, draw:0, subsidy:0,
+      cons:p.cons, power:p.power, other:p.other, sa:p.sa, sal:p.sal, salrise:8, rent:0, dpm:15, dfu:10, emp:p.emp, kw:"",
+      mach:[[p.pm_name || "", p.pm]], prod:p.products.map(function(r){return r.slice();})};
+    for (var i=0;i<5;i++) d["u"+(i+1)] = p.util[i];
+    return d;
+  }
+  function load(){ try { var s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch(e){} return example(); }
+  function save(d){ try { localStorage.setItem(KEY, JSON.stringify(d)); } catch(e){} }
+  var D = load();
+
+  function rowHtml(kind, r){
+    var esc = function(v){ return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"); };
+    if (kind === "mach") return '<td><input data-c="0" placeholder="'+T.eg_m+'" value="'+esc(r[0])+'"></td><td><input data-c="1" type="number" min="0" value="'+esc(r[1])+'"></td><td><button type="button" class="x" aria-label="'+T.del+'">×</button></td>';
+    return '<td><input data-c="0" placeholder="'+T.eg_p+'" value="'+esc(r[0])+'"></td><td><input data-c="1" placeholder="'+T.eg_u+'" value="'+esc(r[1])+'" style="min-width:70px"></td><td><input data-c="2" type="number" min="0" value="'+esc(r[2])+'" style="min-width:90px"></td><td><input data-c="3" type="number" min="0" step="0.01" value="'+esc(r[3])+'" style="min-width:80px"></td><td><input data-c="4" type="number" step="0.5" value="'+esc(r[4])+'" style="min-width:60px"></td><td><button type="button" class="x" aria-label="'+T.del+'">×</button></td>';
+  }
+  function drawRows(kind){
+    var tb = document.querySelector("#pr-"+kind+" tbody"); tb.innerHTML = "";
+    (D[kind] || []).forEach(function(r){ var tr = document.createElement("tr"); tr.innerHTML = rowHtml(kind, r); tb.appendChild(tr); });
+  }
+  function fill(){
+    form.querySelectorAll("[data-k]").forEach(function(el){ var v = D[el.dataset.k]; if (v != null && v !== "") el.value = v; else if (el.tagName !== "SELECT" && el.dataset.k !== "activity") el.value = ""; });
+    drawRows("mach"); drawRows("prod");
+  }
+  function read(){
+    form.querySelectorAll("[data-k]").forEach(function(el){ D[el.dataset.k] = el.value; });
+    ["mach","prod"].forEach(function(kind){
+      D[kind] = Array.prototype.map.call(document.querySelectorAll("#pr-"+kind+" tbody tr"), function(tr){
+        return Array.prototype.map.call(tr.querySelectorAll("input"), function(i){ return i.value; }); });
+    });
+  }
+  var num = function(v){ var n = parseFloat(v); return isFinite(n) ? n : 0; };
+  var L2 = function(v){ return (v/100000).toFixed(2); };
+  var INR = function(v){ return Math.round(v).toLocaleString("en-IN"); };
+  var esc = function(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); };
+
+  function calc(){
+    var pm = D.mach.reduce(function(a,r){ return a + num(r[1]); }, 0);
+    var furn = num(D.furn), preop = num(D.preop), wc = num(D.wc);
+    var total = pm + furn + preop + wc, fixedAssets = pm + furn + preop;
+    var ownPct = num(D.own)/100, sub = Math.min(num(D.subsidy), total);
+    var tl = Math.max(0, Math.round(fixedAssets*(1-ownPct))), wcl = Math.max(0, Math.round(wc*(1-ownPct)));
+    var cut = Math.min(sub, tl); tl -= cut; var cut2 = Math.min(sub-cut, wcl); wcl -= cut2;
+    var own = total - tl - wcl - sub;
+    var mor = Math.max(0, Math.round(num(D.mor))), rep = Math.max(1, Math.round(num(D.rep)) || 1), r = num(D.rate)/100;
+    var loanYears = Math.ceil((mor+rep)/12), N = Math.min(7, Math.max(5, loanYears));
+    var util = []; for (var y=0;y<N;y++) util.push(num(D["u"+Math.min(5,y+1)]));
+    // term loan by month
+    var bal = tl, inst = tl/rep, TL = [];
+    for (y=0;y<N;y++) TL.push({open:0, repay:0, interest:0, close:0});
+    for (var m=1; m<=mor+rep && m<=N*12; m++){
+      var yi = Math.floor((m-1)/12); if (m%12 === 1 || m === 1) TL[yi].open = bal;
+      TL[yi].interest += bal*r/12;
+      if (m > mor){ var p = Math.min(inst, bal); bal -= p; TL[yi].repay += p; }
+      TL[yi].close = bal;
+    }
+    for (y=0;y<N;y++){ if (!TL[y].open && y>0) TL[y].open = TL[y-1].close; if (y>0 && TL[y].close===0 && TL[y].repay===0) TL[y].close = TL[y].open; }
+    // sales
+    var prods = D.prod.filter(function(x){ return num(x[2]) > 0 && num(x[3]) > 0; });
+    var rows = [], S = [];
+    prods.forEach(function(x){ var q=[], pr=[], v=[]; for (var y=0;y<N;y++){ q.push(num(x[2])*util[y]/100); pr.push(num(x[3])*Math.pow(1+num(x[4])/100, y)); v.push(q[y]*pr[y]); } rows.push({name:x[0]||"-", unit:x[1]||"", q:q, p:pr, v:v}); });
+    for (y=0;y<N;y++) S.push(rows.reduce(function(a,rw){ return a + rw.v[y]; }, 0));
+    // depreciation (written down value)
+    var wPM = pm + preop, wFU = furn, DEP = [];
+    for (y=0;y<N;y++){ var a1 = wPM*num(D.dpm)/100, a2 = wFU*num(D.dfu)/100; DEP.push({pmOpen:wPM, fuOpen:wFU, pm:a1, fu:a2, t:a1+a2}); wPM -= a1; wFU -= a2; DEP[y].pmClose = wPM; DEP[y].fuClose = wFU; }
+    var P = [];
+    for (y=0;y<N;y++){
+      var s = S[y], o = {
+        s:s, cons:s*num(D.cons)/100, power:s*num(D.power)/100, other:s*num(D.other)/100, sa:s*num(D.sa)/100,
+        sal:num(D.sal)*12*Math.pow(1+num(D.salrise)/100, y), rent:num(D.rent)*12, dep:DEP[y].t, itl:TL[y].interest, iwc:wcl*num(D.wcrate)/100 };
+      o.tc = o.cons+o.power+o.other+o.sa+o.sal+o.rent+o.dep+o.itl+o.iwc; o.np = s - o.tc; o.ca = o.np + o.dep;
+      o.fixed = o.sal+o.rent+o.dep+o.itl+o.iwc; o.variable = o.cons+o.power+o.other+o.sa; o.contrib = s - o.variable;
+      o.bepc = o.contrib > 0 ? o.fixed/o.contrib*util[y] : null; o.bes = (o.contrib > 0 && s > 0) ? o.fixed/(o.contrib/s) : null;
+      o.dscrNum = o.ca + o.itl; o.dscrDen = TL[y].repay + o.itl; o.dscr = o.dscrDen > 0 ? o.dscrNum/o.dscrDen : null;
+      P.push(o);
+    }
+    var ds = P.filter(function(o){ return o.dscr != null; }), avg = ds.length ? ds.reduce(function(a,o){return a+o.dscrNum;},0)/ds.reduce(function(a,o){return a+o.dscrDen;},0) : null;
+    // cash flow + balance sheet
+    var drawY = num(D.draw)*12, cash = 0, ownF = 0, CF = [];
+    for (y=0;y<N;y++){
+      var src = (y===0 ? own + sub + tl + wcl : 0) + P[y].np + P[y].dep, app = (y===0 ? fixedAssets : 0) + TL[y].repay + drawY;
+      var o2 = {cap: y===0 ? own + sub : 0, tl: y===0 ? tl : 0, wcl: y===0 ? wcl : 0, np:P[y].np, dep:P[y].dep, src:src, fa: y===0 ? fixedAssets : 0, repay:TL[y].repay, draw:drawY, app:app};
+      o2.open = cash; o2.surplus = src - app; cash += o2.surplus; o2.close = cash;
+      ownF += o2.cap + P[y].np - drawY; o2.ownF = ownF; o2.tlBal = TL[y].close; o2.wclBal = wcl;
+      o2.nfa = fixedAssets - DEP.slice(0,y+1).reduce(function(a,d){return a+d.t;},0);
+      CF.push(o2);
+    }
+    return {pm:pm, furn:furn, preop:preop, wc:wc, total:total, own:own, sub:sub, tl:tl, wcl:wcl, N:N, util:util, TL:TL, rows:rows, S:S, DEP:DEP, P:P, avg:avg, CF:CF, mor:mor, rep:rep};
+  }
+
+  function tbl(head, body, cls){ return '<div class="pr-scroll"><table class="pr-t'+(cls?' '+cls:'')+'"><thead><tr>'+head.map(function(h,i){return '<th'+(i?' class="n"':'')+'>'+h+'</th>';}).join("")+'</tr></thead><tbody>'+body+'</tbody></table></div>'; }
+  function tr(label, vals, cls){ return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+label+'</td>'+vals.map(function(v){return '<td class="n">'+v+'</td>';}).join("")+'</tr>'; }
+  function yrs(N){ var h=[T.part]; for (var y=1;y<=N;y++) h.push(T.yr+" "+y); return h; }
+  function fmt(arr){ return arr.map(L2); }
+
+  function render(){
+    var c = calc(), N = c.N, P = c.P, h = "";
+    var g = function(k){ return esc(D[k] || ""); };
+    h += '<p class="pr-doc-title">'+T.title+': '+(g("activity") || "—")+'</p><p class="pr-doc-sub">'+T.sub+'</p>';
+    var bep1 = P[0] && P[0].bepc != null ? P[0].bepc.toFixed(1)+"%" : "—";
+    h += '<h2>'+T.glance+'</h2>'+tbl([T.part, ""], [
+      [T.name,g("name")],[T.father,g("father")],[T.constitution,g("constitution")],[T.activity,g("activity")],
+      [T.address,[g("address"),g("block"),g("district"),g("state"),g("pin")].filter(Boolean).join(", ")],[T.mobile,g("mobile")],
+      [T.cost+" ("+T.lakh+")", L2(c.total)],[T.tl_+" ("+T.lakh+")", L2(c.tl)],[T.wcl+" ("+T.lakh+")", L2(c.wcl)],[T.own+" ("+T.lakh+")", L2(c.own)],
+      [T.subsidy+" ("+T.lakh+")", L2(c.sub)],[T.avg, c.avg!=null ? c.avg.toFixed(2) : "—"],[T.bepc+" ("+T.yr+" 1)", bep1],[T.emp,g("emp")],[T.kw,g("kw")]
+    ].map(function(r){ return '<tr><td>'+r[0]+'</td><td class="n">'+r[1]+'</td></tr>'; }).join(""));
+    var mrows = D.mach.filter(function(r){ return num(r[1]) > 0 || r[0]; }).map(function(r){ return tr(esc(r[0]||"-"), [INR(num(r[1]))]); }).join("");
+    h += '<h2>'+T.cost+'</h2>'+tbl([T.part, T.amount+" (₹)"], mrows + tr(T.pm, [INR(c.pm)], "sub") + tr(T.furn, [INR(c.furn)]) + tr(T.preop, [INR(c.preop)]) + tr(T.wc, [INR(c.wc)]) + tr(T.total, [INR(c.total)], "tot"));
+    h += '<h2>'+T.fin+'</h2>'+tbl([T.part, T.amount+" (₹)", "%"], [[T.own,c.own],[T.subsidy,c.sub],[T.tl_,c.tl],[T.wcl,c.wcl]].map(function(r){ return tr(r[0], [INR(r[1]), c.total ? (r[1]/c.total*100).toFixed(1) : "0"]); }).join("") + tr(T.total, [INR(c.total), "100"], "tot"));
+    var rb = "";
+    c.rows.forEach(function(rw){
+      rb += tr("<b>"+esc(rw.name)+"</b>", rw.q.map(function(){return "";}), "sub");
+      rb += tr(T.qty+(rw.unit?" ("+esc(rw.unit)+")":""), rw.q.map(function(v){return INR(v);}));
+      rb += tr(T.price, rw.p.map(function(v){return v.toFixed(2);}));
+      rb += tr(T.sales+" ("+T.lakh+")", fmt(rw.v));
+    });
+    h += '<h2>'+T.rev+'</h2>'+tbl(yrs(N), tr(T.util, c.util.map(function(u){return u+"%";})) + rb + tr(T.total+" "+T.sales+" ("+T.lakh+")", fmt(c.S), "tot"));
+    var col = function(k){ return P.map(function(o){ return L2(o[k]); }); };
+    h += '<h2>'+T.pl+'</h2><p class="pr-unit">'+T.lakh+'</p>'+tbl(yrs(N),
+      tr(T.sales, col("s"), "sub") + tr(T.cons, col("cons")) + tr(T.power, col("power")) + tr(T.other, col("other")) + tr(T.sal, col("sal")) + tr(T.rent, col("rent")) + tr(T.sa, col("sa")) +
+      tr(T.depn, col("dep")) + tr(T.itl, col("itl")) + tr(T.iwc, col("iwc")) + tr(T.tc, col("tc"), "sub") + tr(T.np, col("np"), "tot") +
+      tr(T.npr, P.map(function(o){ return o.s ? (o.np/o.s*100).toFixed(1)+"%" : "—"; })) + tr(T.ca, col("ca"), "sub"));
+    h += '<h2>'+T.dep+'</h2><p class="pr-unit">'+T.lakh+' · WDV: '+num(D.dpm)+'% / '+num(D.dfu)+'%</p>'+tbl(yrs(N),
+      tr(T.pm+" – "+T.open, c.DEP.map(function(d){return L2(d.pmOpen);})) + tr(T.depn, c.DEP.map(function(d){return L2(d.pm);})) +
+      tr(T.furn+" – "+T.open, c.DEP.map(function(d){return L2(d.fuOpen);})) + tr(T.depn, c.DEP.map(function(d){return L2(d.fu);})) +
+      tr(T.total+" "+T.depn, c.DEP.map(function(d){return L2(d.t);}), "tot") + tr(T.nfa, c.CF.map(function(o){return L2(o.nfa);})));
+    h += '<h2>'+T.tl+'</h2><p class="pr-unit">'+T.lakh+' · '+num(D.rate)+'% · '+c.mor+' + '+c.rep+'</p>'+tbl([T.yr, T.open, T.repay, T.close, T.interest],
+      c.TL.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td class="n">'+L2(t.open)+'</td><td class="n">'+L2(t.repay)+'</td><td class="n">'+L2(t.close)+'</td><td class="n">'+L2(t.interest)+'</td></tr>'; }).join(""));
+    h += '<h2>'+T.bep+'</h2><p class="pr-unit">'+T.lakh+'</p>'+tbl(yrs(N),
+      tr(T.fixed, col("fixed")) + tr(T.variable, col("variable")) + tr(T.sales, col("s")) + tr(T.contrib, col("contrib")) + tr(T.util, c.util.map(function(u){return u+"%";})) +
+      tr(T.bepc, P.map(function(o){ return o.bepc!=null ? o.bepc.toFixed(1)+"%" : "—"; }), "tot") + tr(T.bes, P.map(function(o){ return o.bes!=null ? L2(o.bes) : "—"; })) +
+      tr(T.npr, P.map(function(o){ return o.s ? (o.np/o.s*100).toFixed(1)+"%" : "—"; })));
+    h += '<h2>'+T.dscr+'</h2><p class="pr-unit">'+T.lakh+'</p>'+tbl(yrs(N),
+      tr(T.ca, col("ca")) + tr(T.itl, col("itl")) + tr(T.total, P.map(function(o){return L2(o.dscrNum);}), "sub") +
+      tr(T.repay, c.TL.map(function(t){return L2(t.repay);})) + tr(T.itl, col("itl")) + tr(T.total, P.map(function(o){return L2(o.dscrDen);}), "sub") +
+      tr("DSCR", P.map(function(o){ return o.dscr!=null ? o.dscr.toFixed(2) : "—"; }), "tot")) + '<p class="pr-unit" style="margin-top:6px"><b>'+T.avg+': '+(c.avg!=null ? c.avg.toFixed(2) : "—")+'</b></p>';
+    var cf = function(k){ return c.CF.map(function(o){ return L2(o[k]); }); };
+    h += '<h2>'+T.cf+'</h2><p class="pr-unit">'+T.lakh+'</p>'+tbl(yrs(N),
+      tr("<b>"+T.src+"</b>", c.CF.map(function(){return "";})) + tr(T.capital, cf("cap")) + tr(T.tl_, cf("tl")) + tr(T.wcl, cf("wcl")) + tr(T.np, cf("np")) + tr(T.depn, cf("dep")) + tr(T.total, cf("src"), "sub") +
+      tr("<b>"+T.app+"</b>", c.CF.map(function(){return "";})) + tr(T.fa, cf("fa")) + tr(T.repay, cf("repay")) + tr(T.draw, cf("draw")) + tr(T.total, cf("app"), "sub") +
+      tr(T.ocash, cf("open")) + tr(T.surplus, cf("surplus")) + tr(T.ccash, cf("close"), "tot"));
+    h += '<h2>'+T.bs+'</h2><p class="pr-unit">'+T.lakh+'</p>'+tbl(yrs(N),
+      tr("<b>"+T.liab+"</b>", c.CF.map(function(){return "";})) + tr(T.ownfund, cf("ownF")) + tr(T.tl_, cf("tlBal")) + tr(T.wcl, cf("wclBal")) +
+      tr(T.total, c.CF.map(function(o){return L2(o.ownF+o.tlBal+o.wclBal);}), "tot") +
+      tr("<b>"+T.assets+"</b>", c.CF.map(function(){return "";})) + tr(T.nfa, cf("nfa")) + tr(T.cash, cf("close")) +
+      tr(T.total, c.CF.map(function(o){return L2(o.nfa+o.close);}), "tot"));
+    document.getElementById("pr-print").innerHTML = h;
+    document.getElementById("pr-sum").innerHTML =
+      '<div><span>'+T.s_cost+'</span><b>₹'+L2(c.total)+' '+T.inl+'</b></div><div><span>'+T.s_loan+'</span><b>₹'+L2(c.tl+c.wcl)+' '+T.inl+'</b></div>'+
+      '<div><span>'+T.s_np+'</span><b>₹'+(P[0]?L2(P[0].np):"0")+' '+T.inl+'</b></div><div><span>'+T.s_dscr+'</span><b>'+(c.avg!=null?c.avg.toFixed(2):"—")+'</b></div>'+
+      '<div><span>'+T.s_bep+'</span><b>'+bep1+'</b></div>';
+    var w = [];
+    if (!c.rows.length) w.push(T.w_sales);
+    if (c.avg != null && c.avg < 1.5) w.push(T.w_dscr);
+    if (c.rows.length && P.some(function(o){ return o.np < 0; })) w.push(T.w_loss);
+    document.getElementById("pr-warn").innerHTML = w.map(function(x){ return '<div class="pr-warn">'+x+'</div>'; }).join("");
+  }
+  function update(){ read(); save(D); render(); }
+
+  fill(); render();
+  form.addEventListener("input", update);
+  form.addEventListener("change", update);
+  form.addEventListener("click", function(e){
+    if (e.target.classList.contains("x")){ e.target.closest("tr").remove(); update(); }
+    var add = e.target.dataset && e.target.dataset.add;
+    if (add){ read(); D[add].push(add === "mach" ? ["", 0] : ["", "", 0, 0, 5]); drawRows(add); save(D); render(); }
+  });
+  document.getElementById("pr-reset").addEventListener("click", function(){
+    var keep = {}; ["name","father","constitution","address","block","district","state","pin","mobile"].forEach(function(k){ keep[k] = D[k]; });
+    D = Object.assign(example(), keep); fill(); save(D); render();
+  });
+  document.getElementById("pr-printbtn").addEventListener("click", function(){ window.print(); });
+  document.getElementById("pr-pick").addEventListener("change", function(){
+    var v = this.value; location.href = "/entrepreneurship-viewer/project-report/" + (v ? v + "/" : "") + (HI ? "?lang=hi" : "");
+  });
+})();
+</script>
+{% endblock %}

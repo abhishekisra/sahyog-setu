@@ -1,6 +1,15 @@
 from django.urls import path
 from . import views
+from . import udyam_views
 
 urlpatterns = [
     path('entrepreneurship-viewer/', views.entrepreneurship_finder, name='entrepreneurship_finder'),
+    # 2026-12-11 Entrepreneurship A to Z (udyam_views.py)
+    path('entrepreneurship-viewer/start/', udyam_views.hub, name='udyam_hub'),
+    path('entrepreneurship-viewer/business-guides/', udyam_views.guides, name='udyam_guides'),
+    path('entrepreneurship-viewer/business-guides/<slug:slug>/', udyam_views.guide, name='udyam_guide'),
+    path('entrepreneurship-viewer/project-report/', udyam_views.report, name='udyam_report_blank'),
+    path('entrepreneurship-viewer/project-report/<slug:slug>/', udyam_views.report, name='udyam_report'),
+    path('entrepreneurship-viewer/check-eligibility/', udyam_views.eligibility, name='udyam_eligibility'),
+    path('entrepreneurship-viewer/shg-legal-guide/', udyam_views.shg, name='udyam_shg'),
 ]
