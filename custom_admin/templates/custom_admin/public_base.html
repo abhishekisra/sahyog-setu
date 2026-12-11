@@ -415,6 +415,14 @@
 </style>
     {% block head %}{% endblock %}
     {% include 'custom_admin/_ssh_header_style.html' %}
+<style>
+/* 2026-12-11 (user: "laptop mein pages ki chaurai badhao, sabhi pages ki, laptop mein kewal"): wider content on
+   laptop/desktop only (1200px+); phone and tablet unchanged. Forms (login, signup, verify) stay narrow on purpose. */
+@media (min-width:1200px){
+  html body .container, html body .yk-wrap, html body .sqz-grid, html body .wrap{ max-width:min(94vw,1560px) !important; }
+  html body .dq-wrap{ max-width:min(94vw,1000px) !important; }
+}
+</style>
 </head>
 
 <body>

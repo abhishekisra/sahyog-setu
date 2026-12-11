@@ -110,6 +110,9 @@
   .sq-back-link:hover{ color:var(--gold-hi); }
 
   .sq-stage{ width:100%; max-width:760px; margin:20px auto 0; }
+  /* 2026-12-11 (user: "laptop mein sabhi pages ki chaurai badhao"): laptop only */
+  @media (min-width:1024px){ .sq-stage{ max-width:1080px; } }
+  @media (min-width:1440px){ .sq-stage{ max-width:1200px; } }
   .sq-panel{
     position:relative; border-radius:26px;
     background:linear-gradient(165deg,var(--card-hi),var(--card));

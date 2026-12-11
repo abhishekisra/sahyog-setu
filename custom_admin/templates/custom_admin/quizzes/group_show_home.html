@@ -20,6 +20,8 @@ body{margin:0;color:var(--ink);font:16px/1.5 'Mukta',system-ui,sans-serif;paddin
 .top b{font-family:'Fraunces',serif;font-size:17px}
 .top a{font-size:13px;color:var(--mute);text-decoration:none;border:1px solid var(--line);padding:7px 14px;border-radius:99px}
 .wrap{max-width:1240px;margin:0 auto;padding:20px 16px 60px}
+/* 2026-12-11 (user: "laptop mein sabhi pages ki chaurai badhao"): laptop only */
+@media (min-width:1200px){.wrap{max-width:min(94vw,1560px)}}
 .hero{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:20px;padding:24px 28px}
 h1,h2{font-family:'Fraunces',Georgia,serif;margin:0}
 h1{font-size:30px}.hero p{margin:6px 0 0;color:rgba(255,255,255,.85);max-width:620px}

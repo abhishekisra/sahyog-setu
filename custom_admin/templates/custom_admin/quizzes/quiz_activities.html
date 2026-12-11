@@ -5,9 +5,12 @@
     <header class="ss-quiz-header">
         <div class="container">
             <div class="ss-header-content">
+                {% comment %}2026-12-11 (user: "logo ka bada roop aata hai refresh par certificate page par"): the size
+                   (and on the certificate page the hide) sit on the element itself -- the page CSS comes later, so
+                   the 800 px logo flashed for a moment on refresh.{% endcomment %}
                 <div class="ss-logo-area">
                     {% load static %}
-                    <img src="{% static 'custom_admin/images/logo-dark.png' %}" alt="Sahyog Setu" class="ss-logo">
+                    <img src="{% static 'custom_admin/images/logo-dark.png' %}" alt="Sahyog Setu" class="ss-logo" height="48" style="height:48px;width:auto">
                     <div class="ss-brand-info">
                         <span class="ss-brand-name">Sahyog Setu</span>
                     </div>
