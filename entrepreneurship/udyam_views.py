@@ -94,9 +94,9 @@ STEPS = [
     ("idea", "business-guides/", ("Choose a business", "व्यवसाय चुनें"),
      ("18 tested small business ideas with skills, machines, raw material and where to sell.",
       "कौशल, मशीन, कच्चा माल और बिक्री की जगह के साथ 18 परखे हुए छोटे व्यवसाय।")),
-    ("learn", "/quizzes/", ("Learn the skills", "कौशल सीखें"),
-     ("Free quizzes with a certificate on business planning, pricing, branding and bookkeeping.",
-      "व्यवसाय योजना, मूल्य निर्धारण, ब्रांडिंग और हिसाब-किताब पर प्रमाण पत्र वाली मुफ़्त क्विज़।")),
+    ("learn", "udyami-ready/", ("Learn the skills", "कौशल सीखें"),
+     ("Pass four free quizzes on business planning, pricing, branding and bookkeeping and get the Udyami Ready certificate.",
+      "व्यवसाय योजना, मूल्य निर्धारण, ब्रांडिंग और हिसाब-किताब की चार मुफ़्त क्विज़ पास करें और उद्यमी रेडी प्रमाण पत्र पाएँ।")),
     ("plan", "project-report/", ("Make a project report", "प्रोजेक्ट रिपोर्ट बनाएँ"),
      ("Fill a bank-style project report for your business; cost, loan, profit, break-even and DSCR are worked out for you.",
       "अपने व्यवसाय की बैंक जैसी प्रोजेक्ट रिपोर्ट भरें; लागत, ऋण, मुनाफ़ा, ब्रेक-ईवन और DSCR अपने आप निकलेंगे।")),
@@ -390,7 +390,42 @@ def calculators(request):
     return render(request, "custom_admin/entrepreneurship/udyam/calculators.html", ctx)
 
 
+def udyami_ready(request):
+    from . import udyami
+    lang = _lang(request)
+    hi = lang == "hi"
+    user = request.user if request.user.is_authenticated else None
+    rows, done = udyami.progress(user.id if user else None, lang)
+    title = "उद्यमी रेडी प्रमाण पत्र: चार व्यवसाय क्विज़ पास करें" if hi else "Udyami Ready Certificate: Pass Four Business Quizzes"
+    desc = ("व्यवसाय योजना, मूल्य निर्धारण, ब्रांडिंग और मार्केटिंग, और हिसाब-किताब की चारों मुफ़्त क्विज़ पास करें और एक संयुक्त उद्यमी रेडी प्रमाण पत्र पाएँ।" if hi else
+            "Pass the four free quizzes on business planning, pricing, branding and marketing, and bookkeeping, and get one combined Udyami Ready certificate.")
+    ctx = _ctx(request, lang, ROOT + "udyami-ready/", title, desc, [(("उद्यमी रेडी" if hi else "Udyami Ready"), ROOT + "udyami-ready/")])
+    here = ROOT + "udyami-ready/" + _q(lang)
+    ctx.update({"rows": rows, "done": done, "user_in": bool(user), "n_done": sum(1 for r in rows if r["pct"] is not None),
+                "login_url": "/accounts/login/?next=" + here.replace("?", "%3F").replace("=", "%3D"),
+                "cert_id": udyami.cert_id_for(user.id) if user and done else "", "sb": _stepbar(lang, "learn")})
+    return render(request, "custom_admin/entrepreneurship/udyam/udyami_ready.html", ctx)
+
+
+def udyami_ready_file(request, fmt):
+    from django.http import Http404, HttpResponse
+    from . import udyami
+    if fmt not in ("jpg", "pdf") or not request.user.is_authenticated:
+        raise Http404
+    rows, done = udyami.progress(request.user.id)
+    if not done:
+        raise Http404
+    if fmt == "pdf":
+        data, ctype = udyami.render_pdf(request.user, rows), "application/pdf"
+    else:
+        data, ctype = udyami.render_jpeg(request.user, rows), "image/jpeg"
+    resp = HttpResponse(data, content_type=ctype)
+    resp["Content-Disposition"] = f'attachment; filename="Udyami-Ready-{udyami.cert_id_for(request.user.id)}.{fmt}"'
+    resp["Cache-Control"] = "private, no-store"
+    return resp
+
+
 def sitemap_urls():
-    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "calculators/", "project-report/"]
+    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "calculators/", "udyami-ready/", "project-report/"]
     paths += [f"business-guides/{b['slug']}/" for b in BUSINESSES] + [f"project-report/{b['slug']}/" for b in BUSINESSES]
     return [BASE + ROOT + p for p in paths]

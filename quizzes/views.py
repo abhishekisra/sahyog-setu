@@ -2546,6 +2546,11 @@ def verify_certificate(request, cert_id):
     attempt = QuizAttempt.objects.filter(certificate_id=cert_id).select_related("quiz", "user").first()
 
     context = {"cert_id": cert_id, "attempt": None, "lang": "en", "languages": []}
+    if not attempt and cert_id.startswith("SS-UR-"):
+        # 2026-12-11 Udyami Ready combined certificate (entrepreneurship/udyami.py): signed id, passes re-checked live
+        from entrepreneurship.udyami import verify as ur_verify
+        context["attempt"] = ur_verify(cert_id)
+        return render(request, "custom_admin/quizzes/verify_certificate.html", context)
     if not attempt and cert_id.startswith("SS-GQS-"):
         # 2026-12-01 Group Quiz Show certificate: issued in a group's name (no personal data)
         from .group_show import parse_cert_id, group_stats

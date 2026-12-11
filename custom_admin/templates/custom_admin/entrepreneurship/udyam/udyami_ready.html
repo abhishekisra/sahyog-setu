@@ -1,0 +1,55 @@
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% comment %}2026-12-11 Udyami Ready: 4 quizzes -> one combined certificate (entrepreneurship/udyami.py).{% endcomment %}
+{% block style %}
+  .ur-prog{display:flex;align-items:center;gap:12px;margin:18px 0 6px;font-weight:700;color:var(--deep);}
+  .ur-bar{flex:1;height:10px;background:var(--sunken);border-radius:6px;overflow:hidden;max-width:360px;}
+  .ur-bar i{display:block;height:100%;background:var(--gold);}
+  .ur-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+  .ur-list li{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;}
+  .ur-n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sunken);color:var(--deep);font-weight:800;}
+  .ur-list li.ok .ur-n{background:var(--deep);color:var(--gold);}
+  .ur-t{flex:1;min-width:0;}
+  .ur-t b{display:block;color:var(--deep);font-size:16px;}
+  .ur-t small{color:var(--muted);font-size:13.5px;}
+  .ur-list .ud-btn{white-space:nowrap;}
+  .ur-ok{font-weight:800;color:var(--deep);white-space:nowrap;}
+  .ur-cert{margin-top:22px;background:var(--deep);color:#fff;border-radius:14px;padding:18px 20px;}
+  .ur-cert h2{color:var(--gold);margin:0 0 6px;font-size:20px;}
+  .ur-cert p{margin:0 0 12px;line-height:1.55;}
+  .ur-cert .ud-btn{background:var(--gold);color:var(--deep);margin:4px 8px 4px 0;}
+  .ur-cert code{color:var(--gold);font-size:14px;}
+  .ur-login{margin-top:18px;background:var(--card);border:1px dashed var(--border);border-radius:12px;padding:14px 16px;}
+  @media (max-width:560px){.ur-list li{flex-wrap:wrap;}.ur-t{flex:1 1 calc(100% - 50px);}.ur-list .ud-btn,.ur-ok{margin-left:44px;}}
+{% endblock %}
+{% block content %}
+<header class="ud-hero">
+  <span class="ud-eyebrow">{% if lang == 'hi' %}उद्यमी रेडी{% else %}Udyami Ready{% endif %}</span>
+  <h1>{{ title }}</h1>
+  <p>{{ desc }}</p>
+</header>
+
+{% if user_in %}<div class="ur-prog"><span>{% if lang == 'hi' %}{{ n_done }}/4 पास{% else %}{{ n_done }} of 4 passed{% endif %}</span><div class="ur-bar"><i style="width:{% widthratio n_done 4 100 %}%"></i></div></div>{% endif %}
+
+<ol class="ur-list ud-sec">
+  {% for r in rows %}<li class="{% if r.pct is not None %}ok{% endif %}">
+    <span class="ur-n">{% if r.pct is not None %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+    <span class="ur-t"><b>{{ r.title }}</b><small>{% if r.pct is not None %}{% if lang == 'hi' %}पास, {{ r.pct }}%{% else %}Passed with {{ r.pct }}%{% endif %}{% else %}{% if lang == 'hi' %}60% या ज़्यादा लाकर पास करें{% else %}Score 60% or more to pass{% endif %}{% endif %}</small></span>
+    {% if r.pct is not None %}<span class="ur-ok">{% if lang == 'hi' %}पूरा{% else %}Done{% endif %}</span>{% else %}<a class="ud-btn" href="{{ r.url }}">{% if lang == 'hi' %}क्विज़ शुरू करें{% else %}Start quiz{% endif %} →</a>{% endif %}
+  </li>{% endfor %}
+</ol>
+
+{% if done %}
+<section class="ur-cert">
+  <h2>{% if lang == 'hi' %}बधाई हो! आप उद्यमी रेडी हैं।{% else %}Congratulations! You are Udyami Ready.{% endif %}</h2>
+  <p>{% if lang == 'hi' %}आपने चारों क्विज़ पास कर ली हैं। अपना संयुक्त प्रमाण पत्र डाउनलोड करें।{% else %}You have passed all four quizzes. Download your combined certificate.{% endif %}<br>
+     {% if lang == 'hi' %}प्रमाण पत्र संख्या{% else %}Certificate No.{% endif %}: <code>{{ cert_id }}</code></p>
+  <a class="ud-btn" href="{% url 'udyami_ready_file' 'pdf' %}">{% if lang == 'hi' %}PDF डाउनलोड करें{% else %}Download PDF{% endif %}</a>
+  <a class="ud-btn" href="{% url 'udyami_ready_file' 'jpg' %}">{% if lang == 'hi' %}फ़ोटो डाउनलोड करें{% else %}Download image{% endif %}</a>
+  <a class="ud-btn" href="/certificate/verify/{{ cert_id }}/">{% if lang == 'hi' %}जाँचें{% else %}Verify{% endif %}</a>
+</section>
+{% elif not user_in %}
+<div class="ur-login">{% if lang == 'hi' %}अपनी प्रगति देखने और प्रमाण पत्र पाने के लिए <a href="{{ login_url }}">लॉग इन करें</a>। हर क्विज़ का अपना प्रमाण पत्र भी मिलता है।{% else %}<a href="{{ login_url }}">Log in</a> to see your progress and get the certificate. Each quiz also gives its own certificate.{% endif %}</div>
+{% endif %}
+
+<p class="ud-note" style="margin-top:18px">{% if lang == 'hi' %}हर क्विज़ मुफ़्त है और उसका अपना प्रमाण पत्र भी मिलता है। चारों पास होने पर यह संयुक्त प्रमाण पत्र अपने आप खुल जाता है।{% else %}Every quiz is free and gives its own certificate. When all four are passed, this combined certificate opens automatically.{% endif %}</p>
+{% endblock %}

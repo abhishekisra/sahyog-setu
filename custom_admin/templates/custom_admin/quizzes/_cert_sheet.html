@@ -77,13 +77,13 @@ Previous design: /root/sahyogsetu-backups/cert-v2-before-v3/.
   <div class="abs c pre" style="top:68mm">This is to certify that</div>
   <div class="abs c" style="top:75mm"><span class="name" id="scx-name">{{ c_name }}</span></div>
   <div class="abs c" style="top:98mm">
-    <div class="body" id="scx-body">{% if c_group %}{{ c_group_body|safe }}{% else %}has successfully completed the <b>{{ c_quiz }}</b>{% if c_quiz|lower|slice:"-4:" != "quiz" %} Quiz{% endif %} conducted through Sahyog Setu{% if c_place %} at <b>{{ c_place }}</b>{% endif %},<br>and is hereby awarded this certificate in recognition of the achievement.{% endif %}</div>
+    <div class="body" id="scx-body">{% if c_group %}{{ c_group_body|safe }}{% elif c_custom_body %}{{ c_custom_body|safe }}{% else %}has successfully completed the <b>{{ c_quiz }}</b>{% if c_quiz|lower|slice:"-4:" != "quiz" %} Quiz{% endif %} conducted through Sahyog Setu{% if c_place %} at <b>{{ c_place }}</b>{% endif %},<br>and is hereby awarded this certificate in recognition of the achievement.{% endif %}</div>
   </div>
 
   <div class="facts" id="scx-facts">
     {% if c_group %}<div class="fact"><div class="l">Total Points Scored</div><div class="v">{{ c_points }}</div></div>
     <div class="fact w"><div class="l">Position Secured</div><div class="v">{{ c_position }}</div></div>{% else %}
-    <div class="fact"><div class="l">Score{% if c_untimed %} · No timer{% endif %}</div><div class="v">{{ c_score }}%</div></div>
+    <div class="fact"><div class="l">{{ c_score_label|default:"Score" }}{% if c_untimed %} · No timer{% endif %}</div><div class="v">{{ c_score }}%</div></div>
     <div class="fact"><div class="l">Grade</div><div class="v">{{ c_grade|title }}</div></div>{% endif %}
     <div class="fact w"><div class="l">{% if c_group %}Date of Issue{% else %}Date of certification{% endif %}</div><div class="v">{{ c_date }}</div></div>
     <div class="fact w"><div class="l">Certificate No.</div><div class="v">{{ c_id }}</div></div>
