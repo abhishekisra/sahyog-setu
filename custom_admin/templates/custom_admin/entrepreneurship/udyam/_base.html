@@ -167,6 +167,38 @@
   @media (max-width:640px){.bp-sec>h2,.bg-sec>h2{margin:-14px -12px 12px !important;padding:10px 12px;}}
   @media print{.bp-sec>h2{background:none;color:#000 !important;margin:0 0 6px !important;padding:0;border-bottom:1px solid #999;}}
   @media (max-width:640px){.ud-tiles{grid-template-columns:repeat(2,1fr);}.ud-ix{grid-template-columns:1fr 1fr;}.ud-ph h2{font-size:17px;}}
+  /* 2026-12-11 (user): better background, formal + attractive + animated */
+  .ud{background-color:#F5F2E8;background-image:linear-gradient(180deg,#E6EEDF 0,rgba(245,242,232,0) 460px),radial-gradient(rgba(40,53,42,.07) 1px,transparent 1.3px);background-size:auto,22px 22px;}
+  .ud-hero{position:relative;overflow:hidden;margin-top:18px;padding:26px 30px 26px 32px;border:1px solid #E3DCC7;border-radius:14px;
+    background:linear-gradient(115deg,#FFFFFF 0%,#FFFDF6 55%,#F1F4EA 100%);box-shadow:0 6px 20px rgba(40,53,42,.08);}
+  .ud-hero::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#FF9933 0 33%,#E9E2CC 33% 66%,#138808 66% 100%);}
+  .ud-hero::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,215,0,.20) 0,rgba(255,215,0,.06) 45%,transparent 70%);pointer-events:none;}
+  .ud-hero>*{position:relative;z-index:1;}
+  .gh{align-items:stretch;} .gh .ud-hero{flex:1;} .gh .pic{margin-top:18px;align-self:center;}
+  @keyframes udUp{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:none;}}
+  @keyframes udLine{from{width:0;}to{width:90px;}}
+  @keyframes udGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,215,0,.0);}50%{box-shadow:0 0 0 5px rgba(255,215,0,.35);}}
+  .ud-hero{animation:udUp .55s ease-out both;}
+  .ud-hero h1::after{animation:udLine .8s .25s ease-out both;}
+  .ud-sb li.on a i{animation:udGlow 2.4s ease-in-out infinite;}
+  .ud-pi{transition:transform .2s;}
+  .ud-panel:hover .ud-pi,.hs a:hover .ud-pi,.ud-link:hover .li{transform:scale(1.08) rotate(-4deg);}
+  .ud-js .ud-rv{opacity:0;transform:translateY(18px);transition:opacity .5s ease-out,transform .5s ease-out;}
+  .ud-js .ud-rv.in{opacity:1;transform:none;}
+  @media (max-width:640px){.ud-hero{padding:18px 16px 18px 20px;border-radius:10px;}}
+  @media (prefers-reduced-motion:reduce){.ud-hero,.ud-hero h1::after,.ud-sb li.on a i{animation:none;}.ud-js .ud-rv{opacity:1;transform:none;transition:none;}}
+  @media print{.ud{background:#fff !important;}.ud-hero{box-shadow:none;animation:none;}.ud-js .ud-rv{opacity:1 !important;transform:none !important;}}
+  /* 2026-12-11 (user): full page width on laptop / computer */
+  @media (min-width:900px){
+    .ud-wrap,.ud-crumbs{max-width:none;padding-left:clamp(24px,3.2vw,56px);padding-right:clamp(24px,3.2vw,56px);}
+    .ud-hero h1{max-width:1100px;} .ud-hero p{max-width:980px;}
+    .hs{grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
+  }
+  @media (min-width:1500px){
+    .ud-cards{grid-template-columns:repeat(3,minmax(0,1fr));}
+    .ud-sb ol{grid-template-columns:repeat(8,minmax(0,1fr));}
+  }
   {% block style %}{% endblock %}
 </style>
 <div class="ud">
@@ -187,5 +219,14 @@
     </nav>{% endif %}
   </div>
 </div>
+<script>/* 2026-12-11 reveal cards on scroll (skipped for reduced motion / old browsers) */
+(function(){try{if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var root=document.querySelector('.ud');if(!root)return;root.classList.add('ud-js');
+var els=root.querySelectorAll('.ud-panel,.hs>li,.ud-link,.ud-tile,.ud-ix>a,.bp-sec,.bg-sec,.cx-card');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;el.classList.add('in');io.unobserve(el);}});},{rootMargin:'0px 0px -40px 0px'});
+var row={};els.forEach(function(el){el.classList.add('ud-rv');var t=Math.round(el.getBoundingClientRect().top);row[t]=(row[t]||0)+1;el.style.transitionDelay=Math.min(row[t]-1,5)*70+'ms';io.observe(el);});
+window.addEventListener('beforeprint',function(){els.forEach(function(el){el.classList.add('in');});});
+setTimeout(function(){els.forEach(function(el){if(el.getBoundingClientRect().top<innerHeight)el.classList.add('in');});},1500);
+}catch(e){}})();</script>
 {% include 'custom_admin/entrepreneurship/_download_login.html' %}
 {% endblock %}
