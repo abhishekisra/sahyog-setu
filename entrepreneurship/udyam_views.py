@@ -98,8 +98,8 @@ STEPS = [  # 2026-12-11 user order: business plan -> entity registration -> lega
      ("Read the guide, fill your own plan (English, Hindi or Marathi), then the bank-format project report if you need a loan.",
       "गाइड पढ़ें, अपनी योजना भरें (हिंदी, अंग्रेज़ी या मराठी), फिर ऋण चाहिए तो बैंक प्रारूप की प्रोजेक्ट रिपोर्ट।")),
     ("entity", "entity-registration/", ("Register your entity", "संस्था पंजीकरण"),
-     ("Choose the right legal form: proprietorship, SHG, partnership, LLP, company, cooperative or FPO, and register it.",
-      "सही क़ानूनी रूप चुनें: एकल स्वामित्व, SHG, साझेदारी, LLP, कंपनी, सहकारी या FPO, और पंजीकरण करें।")),
+     ("Choose the right legal form: proprietorship, partnership, LLP, company, cooperative or FPO, and register it. An SHG is never registered.",
+      "सही क़ानूनी रूप चुनें: एकल स्वामित्व, साझेदारी, LLP, कंपनी, सहकारी या FPO, और पंजीकरण करें। SHG का पंजीकरण नहीं होता।")),
     ("legal", "legal-compliance/", ("Legal compliance", "क़ानूनी अनुपालन"),
      ("Udyam, FSSAI, GST, shop licence, labels, tax returns and workers' rules, plus the SHG legal guide.",
       "उद्यम, FSSAI, GST, दुकान लाइसेंस, लेबल, टैक्स रिटर्न और कर्मचारियों के नियम, साथ में SHG क़ानूनी गाइड।")),
@@ -374,8 +374,8 @@ def shg(request):
     secs = _secs(SHG_SECTIONS, lang)
     title = "SHG क़ानूनी अनुपालन गाइड: नियम, बैंक खाता, किताबें, FSSAI, GST और बीमा" if hi else \
         "SHG Legal Compliance Guide: Rules, Bank Account, Books, FSSAI, GST and Insurance"
-    desc = ("स्वयं सहायता समूह के लिए पूरी गाइड: पंजीकरण, उपनियम, पंचसूत्र, बैंक KYC, रजिस्टर, ऋण, व्यवसाय के पंजीकरण, टैक्स, कर्मचारी और बीमा।" if hi else
-            "A complete guide for Self Help Groups: registration, bylaws, Panchasutra, bank KYC, registers, loans, business registrations, tax, workers and insurance.")
+    desc = ("स्वयं सहायता समूह के लिए पूरी गाइड: SHG कोड, उपनियम, पंचसूत्र, बैंक KYC, रजिस्टर, ऋण, व्यवसाय के पंजीकरण, टैक्स, कर्मचारी और बीमा।" if hi else
+            "A complete guide for Self Help Groups: SHG code, bylaws, Panchasutra, bank KYC, registers, loans, business registrations, tax, workers and insurance.")
     faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": s["title"],
                                                 "acceptedAnswer": {"@type": "Answer", "text": " ".join(s["points"])}} for s in secs[:6]]}
     ctx = _ctx(request, lang, ROOT + "shg-legal-guide/", title, desc, [(L[lang]["shg"], ROOT + "shg-legal-guide/")], [faq])

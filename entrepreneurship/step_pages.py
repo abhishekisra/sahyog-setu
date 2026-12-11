@@ -28,11 +28,13 @@ ENTITY = [
     ("shg", {
         "en": ("Self-help group (SHG)", [
             "Usually 10 to 20 members, mostly women, who save together, lend to each other and can take bank loans as a group.",
-            "Formed with the help of the rural or urban livelihoods mission; it needs rules, regular meetings, books and a bank account.",
+            "An SHG is never registered under any Act. It is formed with the help of the rural or urban livelihoods mission and gets an SHG code.",
+            "It needs written rules, regular meetings, books and a bank account in the group's name.",
             "Good for starting small group businesses; for bigger trade, SHGs come together in village organisations, federations or a producer company."]),
         "hi": ("स्वयं सहायता समूह (SHG)", [
             "आमतौर पर 10 से 20 सदस्य, ज़्यादातर महिलाएँ, जो साथ बचत करते हैं, आपस में उधार देते हैं और समूह के रूप में बैंक ऋण ले सकते हैं।",
-            "ग्रामीण या शहरी आजीविका मिशन की मदद से बनता है; नियम, नियमित बैठक, किताबें और बैंक खाता ज़रूरी।",
+            "SHG का किसी भी क़ानून के तहत पंजीकरण नहीं होता। यह ग्रामीण या शहरी आजीविका मिशन की मदद से बनता है और इसे SHG कोड मिलता है।",
+            "लिखित नियम, नियमित बैठक, किताबें और समूह के नाम बैंक खाता ज़रूरी।",
             "छोटे समूह व्यवसाय शुरू करने के लिए अच्छा; बड़े व्यापार के लिए SHG ग्राम संगठन, संघ या उत्पादक कंपनी में जुड़ते हैं।"])},
         [("SHG formation", "SHG गठन", ORG.format(1)), ("SHG legal guide", "SHG क़ानूनी गाइड", "/entrepreneurship-viewer/shg-legal-guide/")]),
     ("partner", {
@@ -164,10 +166,10 @@ BRAND = [
 PAGES = {
     "entity": {"sections": ENTITY, "path": "entity-registration/",
                "eyebrow": ("Entity Registration", "संस्था पंजीकरण"),
-               "title": ("Choose and Register Your Business Entity: Proprietorship, SHG, Partnership, LLP, Company, Cooperative, FPO",
-                         "व्यवसाय का क़ानूनी रूप चुनें और पंजीकरण करें: एकल स्वामित्व, SHG, साझेदारी, LLP, कंपनी, सहकारी, FPO"),
-               "desc": ("Which legal form suits your business, who is responsible for debts, and how to register each one.",
-                        "आपके व्यवसाय के लिए कौन सा क़ानूनी रूप सही है, कर्ज़ की ज़िम्मेदारी किसकी, और हर एक का पंजीकरण कैसे करें।"),
+               "title": ("Choose Your Business Entity: Proprietorship, SHG, Partnership, LLP, Company, Cooperative, FPO",
+                         "व्यवसाय का क़ानूनी रूप चुनें: एकल स्वामित्व, SHG, साझेदारी, LLP, कंपनी, सहकारी, FPO"),
+               "desc": ("Which legal form suits your business, who is responsible for debts, and how to register it. An SHG is never registered.",
+                        "आपके व्यवसाय के लिए कौन सा क़ानूनी रूप सही है, कर्ज़ की ज़िम्मेदारी किसकी, और पंजीकरण कैसे करें। SHG का पंजीकरण नहीं होता।"),
                "note": ("Rules and fees change; confirm on the official portal or with a chartered accountant before registering.",
                         "नियम और फ़ीस बदलते रहते हैं; पंजीकरण से पहले आधिकारिक पोर्टल या चार्टर्ड अकाउंटेंट से पुष्टि करें।")},
     "legal": {"sections": COMPLIANCE, "path": "legal-compliance/",

@@ -12,16 +12,16 @@ SCHEME_URL = "/scheme-viewer/?scheme={}"
 # Each section: (id, {en: (title, [points]), hi: (...)}, [links (en, hi, url)])
 SHG_SECTIONS = [
     ("what", {
-        "en": ("What an SHG is and whether it must be registered", [
+        "en": ("What an SHG is (an SHG is not registered)", [
             "A Self Help Group (SHG) is an informal group, usually of 10 to 20 members from similar backgrounds, mostly women, who save together and lend to each other.",
             "Under the National Rural Livelihoods Mission (DAY-NRLM), smaller groups are allowed in difficult areas and for special groups such as persons with disabilities or the elderly.",
-            "An SHG does not need registration under any Act to work. It joins the mission through the State Rural Livelihood Mission (SRLM) and the Village Organisation (VO) in your area, and gets an SHG code.",
+            "An SHG is never registered under any Act. It joins the mission through the State Rural Livelihood Mission (SRLM) and the Village Organisation (VO) in your area, and gets an SHG code.",
             "One person should be a member of only one SHG under the mission.",
         ]),
-        "hi": ("SHG क्या है और क्या इसका पंजीकरण ज़रूरी है", [
+        "hi": ("SHG क्या है (SHG का पंजीकरण नहीं होता)", [
             "स्वयं सहायता समूह (SHG) एक अनौपचारिक समूह है, आमतौर पर एक जैसी पृष्ठभूमि के 10 से 20 सदस्य, ज़्यादातर महिलाएँ, जो मिलकर बचत करते हैं और एक-दूसरे को ऋण देते हैं।",
             "राष्ट्रीय ग्रामीण आजीविका मिशन (DAY-NRLM) में कठिन क्षेत्रों और दिव्यांग या बुज़ुर्ग जैसे विशेष समूहों के लिए छोटे समूह भी मान्य हैं।",
-            "SHG को काम करने के लिए किसी क़ानून के तहत पंजीकरण की ज़रूरत नहीं है। यह आपके क्षेत्र के राज्य ग्रामीण आजीविका मिशन (SRLM) और ग्राम संगठन (VO) के ज़रिए मिशन से जुड़ता है और SHG कोड पाता है।",
+            "SHG का किसी भी क़ानून के तहत पंजीकरण नहीं होता। यह आपके क्षेत्र के राज्य ग्रामीण आजीविका मिशन (SRLM) और ग्राम संगठन (VO) के ज़रिए मिशन से जुड़ता है और SHG कोड पाता है।",
             "मिशन में एक व्यक्ति सिर्फ़ एक SHG का सदस्य होना चाहिए।",
         ])}, [("SHG formation steps", "SHG बनाने के चरण", ENTITY_URL.format(1)), ("DAY-NRLM scheme", "DAY-NRLM योजना", SCHEME_URL.format(4370))]),
     ("rules", {
