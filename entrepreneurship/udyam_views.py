@@ -130,7 +130,7 @@ def _stepbar(lang, cur):
     return {"pos": pos, "items": items, "cur": idx is not None, "n": (idx + 1) if idx is not None else 0, "total": len(items),
             "prev": items[idx - 1] if idx else None, "next": items[idx + 1] if idx is not None and idx + 1 < len(items) else None,
             "label": ("चरण" if hi else "Step"), "of": ("में से" if hi else "of"), "prev_l": ("पिछला" if hi else "Previous"),
-            "next_l": ("अगला" if hi else "Next"), "all": ("उद्यम यात्रा" if hi else "Udyam Yatra"), "all_url": ROOT + "start/" + _q(lang)}
+            "next_l": ("अगला" if hi else "Next"), "step_l": ("चरण" if hi else "Step"), "all": ("उद्यम यात्रा" if hi else "Udyam Yatra"), "all_url": ROOT + "start/" + _q(lang)}
 
 
 def hub(request):
