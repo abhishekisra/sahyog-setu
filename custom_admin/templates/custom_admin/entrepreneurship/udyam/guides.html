@@ -1,12 +1,4 @@
-{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
-{% block style %}
-  .ud-bcard{display:flex;flex-direction:column;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;text-decoration:none;color:var(--text);}
-  .ud-bcard:hover{border-color:var(--deep);}
-  .ud-bcard h3{font-size:17px;}
-  .ud-bcard p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.55;}
-  .ud-bcard .c{font-size:13.5px;font-weight:700;color:var(--deep);}
-  .ud-bcard .go{font-size:13.5px;font-weight:700;color:var(--terra);margin-top:auto;}
-{% endblock %}
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}{% load ud_icons %}
 {% block content %}
 <header class="ud-hero">
   <span class="ud-eyebrow">{{ L.guides }}</span>
@@ -14,11 +6,9 @@
   <p>{{ desc }}</p>
 </header>
 {% for c in cats %}
-<section class="ud-sec">
-  <h2>{{ c.name }}</h2>
-  <div class="ud-grid">{% for b in c.items %}
-    <a class="ud-bcard" href="{{ b.url }}"><h3>{{ b.name }}</h3><p>{{ b.summary }}</p><span class="c">{{ L.cost }}: ₹{{ b.cost }} {{ L.lakh }}</span><span class="go">{{ L.open }} →</span></a>{% endfor %}
-  </div>
+<section class="ud-panel">
+  <header class="ud-ph"><span class="ud-pi">{% udicon c.icon 22 %}</span><h2>{{ c.name }}</h2></header>
+  <div class="ud-tiles" style="padding:14px">{% for b in c.items %}<a class="ud-tile" href="{{ b.url }}" title="{{ b.summary }}"><span class="pic">{% if b.pic %}<img src="{{ b.pic }}" alt="" loading="lazy">{% else %}{% udicon b.icon 64 %}{% endif %}</span><b>{{ b.name }}</b><small>{{ L.cost }}: ₹{{ b.cost }} {{ L.lakh }}</small></a>{% endfor %}</div>
 </section>
 {% endfor %}
 <p class="ud-note" style="margin-top:20px">{{ L.disclaimer }}</p>

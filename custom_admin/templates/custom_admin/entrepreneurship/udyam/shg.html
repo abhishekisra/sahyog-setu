@@ -1,24 +1,16 @@
-{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
-{% block style %}
-  .ud-toc{display:flex;flex-wrap:wrap;gap:8px;}
-  .ud-toc a{font-size:14px;padding:6px 12px;border-radius:18px;border:1px solid var(--border);background:var(--card);color:var(--deep);text-decoration:none;font-weight:600;}
-  .ud-shg{scroll-margin-top:90px;}
-  .ud-shg h2{display:flex;gap:10px;align-items:baseline;}
-  .ud-shg h2 .n{flex-shrink:0;display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--deep);color:var(--gold);align-items:center;justify-content:center;font-size:14px;}
-  .ud-shg .ud-chips{margin-top:12px;}
-{% endblock %}
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}{% load ud_icons %}
 {% block content %}
 <header class="ud-hero">
   <span class="ud-eyebrow">{{ eyebrow }}</span>
   <h1>{{ title }}</h1>
   <p>{{ desc }}</p>
 </header>
-<nav class="ud-sec ud-toc" aria-label="Contents">{% for s in secs %}<a href="#{{ s.id }}">{{ forloop.counter }}. {{ s.title }}</a>{% endfor %}</nav>
+<nav class="ud-ix" aria-label="Contents">{% for s in secs %}<a href="#{{ s.id }}"><span class="ud-pi">{% udicon s.icon 18 %}</span><span>{{ forloop.counter }}. {{ s.title }}</span></a>{% endfor %}</nav>
 {% for s in secs %}
-<section class="ud-sec ud-card ud-shg" id="{{ s.id }}">
-  <h2><span class="n">{{ forloop.counter }}</span><span>{{ s.title }}</span></h2>
-  <ul class="ud-list">{% for p in s.points %}<li>{{ p }}</li>{% endfor %}</ul>
-  {% if s.links %}<div class="ud-chips">{% for l in s.links %}<a class="ud-chip" href="{{ l.url }}"{% if l.ext %} target="_blank" rel="noopener"{% endif %}>{{ l.title }} →</a>{% endfor %}</div>{% endif %}
+<section class="ud-panel" id="{{ s.id }}">
+  <header class="ud-ph"><span class="ud-pi">{% udicon s.icon 22 %}</span><h2>{{ forloop.counter }}. {{ s.title }}</h2></header>
+  <ul class="ud-pts">{% for p in s.points %}<li>{% udicon "check" 20 %}<span>{{ p }}</span></li>{% endfor %}</ul>
+  {% if s.links %}<div class="ud-pl">{% for l in s.links %}<a class="ud-act" href="{{ l.url }}"{% if l.ext %} target="_blank" rel="noopener"{% endif %}>{{ l.title }} →</a>{% endfor %}</div>{% endif %}
 </section>
 {% endfor %}
 <p class="ud-note" style="margin-top:20px">{{ note }}</p>

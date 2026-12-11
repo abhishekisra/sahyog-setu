@@ -17,7 +17,7 @@
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-c89ffb657d.css" rel="stylesheet">
 {% block extra_head %}{% endblock %}
 {% endblock %}
-{% block body %}
+{% block body %}{% load ud_icons %}
 <style>
   .ud{--deep:#28352A;--gold:#FFD700;--gold-ink:#8A6C09;--paper:#FAF6EC;--card:#fff;--sunken:#EEF1E5;--terra:#B8532F;
     --text:#26251F;--muted:#6B6A5E;--border:#E3DCC7;background:var(--paper);color:var(--text);
@@ -70,6 +70,48 @@
   .ud-pn small{display:block;font-size:12.5px;font-weight:600;opacity:.8;}
   .ud-pn a.next small{color:var(--gold);opacity:1;}
   @media (max-width:640px){.ud-pn a{max-width:100%;}}
+  /* ---- 2026-12-11 formal pass (user: "formal look, govt form jaisa, kam padha-likha bhi use kar sake"):
+     square-ish panels with a header strip, big text and touch targets, an icon on every item ---- */
+  .ud{font-size:17px;}
+  .ud-eyebrow{border-radius:3px;letter-spacing:.06em;background:var(--deep);color:var(--gold);}
+  .ud-hero h1{padding-bottom:12px;position:relative;}
+  .ud-hero h1::after{content:"";position:absolute;left:0;bottom:0;width:90px;height:4px;background:var(--gold);}
+  .ud-card,.ud-sb,.ud-pn a,.bp-sec,.bg-sec,.cx-card,.bp-look,.bp-gate,.bg-toc,.ur-list li,.ur-cert,.ud-link{border-radius:6px !important;}
+  .ud-btn{border-radius:6px;min-height:46px;font-size:16px;padding:11px 20px;}
+  .ud-chip{border-radius:6px;min-height:44px;display:inline-flex;align-items:center;}
+  .ud-sb li a{border-radius:4px;}
+  .ud-sb li.done a{background:var(--sunken);color:var(--deep);}
+  .ud-sb li.done a i{background:var(--deep);color:var(--gold);}
+  .udi{flex:0 0 auto;vertical-align:middle;}
+  .ud-panel{background:#fff;border:1px solid #CFC7AD;border-radius:6px;margin-top:18px;overflow:hidden;scroll-margin-top:90px;}
+  .ud-ph{display:flex;align-items:center;gap:12px;background:var(--deep);padding:10px 16px;}
+  .ud-ph h2{color:#fff !important;font-size:19px;line-height:1.3;}
+  .ud-pi{width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--deep);display:flex;align-items:center;justify-content:center;flex:0 0 40px;}
+  .ud-pts{list-style:none;margin:0;padding:4px 18px 6px;}
+  .ud-pts li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #EEE8D6;line-height:1.6;}
+  .ud-pts li:last-child{border-bottom:0;}
+  .ud-pts li .udi{color:#2D6A4F;margin-top:3px;}
+  .ud-pl{display:flex;flex-wrap:wrap;gap:10px;padding:12px 18px 14px;background:#F7F5EE;border-top:1px solid #E3DCC7;}
+  .ud-act{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:1.5px solid var(--deep);border-radius:6px;background:#fff;color:var(--deep);font-weight:700;text-decoration:none;font-size:15.5px;}
+  .ud-act:hover{background:var(--deep);color:#fff;}
+  .ud-ix{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:18px;}
+  .ud-ix a{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid #CFC7AD;border-radius:6px;text-decoration:none;color:var(--deep);font-weight:700;font-size:15px;line-height:1.3;min-height:58px;}
+  .ud-ix a .ud-pi{width:34px;height:34px;flex-basis:34px;}
+  .ud-ix a:hover{border-color:var(--deep);}
+  .ud-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;}
+  .ud-tile{display:flex;flex-direction:column;background:#fff;border:1px solid #CFC7AD;border-radius:6px;overflow:hidden;text-decoration:none;color:var(--text);}
+  .ud-tile:hover{border-color:var(--deep);}
+  .ud-tile .pic{aspect-ratio:1/1;background:#FFD400;display:flex;align-items:center;justify-content:center;color:#1d1d1b;}
+  .ud-tile .pic .udi{width:58%;height:58%;stroke-width:1.6;}
+  .ud-tile .pic img{width:100%;height:100%;object-fit:cover;display:block;}
+  .ud-tile b{padding:9px 10px 2px;font-size:15px;line-height:1.3;color:var(--deep);}
+  .ud-tile small{padding:0 10px 10px;color:var(--muted);font-size:13.5px;}
+  .bp-sec,.bg-sec,.cx-card{border:1px solid #CFC7AD !important;border-top:1px solid #CFC7AD !important;overflow:hidden;}
+  .bp-sec>h2,.bg-sec>h2,.cx-card>h2{background:var(--deep);color:#fff !important;margin:-16px -18px 14px !important;padding:11px 18px;font-size:18px !important;}
+  .bp-how{border-left:4px solid var(--gold);border-radius:0 !important;}
+  @media (max-width:640px){.bp-sec>h2,.bg-sec>h2{margin:-14px -12px 12px !important;padding:10px 12px;}}
+  @media print{.bp-sec>h2{background:none;color:#000 !important;margin:0 0 6px !important;padding:0;border-bottom:1px solid #999;}}
+  @media (max-width:640px){.ud-tiles{grid-template-columns:repeat(2,1fr);}.ud-ix{grid-template-columns:1fr 1fr;}.ud-ph h2{font-size:17px;}}
   {% block style %}{% endblock %}
 </style>
 <div class="ud">
@@ -80,7 +122,7 @@
   <div class="ud-wrap">
     {% if sb.cur %}<nav class="ud-sb no-print" aria-label="{{ sb.all }}">
       <div class="ud-sb-top"><b>{{ sb.pos }}</b><a href="{{ sb.all_url }}">{{ sb.all }} →</a></div>
-      <ol>{% for s in sb.items %}<li{% if s.cur %} class="on" aria-current="step"{% endif %}><a href="{{ s.url }}"><i>{{ s.n }}</i><span>{{ s.title }}</span></a></li>{% endfor %}</ol>
+      <ol>{% for s in sb.items %}<li{% if s.cur %} class="on" aria-current="step"{% elif s.n < sb.n %} class="done"{% endif %}><a href="{{ s.url }}"><i>{{ s.n }}</i><span>{{ s.title }}</span></a></li>{% endfor %}</ol>
     </nav>
     <script>(function(){try{var o=document.querySelector('.ud-sb ol'),c=o&&o.querySelector('li.on');if(o&&c&&o.scrollWidth>o.clientWidth){o.scrollLeft=c.offsetLeft-o.clientWidth/2+c.clientWidth/2;}}catch(e){}})();</script>{% endif %}
     {% block content %}{% endblock %}

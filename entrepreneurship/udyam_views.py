@@ -139,7 +139,7 @@ def hub(request):
     steps = []
     for i, (key, href, title, text) in enumerate(STEPS, start=1):
         url = (href if href.startswith("/") else ROOT + href)
-        steps.append({"n": i, "key": key, "title": title[hi], "text": text[hi], "url": url + _q(lang)})
+        steps.append({"n": i, "key": key, "title": title[hi], "text": text[hi], "url": url + _q(lang), "icon": STEP_ICON.get(key, "check")})
     title = ("उद्यमिता और आजीविका: A से Z रास्ता" if hi else "Entrepreneurship and Livelihood: A to Z Path")
     desc = ("व्यवसाय चुनने से लेकर प्रोजेक्ट रिपोर्ट, ऋण, पंजीकरण, बिक्री और बढ़ने तक, छोटे उद्यमियों और SHG के लिए पूरा मुफ़्त रास्ता।" if hi else
             "A free, complete path for small entrepreneurs and SHGs: choose a business, make a project report, find loans, register, sell and grow.")
@@ -151,7 +151,9 @@ def hub(request):
 
 
 def _featured(lang):
-    return [{"name": b[lang]["name"], "url": f"{ROOT}business-guides/{b['slug']}/" + _q(lang)} for b in BUSINESSES]
+    pics = _pics()
+    return [{"name": b[lang]["name"], "url": f"{ROOT}business-guides/{b['slug']}/" + _q(lang), "pic": pics.get(b.get("pdf_id")),
+             "icon": b.get("icon") or CAT_ICON.get(b["cat"], "briefcase"), "cost": f"{_cost(b):.1f}"} for b in BUSINESSES]
 
 
 # ------------------------------------------------------------------ guides
@@ -164,11 +166,12 @@ def guides(request):
     lang = _lang(request)
     hi = lang == "hi"
     cats = []
+    pics = _pics()
     for key, names in CATEGORIES.items():
-        items = [{"name": b[lang]["name"], "summary": b[lang]["summary"], "cost": f"{_cost(b):.2f}",
-                  "url": f"{ROOT}business-guides/{b['slug']}/" + _q(lang)} for b in BUSINESSES if b["cat"] == key]
+        items = [{"name": b[lang]["name"], "summary": b[lang]["summary"], "cost": f"{_cost(b):.1f}", "pic": pics.get(b.get("pdf_id")),
+                  "icon": b.get("icon") or CAT_ICON.get(b["cat"], "briefcase"), "url": f"{ROOT}business-guides/{b['slug']}/" + _q(lang)} for b in BUSINESSES if b["cat"] == key]
         if items:
-            cats.append({"name": names[hi], "items": items})
+            cats.append({"name": names[hi], "items": items, "icon": CAT_ICON.get(key, "briefcase")})
     title = "छोटे व्यवसाय गाइड: 30 व्यवसाय, लागत, मशीन और प्रोजेक्ट रिपोर्ट" if hi else "Small Business Guides: 30 Ideas with Cost, Machines and Project Report"
     desc = ("पापड़, अचार, मसाले, टिफ़िन, बकरी पालन, मोमबत्ती, सेनेटरी नैपकिन और अन्य छोटे व्यवसायों की पूरी गाइड और भरने योग्य प्रोजेक्ट रिपोर्ट।" if hi else
             "Complete guides for papad, pickle, spices, tiffin, goat farming, candles, sanitary napkins and more small businesses, each with a fillable project report.")
@@ -204,6 +207,7 @@ def guide(request, slug):
                  "tool": [{"@type": "HowToTool", "name": x} for x in t["machines"]],
                  "step": [{"@type": "HowToStep", "name": s} for s in (L[lang]["skills"], L[lang]["regs"], L[lang]["make_plan"], L[lang]["sell"])]}])
     ctx.update({"b": b, "t": t, "schemes": schemes, "regs": _regs(b["regs"], lang), "quizzes": _quizzes(b["quizzes"], lang),
+                "pic": _pics().get(b.get("pdf_id")), "cat_icon": b.get("icon") or CAT_ICON.get(b["cat"], "briefcase"),
                 "pdf": pdf, "cost": {"pm": f"{p['pm']/100000:.2f}", "furn": f"{p['furn']/100000:.2f}", "wc": f"{p['wc']/100000:.2f}",
                                       "total": f"{_cost(b):.2f}"},
                 "plan_url": f"{ROOT}project-report/{slug}/" + _q(lang),
@@ -332,6 +336,25 @@ def _has(name):
 
 
 # ------------------------------------------------------------------ SHG guide
+# 2026-12-11 look pass: one icon per section id (all section pages) and per step / category
+SEC_ICON = {"what": "users", "rules": "file", "panchasutra": "check", "bank": "bank", "books": "book", "credit": "rupee", "business": "store",
+            "money": "rupee", "workers": "users", "grow": "trend", "insurance": "umbrella", "yearly": "calendar", "local": "store", "melas": "users",
+            "gem": "building", "ondc": "globe", "online": "package", "social": "chat", "pack": "package", "export": "truck",
+            "choose": "alert", "sole": "user", "shg": "users", "partner": "users", "llp": "building", "coop": "leaf", "npo": "heart",
+            "basic": "file", "product": "shield", "tax": "receipt", "labels": "scale", "brand": "tag", "cert": "award"}
+STEP_ICON = {"idea": "briefcase", "plan": "clipboard", "entity": "building", "legal": "shield", "brand": "tag", "sell": "megaphone",
+             "money": "rupee", "grow": "trend"}
+CAT_ICON = {"food": "factory", "foodservice": "food", "farm": "leaf", "craft": "scissors", "service": "tool"}
+
+
+def _pics():
+    """pdf_id -> picture URL of the matching Sahyog Setu business plan (the portal's own artwork)."""
+    try:
+        return {r.id: r.image.url for r in _m("Business_Plans").objects.filter(status=1) if r.image}
+    except Exception:
+        return {}
+
+
 def _secs(sections, lang):
     hi = lang == "hi"
     out = []
@@ -341,7 +364,7 @@ def _secs(sections, lang):
             if hi and u.startswith(("/quiz", "/entrepreneurship-viewer", "/pages-viewer")):
                 u += ("&" if "?" in u else "?") + "lang=hi"
             ls.append({"title": h if hi else e, "url": u, "ext": u.startswith("http")})
-        out.append({"id": sid, "title": d[lang][0], "points": d[lang][1], "links": ls})
+        out.append({"id": sid, "title": d[lang][0], "points": d[lang][1], "links": ls, "icon": SEC_ICON.get(sid, "check")})
     return out
 
 

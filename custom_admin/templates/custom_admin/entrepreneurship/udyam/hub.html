@@ -1,11 +1,14 @@
-{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}{% load ud_icons %}
 {% block style %}
-  .ud-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;}
-  .ud-step a{display:block;height:100%;background:var(--card);border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:14px;padding:18px;text-decoration:none;color:var(--text);}
-  .ud-step a:hover{border-color:var(--deep);}
-  .ud-step .n{display:inline-flex;width:32px;height:32px;border-radius:50%;background:var(--deep);color:var(--gold);align-items:center;justify-content:center;font-weight:800;margin-bottom:10px;}
-  .ud-step h3{font-size:18px;margin-bottom:6px;}
-  .ud-step p{margin:0;color:var(--muted);font-size:15px;line-height:1.55;}
+  .hs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+  .hs a{display:flex;flex-direction:column;height:100%;background:#fff;border:1px solid #CFC7AD;border-radius:6px;overflow:hidden;text-decoration:none;color:var(--text);}
+  .hs a:hover{border-color:var(--deep);}
+  .hs .top{display:flex;align-items:center;gap:10px;background:var(--deep);color:#fff;padding:9px 14px;font-weight:700;font-size:14px;letter-spacing:.03em;}
+  .hs .top .ud-pi{width:34px;height:34px;flex-basis:34px;}
+  .hs .body{padding:12px 14px;flex:1;}
+  .hs h3{font-size:18px;margin-bottom:6px;color:var(--deep);}
+  .hs p{margin:0;color:var(--muted);font-size:15px;line-height:1.55;}
+  .hs .go{padding:9px 14px;border-top:1px solid #E3DCC7;background:#F7F5EE;font-weight:700;color:var(--deep);font-size:15px;}
 {% endblock %}
 {% block content %}
 <header class="ud-hero">
@@ -14,12 +17,13 @@
   <p>{{ desc }}</p>
 </header>
 <section class="ud-sec">
-  <ol class="ud-steps">{% for s in steps %}
-    <li class="ud-step"><a href="{{ s.url }}"><span class="n">{{ s.n }}</span><h3>{{ s.title }}</h3><p>{{ s.text }}</p></a></li>{% endfor %}
+  <ol class="hs">{% for s in steps %}
+    <li><a href="{{ s.url }}"><span class="top"><span class="ud-pi">{% udicon s.icon 18 %}</span>{% if lang == 'hi' %}चरण{% else %}STEP{% endif %} {{ s.n }}</span>
+      <span class="body"><h3>{{ s.title }}</h3><p>{{ s.text }}</p></span><span class="go">{% if lang == 'hi' %}खोलें{% else %}Open{% endif %} →</span></a></li>{% endfor %}
   </ol>
 </section>
 <section class="ud-sec">
-  <h2>{{ L.guides }}</h2>
-  <div class="ud-chips">{% for f in featured %}<a class="ud-chip" href="{{ f.url }}">{{ f.name }}</a>{% endfor %}</div>
+  <h2 style="margin-bottom:12px">{{ L.guides }}</h2>
+  <div class="ud-tiles">{% for f in featured %}<a class="ud-tile" href="{{ f.url }}"><span class="pic">{% if f.pic %}<img src="{{ f.pic }}" alt="" loading="lazy">{% else %}{% udicon f.icon 64 %}{% endif %}</span><b>{{ f.name }}</b><small>₹{{ f.cost }} {% if lang == 'hi' %}लाख से{% else %}lakh approx.{% endif %}</small></a>{% endfor %}</div>
 </section>
 {% endblock %}

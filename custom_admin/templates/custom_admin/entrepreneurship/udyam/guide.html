@@ -1,4 +1,4 @@
-{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}{% load ud_icons %}
 {% block style %}
   .ud-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
   .ud-cost{width:100%;border-collapse:collapse;font-size:15px;}
@@ -6,18 +6,24 @@
   .ud-cost td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;}
   .ud-cost tr:last-child td{border-bottom:0;color:var(--deep);font-size:16px;}
   .ud-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;}
-  @media (max-width:760px){.ud-two{grid-template-columns:1fr;}}
+  .gh{display:flex;gap:22px;align-items:flex-start;}
+  .gh .pic{flex:0 0 170px;height:170px;border:1px solid #CFC7AD;border-radius:6px;overflow:hidden;background:#FFD400;display:flex;align-items:center;justify-content:center;margin-top:22px;}
+  .gh .pic img{width:100%;height:100%;object-fit:cover;}
+  .gh .pic .udi{width:60%;height:60%;stroke-width:1.6;}
+  .ud-two .ud-panel{margin-top:0;}
+  .ud-cost{margin:0;} .ud-cbody{padding:8px 18px 12px;}
+  @media (max-width:760px){.ud-two{grid-template-columns:1fr;}.gh{flex-direction:column-reverse;gap:0;}.gh .pic{flex-basis:auto;width:110px;height:110px;}}
 {% endblock %}
 {% block content %}
-<header class="ud-hero">
+<div class="gh"><header class="ud-hero">
   <span class="ud-eyebrow">{{ L.guides }}</span>
   <h1>{{ title }}</h1>
   <p>{{ t.summary }}</p>
   <div class="ud-cta"><a class="ud-btn" href="{{ bp_url }}">{% if lang == 'hi' %}अपनी व्यवसाय योजना भरें{% else %}Fill your business plan{% endif %} →</a><a class="ud-btn alt" href="{{ plan_url }}">{{ L.make_plan }}</a><a class="ud-btn alt" href="{{ elig_url }}">{{ L.elig }}</a>{% if pdf %}<a class="ud-btn alt" href="{{ pdf }}" target="_blank" rel="noopener">{{ L.pdf }}</a>{% endif %}</div>
-</header>
+</header><span class="pic">{% if pic %}<img src="{{ pic }}" alt="">{% else %}{% udicon cat_icon 80 %}{% endif %}</span></div>
 <div class="ud-two ud-sec">
-  <section class="ud-card"><h2>{{ L.skills }}</h2><ul class="ud-list">{% for x in t.skills %}<li>{{ x }}</li>{% endfor %}</ul></section>
-  <section class="ud-card"><h2>{{ L.cost }}</h2>
+  <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "user" 22 %}</span><h2>{{ L.skills }}</h2></header><ul class="ud-pts">{% for x in t.skills %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
+  <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "rupee" 22 %}</span><h2>{{ L.cost }}</h2></header><div class="ud-cbody">
     <table class="ud-cost">
       <tr><td>{% if lang == 'hi' %}मशीनें और उपकरण{% else %}Machines and equipment{% endif %}</td><td>₹{{ cost.pm }} {{ L.lakh }}</td></tr>
       <tr><td>{% if lang == 'hi' %}फ़र्नीचर और फ़िक्सचर{% else %}Furniture and fixtures{% endif %}</td><td>₹{{ cost.furn }} {{ L.lakh }}</td></tr>
@@ -25,11 +31,11 @@
       <tr><td>{% if lang == 'hi' %}कुल{% else %}Total{% endif %}</td><td>₹{{ cost.total }} {{ L.lakh }}</td></tr>
     </table>
     <p class="ud-note">{% if b.estimate %}{% if lang == 'hi' %}ये अनुमानित उदाहरण आँकड़े हैं; अपने इलाक़े के दाम पता करके प्रोजेक्ट रिपोर्ट में बदलें।{% else %}These are rough example estimates; find your local prices and change them in the project report.{% endif %}{% else %}{{ L.disclaimer }}{% endif %}</p>
-  </section>
-  <section class="ud-card"><h2>{{ L.raw }}</h2><ul class="ud-list">{% for x in t.raw %}<li>{{ x }}</li>{% endfor %}</ul></section>
-  <section class="ud-card"><h2>{{ L.machines }}</h2><ul class="ud-list">{% for x in t.machines %}<li>{{ x }}</li>{% endfor %}</ul></section>
-  <section class="ud-card"><h2>{{ L.sell }}</h2><ul class="ud-list">{% for x in t.sell %}<li>{{ x }}</li>{% endfor %}</ul></section>
-  <section class="ud-card"><h2>{{ L.tips }}</h2><ul class="ud-list">{% for x in t.tips %}<li>{{ x }}</li>{% endfor %}</ul></section>
+  </div></section>
+  <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "package" 22 %}</span><h2>{{ L.raw }}</h2></header><ul class="ud-pts">{% for x in t.raw %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
+  <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "tool" 22 %}</span><h2>{{ L.machines }}</h2></header><ul class="ud-pts">{% for x in t.machines %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
+  <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "store" 22 %}</span><h2>{{ L.sell }}</h2></header><ul class="ud-pts">{% for x in t.sell %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
+  <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "alert" 22 %}</span><h2>{{ L.tips }}</h2></header><ul class="ud-pts">{% for x in t.tips %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
 </div>
 {% if regs %}<section class="ud-sec"><h2>{{ L.regs }}</h2>
   <div class="ud-grid">{% for r in regs %}<a class="ud-link" href="{{ r.url }}"><span>{{ r.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div></section>{% endif %}
