@@ -13,4 +13,5 @@ urlpatterns = [
     path('entrepreneurship-viewer/check-eligibility/', udyam_views.eligibility, name='udyam_eligibility'),
     path('entrepreneurship-viewer/shg-legal-guide/', udyam_views.shg, name='udyam_shg'),
     path('entrepreneurship-viewer/selling-guide/', udyam_views.selling, name='udyam_selling'),
+    path('entrepreneurship-viewer/calculators/', udyam_views.calculators, name='udyam_calculators'),
 ]

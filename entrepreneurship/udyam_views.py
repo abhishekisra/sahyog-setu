@@ -112,9 +112,9 @@ STEPS = [
     ("sell", "selling-guide/", ("Sell and market", "बेचें और प्रचार करें"),
      ("Melas, GeM for government buyers, ONDC, online marketplaces, WhatsApp and the packaging rules.",
       "मेले, सरकारी ख़रीदारों के लिए GeM, ONDC, ऑनलाइन मार्केटप्लेस, WhatsApp और पैकेजिंग के नियम।")),
-    ("grow", "/entrepreneurship/artificial-intelligence-viewer/", ("Run and grow", "चलाएँ और बढ़ाएँ"),
-     ("AI tools, business schemes and the right legal form (FPO, cooperative, LLP) as you grow.",
-      "बढ़ने पर AI टूल, व्यवसाय योजनाएँ और सही क़ानूनी रूप (FPO, सहकारी, LLP)।")),
+    ("grow", "calculators/", ("Run and grow", "चलाएँ और बढ़ाएँ"),
+     ("Price, break-even, loan EMI and monthly profit calculators, AI tools and the right legal form as you grow.",
+      "दाम, ब्रेक-ईवन, ऋण EMI और मासिक मुनाफ़ा कैलकुलेटर, AI टूल और बढ़ने पर सही क़ानूनी रूप।")),
 ]
 
 
@@ -376,7 +376,21 @@ def selling(request):
     return render(request, "custom_admin/entrepreneurship/udyam/shg.html", ctx)
 
 
+def calculators(request):
+    lang = _lang(request)
+    hi = lang == "hi"
+    title = "छोटे व्यवसाय कैलकुलेटर: दाम, ब्रेक-ईवन, ऋण EMI और मासिक मुनाफ़ा" if hi else \
+        "Small Business Calculators: Selling Price, Break-even, Loan EMI and Monthly Profit"
+    desc = ("मुफ़्त और आसान कैलकुलेटर: उत्पाद का सही दाम, कितना बेचने पर ख़र्च निकलेगा, ऋण की मासिक किस्त और हर महीने का मुनाफ़ा।" if hi else
+            "Free, simple calculators: the right selling price, how much you must sell to cover costs, the monthly loan instalment and your monthly profit.")
+    ctx = _ctx(request, lang, ROOT + "calculators/", title, desc, [(("कैलकुलेटर" if hi else "Calculators"), ROOT + "calculators/")],
+               [{"@type": "WebApplication", "name": title, "applicationCategory": "BusinessApplication", "operatingSystem": "Any",
+                 "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}])
+    ctx["sb"] = _stepbar(lang, "grow")
+    return render(request, "custom_admin/entrepreneurship/udyam/calculators.html", ctx)
+
+
 def sitemap_urls():
-    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "project-report/"]
+    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "calculators/", "project-report/"]
     paths += [f"business-guides/{b['slug']}/" for b in BUSINESSES] + [f"project-report/{b['slug']}/" for b in BUSINESSES]
     return [BASE + ROOT + p for p in paths]

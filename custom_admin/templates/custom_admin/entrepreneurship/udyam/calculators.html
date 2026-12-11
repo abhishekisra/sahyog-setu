@@ -1,0 +1,147 @@
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% comment %}2026-12-11 calculators (step 8). All maths in the browser; nothing is sent or stored.{% endcomment %}
+{% block style %}
+  .cx{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+  .cx-card{background:var(--card);border:1px solid var(--border);border-top:4px solid var(--gold);border-radius:14px;padding:16px 18px;min-width:0;scroll-margin-top:90px;}
+  .cx-card h2{font-size:19px;margin-bottom:4px;}
+  .cx-card>p{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.5;}
+  .cx-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .cx-f label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted);min-width:0;}
+  .cx-f input{padding:9px 10px;border:1px solid var(--border);border-radius:9px;font-size:16px;font-family:inherit;width:100%;min-width:0;background:#fff;color:var(--text);}
+  .cx-out{margin-top:14px;background:var(--deep);color:#fff;border-radius:12px;padding:12px 14px;display:grid;gap:6px;}
+  .cx-out div{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;}
+  .cx-out b{color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .cx-out .big b{font-size:20px;}
+  .cx-tip{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.5;}
+  .cx-jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+{% endblock %}
+{% block content %}
+<header class="ud-hero">
+  <span class="ud-eyebrow">{% if lang == 'hi' %}कैलकुलेटर{% else %}Calculators{% endif %}</span>
+  <h1>{{ title }}</h1>
+  <p>{{ desc }}</p>
+  <nav class="cx-jump">
+    <a class="ud-chip" href="#price">{% if lang == 'hi' %}दाम{% else %}Selling price{% endif %}</a>
+    <a class="ud-chip" href="#bep">{% if lang == 'hi' %}ब्रेक-ईवन{% else %}Break-even{% endif %}</a>
+    <a class="ud-chip" href="#emi">{% if lang == 'hi' %}ऋण EMI{% else %}Loan EMI{% endif %}</a>
+    <a class="ud-chip" href="#profit">{% if lang == 'hi' %}मासिक मुनाफ़ा{% else %}Monthly profit{% endif %}</a>
+  </nav>
+</header>
+
+<div class="cx ud-sec" id="cx">
+  <section class="cx-card" id="price" data-calc="price">
+    <h2>{% if lang == 'hi' %}1. सही बिक्री दाम{% else %}1. The right selling price{% endif %}</h2>
+    <p>{% if lang == 'hi' %}एक इकाई (पैकेट, किलो, पीस) बनाने का पूरा ख़र्च डालें।{% else %}Enter the full cost of making one unit (packet, kg or piece).{% endif %}</p>
+    <div class="cx-f">
+      <label>{% if lang == 'hi' %}कच्चा माल ₹{% else %}Raw material ₹{% endif %}<input type="number" min="0" step="0.01" data-v="raw" value="40"></label>
+      <label>{% if lang == 'hi' %}पैकिंग और लेबल ₹{% else %}Packing and label ₹{% endif %}<input type="number" min="0" step="0.01" data-v="pack" value="6"></label>
+      <label>{% if lang == 'hi' %}मज़दूरी / अपना समय ₹{% else %}Labour / your time ₹{% endif %}<input type="number" min="0" step="0.01" data-v="labour" value="10"></label>
+      <label>{% if lang == 'hi' %}बिजली, गैस, किराया (हिस्सा) ₹{% else %}Power, gas, rent (share) ₹{% endif %}<input type="number" min="0" step="0.01" data-v="over" value="4"></label>
+      <label>{% if lang == 'hi' %}ढुलाई / डिलीवरी ₹{% else %}Transport / delivery ₹{% endif %}<input type="number" min="0" step="0.01" data-v="trans" value="3"></label>
+      <label>{% if lang == 'hi' %}प्लेटफ़ॉर्म / दुकानदार कमीशन %{% else %}Platform / shop commission %{% endif %}<input type="number" min="0" max="90" step="0.5" data-v="comm" value="10"></label>
+      <label>{% if lang == 'hi' %}आपका मुनाफ़ा %{% else %}Your profit %{% endif %}<input type="number" min="0" max="300" step="1" data-v="margin" value="20"></label>
+      <label>{% if lang == 'hi' %}GST % (अगर पंजीकृत){% else %}GST % (if registered){% endif %}<input type="number" min="0" max="28" step="0.5" data-v="gst" value="0"></label>
+    </div>
+    <div class="cx-out" data-out></div>
+    <p class="cx-tip">{% if lang == 'hi' %}कमीशन बिक्री दाम पर कटता है, इसलिए उसे लागत पर नहीं, दाम पर जोड़ा गया है। बाज़ार में मिलते-जुलते उत्पाद का दाम भी देखें।{% else %}Commission is cut from the selling price, so it is added on the price, not on the cost. Also check what similar products sell for.{% endif %}</p>
+  </section>
+
+  <section class="cx-card" id="bep" data-calc="bep">
+    <h2>{% if lang == 'hi' %}2. ब्रेक-ईवन: कितना बेचना ज़रूरी है{% else %}2. Break-even: how much you must sell{% endif %}</h2>
+    <p>{% if lang == 'hi' %}हर महीने के तय ख़र्च कितनी बिक्री से निकलेंगे।{% else %}How many units a month cover your fixed monthly costs.{% endif %}</p>
+    <div class="cx-f">
+      <label>{% if lang == 'hi' %}तय ख़र्च ₹/महीना (किराया, वेतन, EMI){% else %}Fixed costs ₹/month (rent, salaries, EMI){% endif %}<input type="number" min="0" data-v="fixed" value="20000"></label>
+      <label>{% if lang == 'hi' %}बिक्री दाम ₹/इकाई{% else %}Selling price ₹/unit{% endif %}<input type="number" min="0" step="0.01" data-v="price" value="100"></label>
+      <label>{% if lang == 'hi' %}बदलता ख़र्च ₹/इकाई (कच्चा माल, पैकिंग){% else %}Variable cost ₹/unit (material, packing){% endif %}<input type="number" min="0" step="0.01" data-v="var" value="60"></label>
+      <label>{% if lang == 'hi' %}महीने के काम के दिन{% else %}Working days a month{% endif %}<input type="number" min="1" max="31" data-v="days" value="25"></label>
+    </div>
+    <div class="cx-out" data-out></div>
+  </section>
+
+  <section class="cx-card" id="emi" data-calc="emi">
+    <h2>{% if lang == 'hi' %}3. ऋण की मासिक किस्त (EMI){% else %}3. Loan monthly instalment (EMI){% endif %}</h2>
+    <p>{% if lang == 'hi' %}ऋण राशि, ब्याज दर और अवधि डालें।{% else %}Enter the loan amount, interest rate and period.{% endif %}</p>
+    <div class="cx-f">
+      <label>{% if lang == 'hi' %}ऋण राशि ₹{% else %}Loan amount ₹{% endif %}<input type="number" min="0" data-v="amt" value="300000"></label>
+      <label>{% if lang == 'hi' %}ब्याज % प्रति साल{% else %}Interest % a year{% endif %}<input type="number" min="0" step="0.1" data-v="rate" value="11"></label>
+      <label>{% if lang == 'hi' %}अवधि (महीने){% else %}Period (months){% endif %}<input type="number" min="1" max="360" data-v="months" value="48"></label>
+      <label>{% if lang == 'hi' %}सब्सिडी ₹ (अगर मिले){% else %}Subsidy ₹ (if any){% endif %}<input type="number" min="0" data-v="sub" value="0"></label>
+    </div>
+    <div class="cx-out" data-out></div>
+    <p class="cx-tip">{% if lang == 'hi' %}बैंक की असली EMI प्रोसेसिंग फ़ीस, बीमा और छूट अवधि से थोड़ी अलग हो सकती है।{% else %}The bank's actual EMI can differ a little because of processing fees, insurance and any moratorium.{% endif %}</p>
+  </section>
+
+  <section class="cx-card" id="profit" data-calc="profit">
+    <h2>{% if lang == 'hi' %}4. महीने का मुनाफ़ा{% else %}4. Monthly profit{% endif %}</h2>
+    <p>{% if lang == 'hi' %}एक महीने की बिक्री और सारे ख़र्च डालें।{% else %}Enter one month's sales and all costs.{% endif %}</p>
+    <div class="cx-f">
+      <label>{% if lang == 'hi' %}कुल बिक्री ₹{% else %}Total sales ₹{% endif %}<input type="number" min="0" data-v="sales" value="60000"></label>
+      <label>{% if lang == 'hi' %}कच्चा माल और पैकिंग ₹{% else %}Raw material and packing ₹{% endif %}<input type="number" min="0" data-v="mat" value="30000"></label>
+      <label>{% if lang == 'hi' %}वेतन / मज़दूरी ₹{% else %}Salaries / wages ₹{% endif %}<input type="number" min="0" data-v="wages" value="10000"></label>
+      <label>{% if lang == 'hi' %}किराया, बिजली, गैस ₹{% else %}Rent, power, gas ₹{% endif %}<input type="number" min="0" data-v="bills" value="5000"></label>
+      <label>{% if lang == 'hi' %}ढुलाई, कमीशन, प्रचार ₹{% else %}Transport, commission, ads ₹{% endif %}<input type="number" min="0" data-v="sell" value="3000"></label>
+      <label>{% if lang == 'hi' %}ऋण EMI ₹{% else %}Loan EMI ₹{% endif %}<input type="number" min="0" data-v="emi" value="7750"></label>
+    </div>
+    <div class="cx-out" data-out></div>
+  </section>
+</div>
+
+<section class="ud-sec">
+  <h2>{% if lang == 'hi' %}आगे बढ़ने के लिए{% else %}To grow further{% endif %}</h2>
+  <div class="ud-grid">
+    <a class="ud-link" href="/entrepreneurship-viewer/project-report/{{ q }}"><span>{% if lang == 'hi' %}पूरी प्रोजेक्ट रिपोर्ट बनाएँ{% else %}Make a full project report{% endif %}</span><b>→</b></a>
+    <a class="ud-link" href="/entrepreneurship/artificial-intelligence-viewer/"><span>{% if lang == 'hi' %}व्यवसाय के लिए AI टूल{% else %}AI tools for your business{% endif %}</span><b>→</b></a>
+    <a class="ud-link" href="/entrepreneurship/business-related-schemes-viewer/"><span>{% if lang == 'hi' %}व्यवसाय योजनाएँ{% else %}Business schemes{% endif %}</span><b>→</b></a>
+    <a class="ud-link" href="/entrepreneurship/organization-registrations-viewer/"><span>{% if lang == 'hi' %}FPO, सहकारी, LLP, कंपनी बनाना{% else %}Form an FPO, cooperative, LLP or company{% endif %}</span><b>→</b></a>
+    <a class="ud-link" href="/quiz/bookkeeping/{{ q }}"><span>{% if lang == 'hi' %}हिसाब-किताब क्विज़{% else %}Bookkeeping quiz{% endif %}</span><b>→</b></a>
+  </div>
+</section>
+<p class="ud-note" style="margin-top:16px">{% if lang == 'hi' %}आपके आँकड़े कहीं भेजे या सेव नहीं होते।{% else %}Your figures are not sent or saved anywhere.{% endif %}</p>
+
+<script>
+(function(){
+  var HI = "{{ lang }}" === "hi";
+  var inr = function(v){ return isFinite(v) ? "₹" + Math.round(v).toLocaleString("en-IN") : "—"; };
+  var inr2 = function(v){ return isFinite(v) ? "₹" + v.toLocaleString("en-IN", {minimumFractionDigits:2, maximumFractionDigits:2}) : "—"; };
+  var t = function(en, hi){ return HI ? hi : en; };
+  var row = function(label, val, big){ return '<div' + (big ? ' class="big"' : '') + '><span>' + label + '</span><b>' + val + '</b></div>'; };
+  var CALC = {
+    price: function(v){
+      var cost = v.raw + v.pack + v.labour + v.over + v.trans;
+      var withProfit = cost * (1 + v.margin/100);
+      var c = Math.min(v.comm, 90)/100;
+      var price = withProfit / (1 - c);
+      var mrp = price * (1 + v.gst/100);
+      return row(t("Full cost per unit","प्रति इकाई पूरा ख़र्च"), inr2(cost)) + row(t("Profit per unit","प्रति इकाई मुनाफ़ा"), inr2(withProfit - cost)) +
+        row(t("Commission per unit","प्रति इकाई कमीशन"), inr2(price - withProfit)) + row(t("Selling price (before GST)","बिक्री दाम (GST से पहले)"), inr2(price)) +
+        row(t("Price for the buyer (MRP)","ख़रीदार के लिए दाम (MRP)"), inr2(mrp), true);
+    },
+    bep: function(v){
+      var cm = v.price - v.var;
+      if (cm <= 0) return row(t("Price is not above the variable cost; you lose on every unit.","दाम बदलते ख़र्च से ज़्यादा नहीं है; हर इकाई पर घाटा है।"), "");
+      var units = Math.ceil(v.fixed / cm);
+      return row(t("Margin per unit","प्रति इकाई बचत"), inr2(cm)) + row(t("Units to sell a month","महीने में बेचनी होंगी (इकाई)"), units.toLocaleString("en-IN"), true) +
+        row(t("Units a day","रोज़ (इकाई)"), Math.ceil(units / Math.max(1, v.days)).toLocaleString("en-IN")) + row(t("Sales needed a month","महीने की ज़रूरी बिक्री"), inr(units * v.price));
+    },
+    emi: function(v){
+      var p = Math.max(0, v.amt - v.sub), r = v.rate/1200, n = Math.max(1, Math.round(v.months));
+      var emi = r > 0 ? p * r * Math.pow(1+r, n) / (Math.pow(1+r, n) - 1) : p / n;
+      return row(t("Monthly instalment (EMI)","मासिक किस्त (EMI)"), inr(emi), true) + row(t("Total interest","कुल ब्याज"), inr(emi*n - p)) +
+        row(t("Total you repay","कुल वापसी"), inr(emi*n)) + row(t("Loan after subsidy","सब्सिडी के बाद ऋण"), inr(p));
+    },
+    profit: function(v){
+      var cost = v.mat + v.wages + v.bills + v.sell + v.emi, pr = v.sales - cost;
+      return row(t("Total costs","कुल ख़र्च"), inr(cost)) + row(pr >= 0 ? t("Profit this month","इस महीने मुनाफ़ा") : t("Loss this month","इस महीने घाटा"), inr(Math.abs(pr)), true) +
+        row(t("Profit on sales","बिक्री पर मुनाफ़ा"), v.sales ? (pr / v.sales * 100).toFixed(1) + "%" : "—");
+    }
+  };
+  document.querySelectorAll("[data-calc]").forEach(function(card){
+    var go = function(){
+      var v = {}; card.querySelectorAll("[data-v]").forEach(function(i){ var n = parseFloat(i.value); v[i.dataset.v] = isFinite(n) ? n : 0; });
+      card.querySelector("[data-out]").innerHTML = CALC[card.dataset.calc](v);
+    };
+    card.addEventListener("input", go); go();
+  });
+})();
+</script>
+{% endblock %}
