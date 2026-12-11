@@ -90,31 +90,31 @@ def _ctx(request, lang, path, title, desc, crumbs, extra_ld=None):
 
 
 # ------------------------------------------------------------------ hub
-STEPS = [
+STEPS = [  # 2026-12-11 user order: business plan -> entity registration -> legal compliance -> branding/packaging/bookkeeping -> marketing
     ("idea", "business-guides/", ("Choose a business", "व्यवसाय चुनें"),
      ("30 small business ideas with skills, machines, raw material and where to sell.",
       "कौशल, मशीन, कच्चा माल और बिक्री की जगह के साथ 30 छोटे व्यवसाय।")),
-    ("learn", "udyami-ready/", ("Learn the skills", "कौशल सीखें"),
-     ("Pass four free quizzes on business planning, pricing, branding and bookkeeping and get the Udyami Ready certificate.",
-      "व्यवसाय योजना, मूल्य निर्धारण, ब्रांडिंग और हिसाब-किताब की चार मुफ़्त क्विज़ पास करें और उद्यमी रेडी प्रमाण पत्र पाएँ।")),
     ("plan", "business-plan/", ("Make a business plan", "व्यवसाय योजना बनाएँ"),
-     ("Fill your own business plan (English, Hindi or Marathi), then the bank-format project report if you need a loan.",
-      "अपनी व्यवसाय योजना ख़ुद भरें (हिंदी, अंग्रेज़ी या मराठी), फिर ऋण चाहिए तो बैंक प्रारूप की प्रोजेक्ट रिपोर्ट।")),
-    ("register", "/entrepreneurship/legal-registrations-viewer/", ("Register your business", "व्यवसाय पंजीकृत करें"),
-     ("Udyam, FSSAI, GST, shop and trademark registrations: who needs which, and how to apply.",
-      "उद्यम, FSSAI, GST, दुकान और ट्रेडमार्क पंजीकरण: किसे कौन सा चाहिए और कैसे आवेदन करें।")),
-    ("shg", "shg-legal-guide/", ("SHG rules and compliance", "SHG नियम और अनुपालन"),
-     ("Everything a self-help group must follow, from bylaws and books to FSSAI and GST when it starts selling.",
-      "स्वयं सहायता समूह को जो पालन करना है, उपनियम और किताबों से लेकर बिक्री शुरू करने पर FSSAI और GST तक।")),
+     ("Read the guide, fill your own plan (English, Hindi or Marathi), then the bank-format project report if you need a loan.",
+      "गाइड पढ़ें, अपनी योजना भरें (हिंदी, अंग्रेज़ी या मराठी), फिर ऋण चाहिए तो बैंक प्रारूप की प्रोजेक्ट रिपोर्ट।")),
+    ("entity", "entity-registration/", ("Register your entity", "संस्था पंजीकरण"),
+     ("Choose the right legal form: proprietorship, SHG, partnership, LLP, company, cooperative or FPO, and register it.",
+      "सही क़ानूनी रूप चुनें: एकल स्वामित्व, SHG, साझेदारी, LLP, कंपनी, सहकारी या FPO, और पंजीकरण करें।")),
+    ("legal", "legal-compliance/", ("Legal compliance", "क़ानूनी अनुपालन"),
+     ("Udyam, FSSAI, GST, shop licence, labels, tax returns and workers' rules, plus the SHG legal guide.",
+      "उद्यम, FSSAI, GST, दुकान लाइसेंस, लेबल, टैक्स रिटर्न और कर्मचारियों के नियम, साथ में SHG क़ानूनी गाइड।")),
+    ("brand", "branding-packaging-bookkeeping/", ("Branding, packaging, bookkeeping", "ब्रांडिंग, पैकेजिंग, हिसाब-किताब"),
+     ("Build a trusted name, pack well and keep simple books; pass the quizzes for the Udyami Ready certificate.",
+      "भरोसेमंद नाम, अच्छी पैकिंग और आसान हिसाब; क्विज़ पास करके उद्यमी रेडी प्रमाण पत्र पाएँ।")),
+    ("sell", "selling-guide/", ("Marketing and selling", "मार्केटिंग और बिक्री"),
+     ("Melas, GeM for government buyers, ONDC, online marketplaces and WhatsApp.",
+      "मेले, सरकारी ख़रीदारों के लिए GeM, ONDC, ऑनलाइन मार्केटप्लेस और WhatsApp।")),
     ("money", "check-eligibility/", ("Find money", "पैसे का इंतज़ाम"),
      ("Answer a few questions to see which government loans and schemes may fit you.",
       "कुछ सवालों के जवाब देकर देखें कि कौन से सरकारी ऋण और योजनाएँ आपके लिए हो सकती हैं।")),
-    ("sell", "selling-guide/", ("Sell and market", "बेचें और प्रचार करें"),
-     ("Melas, GeM for government buyers, ONDC, online marketplaces, WhatsApp and the packaging rules.",
-      "मेले, सरकारी ख़रीदारों के लिए GeM, ONDC, ऑनलाइन मार्केटप्लेस, WhatsApp और पैकेजिंग के नियम।")),
     ("grow", "calculators/", ("Run and grow", "चलाएँ और बढ़ाएँ"),
-     ("Price, break-even, loan EMI and monthly profit calculators, AI tools and the right legal form as you grow.",
-      "दाम, ब्रेक-ईवन, ऋण EMI और मासिक मुनाफ़ा कैलकुलेटर, AI टूल और बढ़ने पर सही क़ानूनी रूप।")),
+     ("Price, break-even, loan EMI and monthly profit calculators, AI tools and business schemes.",
+      "दाम, ब्रेक-ईवन, ऋण EMI और मासिक मुनाफ़ा कैलकुलेटर, AI टूल और व्यवसाय योजनाएँ।")),
 ]
 
 
@@ -356,7 +356,7 @@ def shg(request):
     faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": s["title"],
                                                 "acceptedAnswer": {"@type": "Answer", "text": " ".join(s["points"])}} for s in secs[:6]]}
     ctx = _ctx(request, lang, ROOT + "shg-legal-guide/", title, desc, [(L[lang]["shg"], ROOT + "shg-legal-guide/")], [faq])
-    ctx.update({"sb": _stepbar(lang, "shg"), "secs": secs, "elig_url": ROOT + "check-eligibility/" + _q(lang), "eyebrow": L[lang]["shg"], "cta": L[lang]["elig"],
+    ctx.update({"sb": _stepbar(lang, "legal"), "secs": secs, "elig_url": ROOT + "check-eligibility/" + _q(lang), "eyebrow": L[lang]["shg"], "cta": L[lang]["elig"],
                 "note": ("यह सामान्य जानकारी है। राज्य और बैंक के नियम अलग हो सकते हैं; अपने ब्लॉक मिशन कार्यालय या बैंक शाखा से पुष्टि करें।" if hi else
                          "This is general information. State and bank rules can differ; confirm with your block mission office or bank branch.")})
     return render(request, "custom_admin/entrepreneurship/udyam/shg.html", ctx)
@@ -406,7 +406,7 @@ def udyami_ready(request):
     here = ROOT + "udyami-ready/" + _q(lang)
     ctx.update({"rows": rows, "done": done, "user_in": bool(user), "n_done": sum(1 for r in rows if r["pct"] is not None),
                 "login_url": "/accounts/login/?next=" + here.replace("?", "%3F").replace("=", "%3D"),
-                "cert_id": udyami.cert_id_for(user.id) if user and done else "", "sb": _stepbar(lang, "learn")})
+                "cert_id": udyami.cert_id_for(user.id) if user and done else "", "sb": _stepbar(lang, "brand")})
     return render(request, "custom_admin/entrepreneurship/udyam/udyami_ready.html", ctx)
 
 
@@ -428,7 +428,25 @@ def udyami_ready_file(request, fmt):
     return resp
 
 
+def step_page(request, key):
+    """Entity registration / legal compliance / branding-packaging-bookkeeping (entrepreneurship/step_pages.py)."""
+    from .step_pages import PAGES
+    pg = PAGES[key]
+    lang = _lang(request)
+    hi = lang == "hi"
+    secs = _secs(pg["sections"], lang)
+    path = ROOT + pg["path"]
+    faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": x["title"],
+                                                "acceptedAnswer": {"@type": "Answer", "text": " ".join(x["points"])}} for x in secs[:6]]}
+    ctx = _ctx(request, lang, path, pg["title"][hi], pg["desc"][hi], [(pg["eyebrow"][hi], path)], [faq])
+    sb = _stepbar(lang, key)
+    ctx.update({"sb": sb, "secs": secs, "eyebrow": pg["eyebrow"][hi], "note": pg["note"][hi],
+                "elig_url": sb["next"]["url"] if sb["next"] else ROOT + "start/" + _q(lang),
+                "cta": (("अगला: " if hi else "Next: ") + sb["next"]["title"]) if sb["next"] else L[lang]["start"]})
+    return render(request, "custom_admin/entrepreneurship/udyam/shg.html", ctx)
+
+
 def sitemap_urls():
-    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "calculators/", "udyami-ready/", "business-plan/", "project-report/"]
+    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "calculators/", "udyami-ready/", "business-plan/", "business-plan-guide/", "entity-registration/", "legal-compliance/", "branding-packaging-bookkeeping/", "project-report/"]
     paths += [f"business-guides/{b['slug']}/" for b in BUSINESSES] + [f"project-report/{b['slug']}/" for b in BUSINESSES]
     return [BASE + ROOT + p for p in paths]
