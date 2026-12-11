@@ -1,0 +1,24 @@
+{# 2026-12-11 SEO: whole list in the HTML (languages/templatetags/seo_index.py). Collapsed; same look on every list page. #}
+{% if items %}
+<details class="ss-idx" id="ssIdx-{{ kind }}">
+  <summary><span>{{ heading }} ({{ items|length }})</span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <p class="ss-idx-intro">{{ intro }}</p>
+  <ul class="ss-idx-list">
+    {% for it in items %}<li><a href="{{ it.url }}"{% if it.external %} target="_blank" rel="noopener"{% endif %}>{{ it.title }}</a>{% if it.desc %}<span>{{ it.desc }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</details>
+<style>
+  .ss-idx{margin:26px 0 8px;border:1px solid rgba(138,108,9,.28);border-radius:14px;background:rgba(255,255,255,.55);}
+  .ss-idx summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 18px;font-weight:700;font-size:15px;color:#28352A;}
+  .ss-idx summary::-webkit-details-marker{display:none}
+  .ss-idx[open] summary svg{transform:rotate(180deg)}
+  .ss-idx-intro{margin:0 18px 10px;font-size:14px;line-height:1.6;color:#4a5a4c;}
+  .ss-idx-list{list-style:none;margin:0;padding:0 18px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 22px;}
+  .ss-idx-list li{font-size:14px;line-height:1.45;}
+  .ss-idx-list a{color:#28352A;font-weight:600;text-decoration:underline;text-underline-offset:2px;}
+  .ss-idx-list span{display:block;color:#5b6a5d;font-size:13px;text-align:left;}
+  .ss-idx-intro{text-align:left;}
+</style>
+{% endif %}
