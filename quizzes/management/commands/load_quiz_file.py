@@ -18,17 +18,17 @@ from quizzes.models import Language, QuestionTranslation, Questions, Quizzes, Qu
 
 LANGS = ("hi", "mr", "gu", "ta", "te")
 INSTR = {
-    "en": ("Instructions:", "Each question carries <strong>10 marks</strong>", "You have <strong>35 seconds</strong> per question",
+    "en": ("Instructions:", "Each question carries <strong>10 marks</strong>", "You have <strong>45 seconds</strong> per question",
            "Choose the <strong>correct option (1/2/3/4)</strong>", "Total Marks: <strong>{t}</strong>"),
-    "hi": ("निर्देश:", "हर प्रश्न के <strong>10 अंक</strong> हैं", "हर प्रश्न के लिए <strong>35 सेकंड</strong> मिलेंगे",
+    "hi": ("निर्देश:", "हर प्रश्न के <strong>10 अंक</strong> हैं", "हर प्रश्न के लिए <strong>45 सेकंड</strong> मिलेंगे",
            "<strong>सही विकल्प (1/2/3/4)</strong> चुनें", "कुल अंक: <strong>{t}</strong>"),
-    "mr": ("सूचना:", "प्रत्येक प्रश्नाला <strong>10 गुण</strong>", "प्रत्येक प्रश्नासाठी <strong>35 सेकंद</strong>",
+    "mr": ("सूचना:", "प्रत्येक प्रश्नाला <strong>10 गुण</strong>", "प्रत्येक प्रश्नासाठी <strong>45 सेकंद</strong>",
            "<strong>योग्य पर्याय (1/2/3/4)</strong> निवडा", "एकूण गुण: <strong>{t}</strong>"),
-    "gu": ("સૂચનાઓ:", "દરેક પ્રશ્નના <strong>10 ગુણ</strong> છે", "દરેક પ્રશ્ન માટે <strong>35 સેકન્ડ</strong> મળશે",
+    "gu": ("સૂચનાઓ:", "દરેક પ્રશ્નના <strong>10 ગુણ</strong> છે", "દરેક પ્રશ્ન માટે <strong>45 સેકન્ડ</strong> મળશે",
            "<strong>સાચો વિકલ્પ (1/2/3/4)</strong> પસંદ કરો", "કુલ ગુણ: <strong>{t}</strong>"),
-    "ta": ("வழிமுறைகள்:", "ஒவ்வொரு கேள்விக்கும் <strong>10 மதிப்பெண்கள்</strong>", "ஒவ்வொரு கேள்விக்கும் <strong>35 விநாடிகள்</strong>",
+    "ta": ("வழிமுறைகள்:", "ஒவ்வொரு கேள்விக்கும் <strong>10 மதிப்பெண்கள்</strong>", "ஒவ்வொரு கேள்விக்கும் <strong>45 விநாடிகள்</strong>",
            "<strong>சரியான விடையை (1/2/3/4)</strong> தேர்ந்தெடுக்கவும்", "மொத்த மதிப்பெண்கள்: <strong>{t}</strong>"),
-    "te": ("సూచనలు:", "ప్రతి ప్రశ్నకు <strong>10 మార్కులు</strong>", "ప్రతి ప్రశ్నకు <strong>35 సెకన్లు</strong>",
+    "te": ("సూచనలు:", "ప్రతి ప్రశ్నకు <strong>10 మార్కులు</strong>", "ప్రతి ప్రశ్నకు <strong>45 సెకన్లు</strong>",
            "<strong>సరైన ఎంపిక (1/2/3/4)</strong> ఎంచుకోండి", "మొత్తం మార్కులు: <strong>{t}</strong>"),
 }
 
