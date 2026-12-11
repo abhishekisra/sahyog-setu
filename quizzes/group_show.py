@@ -298,7 +298,7 @@ def _create(request):
     names = [r["name"] for r in rows]
     try:
         per_group = max(1, min(int(p.get("per_group") or 5), len(LADDER)))
-        seconds = max(10, min(int(p.get("seconds") or 30), 120))
+        seconds = max(10, min(int(p.get("seconds") or 45), 120))
     except ValueError:
         raise ValueError("Questions per group and seconds must be numbers.")
     bank = list(Questions.objects.filter(quiz=quiz).values_list("id", "difficulty", "practical"))

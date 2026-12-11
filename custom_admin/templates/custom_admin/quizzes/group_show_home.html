@@ -164,7 +164,7 @@ details.more{margin-top:18px}details.more summary{cursor:pointer;color:var(--gol
               <div><label for="qn">Questions per group</label>
                 <select id="qn" name="per_group">{% for n in "3456789" %}<option {% if n == "5" %}selected{% endif %}>{{ n }}</option>{% endfor %}<option>10</option></select></div>
               <div><label for="sec">Seconds per question</label>
-                <select id="sec" name="seconds"><option>15</option><option>20</option><option selected>30</option><option>45</option><option>60</option><option>90</option></select></div>
+                <select id="sec" name="seconds"><option>15</option><option>20</option><option>30</option><option selected>45</option><option>60</option><option>90</option></select></div>
             </div>
             <small style="color:var(--faint)">The place printed on each certificate is taken automatically from that group’s village, district and state.</small>
           </div>

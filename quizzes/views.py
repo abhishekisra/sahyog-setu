@@ -46,8 +46,8 @@ logger = logging.getLogger("django.request")
 # the entry field, so values like 1500 ended up meaning 1500 *minutes*).
 # +5s/question is network/render slack for the server-side safety check
 # below; the client-side 35s countdown is what actually paces the user.
-PER_QUESTION_SECONDS = 35
-PER_QUESTION_SERVER_BUDGET = 40
+PER_QUESTION_SECONDS = 45   # 2026-12-11 (user: "timer mein thora extra time"): 35 -> 45 s
+PER_QUESTION_SERVER_BUDGET = 50
 # 2026-12-08 (user "sab karo"): short round size, and the server budget per question when there is no timer
 SHORT_QUIZ_QUESTIONS = 10
 UNTIMED_SERVER_BUDGET = 900
