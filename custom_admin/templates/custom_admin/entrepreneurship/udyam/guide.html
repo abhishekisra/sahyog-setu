@@ -21,7 +21,7 @@
   <p>{{ t.summary }}</p>
   <div class="ud-cta"><a class="ud-btn" href="{{ bp_url }}">{% if lang == 'hi' %}अपनी व्यवसाय योजना भरें{% else %}Fill your business plan{% endif %} →</a><a class="ud-btn alt" href="{{ plan_url }}">{{ L.make_plan }}</a><a class="ud-btn alt" href="{{ elig_url }}">{{ L.elig }}</a>{% if pdf %}<a class="ud-btn alt" href="{{ pdf }}" target="_blank" rel="noopener">{{ L.pdf }}</a>{% endif %}</div>
 </header><span class="pic">{% if pic %}<img src="{{ pic }}" alt="">{% else %}{% udicon cat_icon 80 %}{% endif %}</span></div>
-<div class="ud-two ud-sec">
+<div class="ud-cards">
   <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "user" 22 %}</span><h2>{{ L.skills }}</h2></header><ul class="ud-pts">{% for x in t.skills %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
   <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "rupee" 22 %}</span><h2>{{ L.cost }}</h2></header><div class="ud-cbody">
     <table class="ud-cost">

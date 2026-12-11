@@ -6,13 +6,13 @@
   <p>{{ desc }}</p>
 </header>
 <nav class="ud-ix" aria-label="Contents">{% for s in secs %}<a href="#{{ s.id }}"><span class="ud-pi">{% udicon s.icon 18 %}</span><span>{{ forloop.counter }}. {{ s.title }}</span></a>{% endfor %}</nav>
-{% for s in secs %}
+<div class="ud-cards">{% for s in secs %}
 <section class="ud-panel" id="{{ s.id }}">
   <header class="ud-ph"><span class="ud-pi">{% udicon s.icon 22 %}</span><h2>{{ forloop.counter }}. {{ s.title }}</h2></header>
   <ul class="ud-pts">{% for p in s.points %}<li>{% udicon "check" 20 %}<span>{{ p }}</span></li>{% endfor %}</ul>
   {% if s.links %}<div class="ud-pl">{% for l in s.links %}<a class="ud-act" href="{{ l.url }}"{% if l.ext %} target="_blank" rel="noopener"{% endif %}>{{ l.title }} →</a>{% endfor %}</div>{% endif %}
 </section>
-{% endfor %}
+{% endfor %}</div>
 <p class="ud-note" style="margin-top:20px">{{ note }}</p>
 <section class="ud-sec"><a class="ud-btn" href="{{ elig_url }}">{{ cta }} →</a></section>
 {% endblock %}
