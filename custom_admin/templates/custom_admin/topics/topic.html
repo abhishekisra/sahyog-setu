@@ -1,0 +1,115 @@
+{% extends 'custom_admin/public_base.html' %}
+{% comment %}2026-12-11 topic pages (schemes/topics.py): same paper/brand look as the *_finder.html public pages.{% endcomment %}
+
+{% block title %}{{ text.title }} | Sahyog Setu{% endblock %}
+{% block html_lang %}{{ lang }}{% endblock %}
+
+{% block canonical %}<link rel="canonical" href="{{ canonical }}">
+<link rel="alternate" hreflang="en" href="{{ alt_en }}">
+<link rel="alternate" hreflang="hi" href="{{ alt_hi }}">
+<link rel="alternate" hreflang="x-default" href="{{ alt_en }}">{% endblock %}
+
+{% block head %}
+<meta name="description" content="{{ text.desc }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ text.title }}">
+<meta property="og:description" content="{{ text.desc }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="https://sahyogsetu.in/quiz/cyber-security/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{ jsonld|safe }}</script>
+<link href="https://sahyogsetu.in/assets/fonts/gf/gf-c89ffb657d.css" rel="stylesheet">
+{% endblock %}
+
+{% block body %}
+<style>
+  .tp-page{--brand-deep:#28352A;--gold:#FFD700;--paper:#FAF6EC;--card:#fff;--sunken:#EEF1E5;--terracotta:#B8532F;
+    --text:#26251F;--muted:#6B6A5E;--border:#E3DCC7;background:var(--paper);color:var(--text);
+    font-family:'Mukta',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:16px;overflow-x:hidden;}
+  .tp-page *{box-sizing:border-box;}
+  .tp-page h1,.tp-page h2,.tp-page h3{font-family:'Mukta',-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:800;margin:0;}
+  .tp-wrap{max-width:1100px;margin:0 auto;padding:0 24px 80px;}
+  .tp-crumbs{max-width:1100px;margin:0 auto;padding:18px 24px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;}
+  .tp-crumbs a{color:var(--muted);font-weight:600;text-decoration:none;}
+  .tp-crumbs a:hover{color:var(--terracotta);}
+  .tp-hero{padding:22px 0 8px;}
+  .tp-eyebrow{display:inline-block;background:var(--sunken);color:var(--brand-deep);font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:5px 12px;border-radius:20px;}
+  .tp-hero h1{font-size:36px;line-height:1.22;max-width:760px;margin-top:12px;}
+  .tp-hero p{color:var(--muted);font-size:17px;line-height:1.65;max-width:720px;margin:12px 0 0;text-align:left;}
+  .tp-sec{margin-top:30px;}
+  .tp-sec h2{font-size:21px;margin-bottom:12px;color:var(--brand-deep);}
+  .tp-points{list-style:none;margin:0;padding:0;display:grid;gap:10px;}
+  .tp-points li{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--gold);border-radius:10px;padding:12px 16px;line-height:1.6;text-align:left;}
+  .tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;}
+  .tp-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:1px solid var(--border);
+    border-radius:12px;padding:14px 16px;text-decoration:none;color:var(--text);font-weight:600;line-height:1.35;min-width:0;}
+  .tp-card:hover{border-color:var(--brand-deep);}
+  .tp-card span{overflow-wrap:anywhere;}
+  .tp-card b{flex-shrink:0;font-size:13px;color:var(--terracotta);}
+  .tp-card .tp-num{white-space:nowrap;font-size:20px;font-weight:800;color:var(--brand-deep);font-variant-numeric:tabular-nums;}
+  .tp-all{display:inline-block;margin-top:12px;font-weight:700;color:var(--terracotta);text-decoration:none;}
+  .tp-chips{display:flex;flex-wrap:wrap;gap:10px;}
+  .tp-chip{display:inline-block;padding:9px 16px;border-radius:22px;background:var(--brand-deep);color:#fff;text-decoration:none;font-weight:600;font-size:15px;}
+  .tp-chip.alt{background:var(--card);color:var(--brand-deep);border:1px solid var(--border);}
+  @media (max-width:640px){
+    .tp-wrap,.tp-crumbs{padding-left:16px;padding-right:16px;}
+    .tp-hero h1{font-size:25px;}
+    .tp-hero p{font-size:15px;}
+  }
+</style>
+
+<div class="tp-page">
+  <nav class="tp-crumbs" aria-label="Breadcrumb">
+    <span><a href="/">{{ L.home }}</a> / <span>{{ text.short }}</span></span>
+    <a href="{{ other_lang_url }}" hreflang="{% if lang == 'hi' %}en{% else %}hi{% endif %}">{{ L.lang }}</a>
+  </nav>
+  <div class="tp-wrap">
+    <header class="tp-hero">
+      <span class="tp-eyebrow">{{ L.eyebrow }}</span>
+      <h1>{{ text.title }}</h1>
+      <p>{{ text.lead }}</p>
+    </header>
+
+    <section class="tp-sec">
+      <h2>{{ L.points }}</h2>
+      <ul class="tp-points">{% for p in points %}<li>{{ p }}</li>{% endfor %}</ul>
+    </section>
+
+    {% if quizzes %}<section class="tp-sec">
+      <h2>{{ L.quizzes }}</h2>
+      <div class="tp-grid">{% for q in quizzes %}<a class="tp-card" href="{{ q.url }}"><span>{{ q.title }}</span><b>{{ L.play }} →</b></a>{% endfor %}</div>
+    </section>{% endif %}
+
+    {% if helplines %}<section class="tp-sec">
+      <h2>{{ L.helplines }}</h2>
+      <div class="tp-grid">{% for h in helplines %}<a class="tp-card" href="tel:{{ h.tel }}"><span>{{ h.title }}</span><span class="tp-num">{{ h.number }}</span></a>{% endfor %}</div>
+    </section>{% endif %}
+
+    {% if portals %}<section class="tp-sec">
+      <h2>{{ L.portals }}</h2>
+      <div class="tp-grid">{% for p in portals %}<a class="tp-card" href="{{ p.url }}"><span>{{ p.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div>
+    </section>{% endif %}
+
+    {% if documents %}<section class="tp-sec">
+      <h2>{{ L.documents }}</h2>
+      <div class="tp-grid">{% for d in documents %}<a class="tp-card" href="{{ d.url }}"><span>{{ d.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div>
+    </section>{% endif %}
+
+    {% if schemes %}<section class="tp-sec">
+      <h2>{{ L.schemes }}</h2>
+      <div class="tp-grid">{% for s in schemes %}<a class="tp-card" href="{{ s.url }}"><span>{{ s.title }}</span><b>{{ L.open }} →</b></a>{% endfor %}</div>
+      <a class="tp-all" href="{{ all_schemes }}">{{ L.all_schemes }} →</a>
+    </section>{% endif %}
+
+    <section class="tp-sec">
+      <h2>{{ L.more }}</h2>
+      <div class="tp-chips">{% for m in more %}<a class="tp-chip" href="{{ m.url }}">{{ m.title }}</a>{% endfor %}</div>
+    </section>
+
+    <section class="tp-sec">
+      <h2>{{ L.related }}</h2>
+      <div class="tp-chips">{% for r in related %}<a class="tp-chip alt" href="{{ r.url }}">{{ r.title }}</a>{% endfor %}</div>
+    </section>
+  </div>
+</div>
+{% endblock %}

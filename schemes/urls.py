@@ -2,6 +2,7 @@ from django.urls import path
 from . import views
 from . import my_schemes_views
 from . import sitemap_views
+from . import topics
 
 urlpatterns = [
     path('central-schemes-viewer/', views.central_category_finder, name='central_category_finder'),
@@ -17,5 +18,6 @@ urlpatterns = [
     path('my-schemes/save/<int:scheme_id>/', my_schemes_views.toggle_saved, name='my_schemes_toggle_saved'),
     path('my-schemes/saved-ids/', my_schemes_views.saved_ids, name='my_schemes_saved_ids'),
     path('my-schemes/eligible-count/', my_schemes_views.eligible_count, name='my_schemes_eligible_count'),
+    path('pages-viewer/<slug:slug>/', topics.topic_page, name='topic_page'),   # 2026-12-11 SEO topic pages
     path('sitemap-schemes.xml', sitemap_views.sitemap_schemes, name='sitemap_schemes'),   # 2026-11-08 Google visibility
 ]

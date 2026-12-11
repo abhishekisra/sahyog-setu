@@ -93,4 +93,18 @@ def seo_index(context, kind):
         items.append({"title": _field(o, "title", lang) or o.title, "url": url, "external": external,
                       "desc": Truncator(" ".join(desc.split())).chars(150)})
     return {"heading": heads[1] if hi else heads[0], "intro": intros[1] if hi else intros[0], "items": items,
-            "kind": kind}
+            "kind": kind, "topics": topic_links(lang)}
+
+
+def topic_links(lang):
+    """2026-12-11: visible links to the 4 topic pages (schemes/topics.py), shown under the full list."""
+    from schemes.topics import ORDER, TOPICS
+    hi = lang == "hi"
+    return {"label": "विषय" if hi else "Topics",
+            "items": [{"title": TOPICS[s]["hi" if hi else "en"]["short"],
+                       "url": f"/pages-viewer/{s}/" + ("?lang=hi" if hi else "")} for s in ORDER]}
+
+
+@register.inclusion_tag("custom_admin/_seo_topics.html", takes_context=True)
+def seo_topics(context):
+    return {"topics": topic_links(context.get("lang") or "en")}
