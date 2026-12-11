@@ -418,18 +418,18 @@ def admin_scheme_detail(request, id):
 
 
 CENTRAL_CATEGORY_CARD = {
-    4: {"icon": "sprout", "en": "Farming, crops, irrigation and farmer income", "hi": "खेती, फसल, सिंचाई और किसानों की आय"},
-    10: {"icon": "fish", "en": "Dairy, livestock, poultry and fishing", "hi": "डेयरी, पशुधन, मुर्गी पालन और मछली पालन"},
-    8: {"icon": "hands", "en": "Cooperative societies and group enterprises", "hi": "सहकारी समितियाँ और सामूहिक उद्यम"},
-    6: {"icon": "access", "en": "Support, aids and pensions for persons with disabilities", "hi": "दिव्यांगजनों के लिए सहायता, उपकरण और पेंशन"},
-    5: {"icon": "book", "en": "Scholarships, schooling and higher studies", "hi": "छात्रवृत्ति, स्कूली शिक्षा और उच्च शिक्षा"},
-    7: {"icon": "heart", "en": "Free treatment, health cover and sanitation", "hi": "मुफ़्त इलाज, स्वास्थ्य बीमा और स्वच्छता"},
-    14: {"icon": "shield", "en": "Life and accident cover, old-age pension savings", "hi": "जीवन व दुर्घटना बीमा, बुढ़ापे की पेंशन"},
-    1: {"icon": "briefcase", "en": "Jobs, skill training, loans and self-employment", "hi": "रोज़गार, कौशल प्रशिक्षण, ऋण और स्वरोज़गार"},
-    2: {"icon": "elder", "en": "Pension, health and care for older people", "hi": "बुज़ुर्गों के लिए पेंशन, स्वास्थ्य और देखभाल"},
-    9: {"icon": "tree", "en": "Education, livelihood and rights of tribal families", "hi": "आदिवासी परिवारों की शिक्षा, आजीविका और अधिकार"},
-    3: {"icon": "family", "en": "Women, mothers, girls and child nutrition", "hi": "महिलाएँ, माताएँ, बेटियाँ और बच्चों का पोषण"},
-    11: {"icon": "trophy", "en": "Youth programmes, sports and fitness", "hi": "युवा कार्यक्रम, खेल और फ़िटनेस"},
+    4: {"min_en": "Ministry of Agriculture & Farmers Welfare", "min_hi": "कृषि एवं किसान कल्याण मंत्रालय", "icon": "sprout", "en": "Farming, crops, irrigation and farmer income", "hi": "खेती, फसल, सिंचाई और किसानों की आय"},
+    10: {"min_en": "Ministry of Fisheries, Animal Husbandry & Dairying", "min_hi": "मत्स्यपालन, पशुपालन और डेयरी मंत्रालय", "icon": "fish", "en": "Dairy, livestock, poultry and fishing", "hi": "डेयरी, पशुधन, मुर्गी पालन और मछली पालन"},
+    8: {"min_en": "Ministry of Cooperation", "min_hi": "सहकारिता मंत्रालय", "icon": "hands", "en": "Cooperative societies and group enterprises", "hi": "सहकारी समितियाँ और सामूहिक उद्यम"},
+    6: {"min_en": "Ministry of Social Justice & Empowerment (Department of Empowerment of Persons with Disabilities)", "min_hi": "सामाजिक न्याय और अधिकारिता मंत्रालय (दिव्यांगजन सशक्तिकरण विभाग)", "icon": "access", "en": "Support, aids and pensions for persons with disabilities", "hi": "दिव्यांगजनों के लिए सहायता, उपकरण और पेंशन"},
+    5: {"min_en": "Ministry of Education", "min_hi": "शिक्षा मंत्रालय", "icon": "book", "en": "Scholarships, schooling and higher studies", "hi": "छात्रवृत्ति, स्कूली शिक्षा और उच्च शिक्षा"},
+    7: {"min_en": "Ministry of Health & Family Welfare · Ministry of Jal Shakti", "min_hi": "स्वास्थ्य एवं परिवार कल्याण मंत्रालय · जल शक्ति मंत्रालय", "icon": "heart", "en": "Free treatment, health cover and sanitation", "hi": "मुफ़्त इलाज, स्वास्थ्य बीमा और स्वच्छता"},
+    14: {"min_en": "Ministry of Finance (Department of Financial Services)", "min_hi": "वित्त मंत्रालय (वित्तीय सेवाएँ विभाग)", "icon": "shield", "en": "Life and accident cover, old-age pension savings", "hi": "जीवन व दुर्घटना बीमा, बुढ़ापे की पेंशन"},
+    1: {"min_en": "Ministry of Rural Development · Ministry of Skill Development & Entrepreneurship · Ministry of Labour & Employment", "min_hi": "ग्रामीण विकास मंत्रालय · कौशल विकास और उद्यमशीलता मंत्रालय · श्रम एवं रोजगार मंत्रालय", "icon": "briefcase", "en": "Jobs, skill training, loans and self-employment", "hi": "रोज़गार, कौशल प्रशिक्षण, ऋण और स्वरोज़गार"},
+    2: {"min_en": "Ministry of Social Justice & Empowerment", "min_hi": "सामाजिक न्याय और अधिकारिता मंत्रालय", "icon": "elder", "en": "Pension, health and care for older people", "hi": "बुज़ुर्गों के लिए पेंशन, स्वास्थ्य और देखभाल"},
+    9: {"min_en": "Ministry of Tribal Affairs", "min_hi": "जनजातीय कार्य मंत्रालय", "icon": "tree", "en": "Education, livelihood and rights of tribal families", "hi": "आदिवासी परिवारों की शिक्षा, आजीविका और अधिकार"},
+    3: {"min_en": "Ministry of Women & Child Development", "min_hi": "महिला एवं बाल विकास मंत्रालय", "icon": "family", "en": "Women, mothers, girls and child nutrition", "hi": "महिलाएँ, माताएँ, बेटियाँ और बच्चों का पोषण"},
+    11: {"min_en": "Ministry of Youth Affairs & Sports", "min_hi": "युवा कार्यक्रम और खेल मंत्रालय", "icon": "trophy", "en": "Youth programmes, sports and fitness", "hi": "युवा कार्यक्रम, खेल और फ़िटनेस"},
 }
 
 
@@ -458,6 +458,7 @@ def central_category_finder(request):
         meta = CENTRAL_CATEGORY_CARD.get(c.id, {})
         c.icon = meta.get('icon', 'doc')
         c.desc = meta.get('hi' if lang == 'hi' else 'en', '')
+        c.ministry = meta.get('min_hi' if lang == 'hi' else 'min_en', '')  # related ministry (user 12-11)
     categories.sort(key=lambda c: -c.scheme_count)
     # card words follow the chosen language (user 12-11: "english mein english, hindi mein hindi")
     card_words = {"en": {"schemes": "schemes", "scheme": "scheme", "explore": "Explore", "foot": "Sahyog Setu · Central Govt Schemes"},

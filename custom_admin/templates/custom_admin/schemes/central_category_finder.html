@@ -83,6 +83,8 @@
   .yk-thumb-en{color:#f6f4ec;font-weight:700;font-size:6cqw;line-height:1.3;}
   .yk-thumb-foot{position:absolute;bottom:7%;left:0;right:0;color:#c8d2c3;font-size:3.6cqw;}
   .yk-card h4{font-size:16px;font-weight:700;line-height:1.32;margin:0;overflow-wrap:break-word;}
+  .yk-card-min{display:flex;gap:6px;align-items:flex-start;font-size:13.5px;line-height:1.4;font-weight:700;color:var(--card-accent,var(--brand-deep));margin-top:5px;}
+  .yk-card-min svg{flex:0 0 14px;margin-top:2px;}
   .yk-card-desc{font-size:14px;line-height:1.45;color:var(--text-muted);margin-top:4px;}
   .yk-card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:12px;margin-top:auto;}
   .yk-card-body{margin-bottom:14px;}
@@ -138,6 +140,7 @@
         </span>
         <span class="yk-card-body">
           <h4>{{ c.display_title }}</h4>
+          {% if c.ministry %}<span class="yk-card-min"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M2 10l10-6 10 6z"/></svg><span>{{ c.ministry }}</span></span>{% endif %}
           {% if c.desc %}<span class="yk-card-desc" style="display:block">{{ c.desc }}</span>{% endif %}
         </span>
         <span class="yk-card-foot">
