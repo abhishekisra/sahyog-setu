@@ -3,9 +3,23 @@
 {% load static %}
 {% load quiz_extras %}
 
-{% block title %}Quiz Zone — Sahyog Setu{% endblock %}
+{% block title %}{{ seo.title }}{% endblock %}
+{% block html_lang %}{{ lang }}{% endblock %}
+
+{% block canonical %}<link rel="canonical" href="{{ seo.canonical }}">
+{% for code, url in seo.alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+{% endfor %}{% endblock %}
 
 {% block head %}
+{# 2026-12-11 SEO (quizzes/seo.py): skill development + awareness quizzes, in the page language #}
+<meta name="description" content="{{ seo.desc }}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ seo.title }}">
+<meta property="og:description" content="{{ seo.desc }}">
+<meta property="og:url" content="{{ seo.canonical }}">
+<meta property="og:image" content="https://sahyogsetu.in/quiz/government-welfare-schemes/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{{ seo.jsonld|safe }}</script>
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-6541dd493f.css" rel="stylesheet">
 {% endblock %}
 
@@ -44,14 +58,14 @@
   <section class="sqb{% if lang_chosen %} sqb--chosen{% endif %}" aria-labelledby="sqb-title">
     <div class="sqb-copy">
       {% if lang == 'hi' %}
-      <h2 id="sqb-title">जो जानते हैं उसे परखें, कुछ नया सीखें</h2>
+      <h1 id="sqb-title">जो जानते हैं उसे परखें, कुछ नया सीखें</h1>
       <p>छोटी-छोटी प्रश्नोत्तरी जो सरकारी योजनाओं, स्वयं सहायता समूह और रोज़गार की जानकारी को आसान अभ्यास बना देती हैं। खेलें, अपना स्कोर देखें और हर बार कुछ काम का सीखें।</p>
       <ul class="sqb-topics" aria-label="प्रश्नोत्तरी के विषय">
         <li>सरकारी योजनाएँ</li><li>स्वयं सहायता समूह</li><li>उद्यमिता</li><li>साइबर सुरक्षा</li><li class="sqb-more">और भी</li>
       </ul>
       <div class="sqb-actions"><a class="sqb-btn" href="#sqzQuizList">प्रश्नोत्तरी शुरू करें</a> <a class="sqb-btn sqb-daily" href="/quiz/daily/?lang=hi"><svg class="sqx-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg> आज का सवाल</a></div>
       {% else %}
-      <h2 id="sqb-title">Test what you know, learn something new</h2>
+      <h1 id="sqb-title">Test what you know, learn something new</h1>
       <p>Short quizzes that turn government schemes, self-help groups and livelihood skills into easy practice. Play, check your score, and pick up something useful each time.</p>
       <ul class="sqb-topics" aria-label="Quiz topics">
         <li>Government schemes</li><li>Self-help groups</li><li>Entrepreneurship</li><li>Cyber safety</li><li class="sqb-more">and more</li>
@@ -311,7 +325,7 @@
     box-shadow:0 24px 50px -12px rgba(12,31,19,.45),inset 0 1px 0 rgba(255,255,255,.08);border:1px solid rgba(201,162,39,.18)}
   .sqb::before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(rgba(255,255,255,.07) 1.5px,transparent 1.5px);background-size:24px 24px;
     -webkit-mask-image:linear-gradient(90deg,transparent 10%,#000 70%);mask-image:linear-gradient(90deg,transparent 10%,#000 70%)}
-  .sqb-copy h2{font-family:"Mukta",system-ui,sans-serif;font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:700;line-height:1.15;color:#fff;max-width:15em;margin:0}
+  .sqb-copy h2,.sqb-copy h1{font-family:"Mukta",system-ui,sans-serif;font-size:clamp(1.8rem,3.4vw,2.8rem);font-weight:700;line-height:1.15;color:#fff;max-width:15em;margin:0}
   .sqb-copy p{margin:16px 0 0;font-size:1.06rem;line-height:1.65;color:#bfd2c5;max-width:34em;text-align:left}
   .sqb-topics{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0;list-style:none}
   .sqb-topics li{padding:7px 15px;border-radius:999px;font-size:.9rem;font-weight:500;color:#e6f1e9;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);text-align:left}

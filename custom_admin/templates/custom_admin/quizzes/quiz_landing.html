@@ -3,15 +3,20 @@
 {% load static %}
 {% load quiz_extras %}
 
-{% block title %}{{ quiz.title }} — Sahyog Setu{% endblock %}
+{% block title %}{{ seo.title }}{% endblock %}
+{% block html_lang %}{{ lang }}{% endblock %}
+
+{% block canonical %}<link rel="canonical" href="{{ seo.canonical }}">
+{% for code, url in seo.alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+{% endfor %}{% endblock %}
 
 {% block head %}
 {# 2026-12-09: Google -- description, canonical and Quiz structured data #}
 <meta name="description" content="{{ seo_desc }}">
-<link rel="canonical" href="{{ share_url }}">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Quiz","name":"{{ quiz.title|escapejs }}","description":"{{ seo_desc|escapejs }}","url":"{{ share_url }}","inLanguage":["en","hi"],"isAccessibleForFree":true,"educationalLevel":"Beginner","provider":{"@type":"Organization","name":"Uplift Live Foundation","url":"https://sahyogsetu.in/"}{% if og_image %},"image":"{{ og_image }}"{% endif %}}</script>
-<meta property="og:title" content="{{ quiz.title }} — Sahyog Setu">
-<meta property="og:description" content="{{ quiz.description|striptags|default:"Play this quiz on Sahyog Setu and test your knowledge."|truncatechars:110 }}">
+{# 2026-12-11: Quiz + BreadcrumbList, in the page language, with skill-development/awareness keywords (quizzes/seo.py) #}
+<script type="application/ld+json">{{ seo.jsonld|safe }}</script>
+<meta property="og:title" content="{{ quiz_title }} — Sahyog Setu">
+<meta property="og:description" content="{{ seo_desc|default:"Play this quiz on Sahyog Setu and test your knowledge."|truncatechars:110 }}">
 {% if og_image %}
 <meta property="og:image" content="{{ og_image }}">
 <meta property="og:image:width" content="1200">

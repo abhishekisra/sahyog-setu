@@ -1,0 +1,21 @@
+{# 2026-12-11 SEO: the scheme detail panel filled on the server for /scheme-viewer/?scheme=<id>, same markup and
+   classes as renderDetail() in scheme_finder.html, so search engines read the scheme's own text in the HTML.
+   The page's JS still fetches /api/scheme/<id> and redraws this panel (adds share buttons and the checklist).
+   Text is pre-escaped by schemes/seo.py, hence |safe. #}
+<div class="yk-detail-hero">
+  <div>
+    <div class="yk-tags"><span>{{ s.tag }}</span></div>
+    <h1>{{ s.title }}</h1>
+  </div>
+  <button class="yk-close-btn" id="ykCloseDetail" aria-label="Close" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M6 18L18 6"/></svg></button>
+</div>
+<div class="yk-detail-body">
+  <div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Overview</h3>{{ s.overview|safe }}</div>
+  <div class="yk-block" data-ck="elig"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Eligibility</h3>{{ s.eligibility|safe }}</div>
+  <div class="yk-block" data-ck="docs"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Required documents</h3>{{ s.documents|safe }}</div>
+  <div class="yk-apply-card">
+    <p>Applications go through the scheme's own official portal or office.</p>
+    {% if s.apply %}<a class="yk-apply-btn" href="{{ s.apply }}" target="_blank" rel="noopener noreferrer"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>Go to official portal</a>{% else %}<span class="yk-apply-btn" style="opacity:.6;cursor:default;">Official link not available</span>{% endif %}
+  </div>
+  {% if s.faq %}<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Frequently Asked Questions</h3>{% for f in s.faq %}<details class="yk-faq-item"><summary>{{ f.q }}</summary><div class="yk-faq-answer">{{ f.a|safe }}</div></details>{% endfor %}</div>{% endif %}
+</div>

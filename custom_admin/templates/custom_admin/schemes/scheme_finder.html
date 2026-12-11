@@ -3,9 +3,12 @@
 
 {% block title %}{{ og_title }}{% endblock %}
 
+{% block canonical %}<link rel="canonical" href="{{ canonical|default:share_url }}">{% endblock %}
+
 {% block head %}
 <meta name="description" content="{{ og_description }}" />
-<link rel="canonical" href="{{ share_url }}">
+{% for code, url in alternates %}<link rel="alternate" hreflang="{{ code }}" href="{{ url }}">
+{% endfor %}{% if seo_scheme %}<script type="application/ld+json">{{ seo_scheme.jsonld|safe }}</script>{% endif %}
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ og_title }}">
 <meta property="og:description" content="{{ og_description }}">
@@ -81,7 +84,7 @@
 
   .yk-hero{padding:24px 0 26px;}
   .yk-eyebrow{display:inline-flex;align-items:center;gap:7px;background:var(--sunken);color:var(--brand-deep);font-size:14px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:6px 13px;border-radius:20px;margin-bottom:16px;}
-  .yk-hero h1{font-size:36px;line-height:1.24;max-width:660px;}
+  .yk-hero h1,.yk-hero h2.yk-h1{font-size:36px;line-height:1.24;max-width:660px;}
   .yk-hero p{color:var(--text-muted);font-size:17px;margin-top:12px;max-width:580px;line-height:1.6;}
   .yk-hero-stats{display:flex;gap:32px;margin-top:24px;flex-wrap:wrap;}
   .yk-hero-stat .num{font-family:'Mukta',-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;}
@@ -164,18 +167,19 @@
     .yk-head{padding:14px 16px 0;}
     .yk-nav-search{margin-top:16px;}
     .yk-hero{padding:20px 0 20px;}
-    .yk-hero h1{font-size:24px;max-width:100%;}
+    .yk-hero h1,.yk-hero h2.yk-h1{font-size:24px;max-width:100%;}
     .yk-hero p{font-size:15px;}
     .yk-hero-stats{gap:18px;}
     .yk-detail-overlay{padding:0;}
     .yk-detail-sheet{border-radius:0;min-height:100%;}
     .yk-detail-hero{padding:20px;border-radius:0;}
-    .yk-detail-hero h2{font-size:19px;}
+    .yk-detail-hero h2,.yk-detail-hero h1{font-size:19px;}
     .yk-detail-body{padding:18px 16px 24px;}
   }
   .yk-detail-hero .yk-tags{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
   .yk-detail-hero .yk-tags span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-size:13px;padding:4px 10px;border-radius:13px;color:#E6DFC9;}
-  .yk-detail-hero h2{font-size:26px;color:#fff;max-width:520px;line-height:1.32;}
+  .yk-detail-hero h1{margin:0;font-weight:inherit;font-family:inherit;}
+  .yk-detail-hero h2,.yk-detail-hero h1{font-size:26px;color:#fff;max-width:520px;line-height:1.32;}
   .yk-close-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;width:32px;height:32px;border-radius:50%;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
   .yk-detail-body{padding:26px 30px 30px;}
   .yk-block{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:19px 20px;margin-bottom:15px;}
@@ -221,7 +225,8 @@
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
         Live scheme database
       </div>
-      <h1 id="ykHeroTitle">{{ total_schemes }} schemes, narrowed to the ones <em>you</em> qualify for</h1>
+      {# 2026-12-11 SEO: on a single-scheme link the scheme name (in the panel below) is the page's h1 #}
+      <{% if seo_scheme %}h2 class="yk-h1"{% else %}h1{% endif %} id="ykHeroTitle">{{ total_schemes }} schemes, narrowed to the ones <em>you</em> qualify for</{% if seo_scheme %}h2{% else %}h1{% endif %}>
       <p>Set your age, category and household details — Sahyog Setu ranks every central scheme by how well you match its real eligibility rules, not just its category.</p>
       <div class="yk-nav-search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -321,8 +326,8 @@
     </div>
   </div>
 
-  <div class="yk-detail-overlay" id="ykDetailOverlay">
-    <div class="yk-detail-sheet" id="ykDetailSheet"></div>
+  <div class="yk-detail-overlay{% if seo_scheme %} open{% endif %}" id="ykDetailOverlay">
+    <div class="yk-detail-sheet" id="ykDetailSheet"{% if seo_scheme %} data-pre="{{ seo_scheme.id }}"{% endif %}>{% if seo_scheme %}{% include "custom_admin/schemes/_scheme_detail_pre.html" with s=seo_scheme %}{% endif %}</div>
   </div>
 </div>
 
@@ -744,7 +749,9 @@
   function openDetail(id, pct){
     var overlay = document.getElementById('ykDetailOverlay');
     var sheet = document.getElementById('ykDetailSheet');
-    sheet.innerHTML = '<div class="yk-loading" style="border:none;padding:60px 30px;">Loading scheme details…</div>';
+    if(sheet.getAttribute('data-pre') !== String(id))
+      sheet.innerHTML = '<div class="yk-loading" style="border:none;padding:60px 30px;">Loading scheme details…</div>';
+    sheet.removeAttribute('data-pre');
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
 
@@ -805,7 +812,7 @@
       '<div class="yk-detail-hero">' +
         '<div>' +
           '<div class="yk-tags"><span>'+escapeHtml(s.state || 'Central Scheme')+'</span>'+matchTag+'</div>' +
-          '<h2>'+escapeHtml(s.title)+'</h2>' +
+          (String(s.id) === String(initialSchemeId) ? '<h1>'+escapeHtml(s.title)+'</h1>' : '<h2>'+escapeHtml(s.title)+'</h2>') +
         '</div>' +
         '<button class="yk-close-btn" id="ykCloseDetail" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M6 18L18 6"/></svg></button>' +
       '</div>' +

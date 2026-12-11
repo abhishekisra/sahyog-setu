@@ -1,6 +1,6 @@
 {% load ui %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% block html_lang %}en{% endblock %}">
 
 {% load static %}
 <head>
@@ -413,6 +413,8 @@
         .text-center p, .text-center li, .premium-footer p, .premium-footer li, .sqz-hero p { text-align: inherit; }
       .sqx-ic{display:inline-block;vertical-align:-3px;flex:none}
 </style>
+    {# 2026-12-11 SEO: every public page names its own address; pages with a ?query canonical override this block #}
+    {% block canonical %}<link rel="canonical" href="https://sahyogsetu.in{{ request.path }}">{% endblock %}
     {% block head %}{% endblock %}
     {% include 'custom_admin/_ssh_header_style.html' %}
 <style>

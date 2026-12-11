@@ -105,13 +105,23 @@ def quiz_share_image(request, slug):
 
 @cache_page(6 * 3600)
 def sitemap_quizzes(request):
+    """2026-12-11 SEO: every language version of /quizzes/ and of each quiz is listed, each with its
+    hreflang alternates (Google: "Tell Google about localized versions" -- sitemap method)."""
     from django.urls import reverse
+    from .seo import alternates
+    from .views import QUIZ_LANGS, available_languages_for
+
+    def block(path, codes, prio):
+        alts = alternates(path, codes)
+        links = "".join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{u}"/>' for h, u in alts)
+        return [f"  <url><loc>{u}</loc>{links}<priority>{prio}</priority></url>" for h, u in alts if h != "x-default"]
+
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
-           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-           f'  <url><loc>{BASE}/quizzes/</loc><priority>0.8</priority></url>']
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">']
+    out += block(reverse("quiz_list"), [c for c, _ in QUIZ_LANGS], "0.8")
     for q in Quizzes.objects.filter(status=True).order_by("id"):
         if not getattr(q, "is_live", True):
             continue
-        out.append(f'  <url><loc>{BASE}{reverse("quiz_landing", args=[q.slug])}</loc><priority>0.7</priority></url>')
+        out += block(reverse("quiz_landing", args=[q.slug]), available_languages_for(q)[1], "0.7")
     out.append("</urlset>")
     return HttpResponse("\n".join(out) + "\n", content_type="application/xml; charset=utf-8")

@@ -580,7 +580,21 @@ def scheme_finder(request):
         f"Search {total_schemes}+ Indian government welfare schemes and find the ones you actually qualify for."
     )
     og_image = request.build_absolute_uri(share_scheme.banner.url) if share_scheme and share_scheme.banner else None
+    # 2026-12-11 SEO: the scheme's own text in the HTML (detail panel pre-filled + open), its name as <h1>,
+    # BreadcrumbList + FAQPage data; Hindi URL is its own page only when that scheme has Hindi text.
+    seo_scheme, alternates, canonical = None, [], None
+    if share_scheme:
+        from . import seo
+        has = set(SchemeTranslation.objects.filter(scheme=share_scheme).exclude(title="")
+                  .values_list("language__code", flat=True))
+        page_lang = lang if lang in has else "en"
+        seo_scheme = seo.scheme_context(share_scheme, page_lang)
+        alternates = seo.hreflang_links(share_scheme, has)
+        canonical = seo.scheme_url(share_scheme.id, page_lang)
     return render(request, "custom_admin/schemes/scheme_finder.html", {
+        "seo_scheme": seo_scheme,
+        "alternates": alternates,
+        "canonical": canonical,
         "total_schemes": total_schemes,
         "total_categories": total_categories,
         "share_scheme": share_scheme,

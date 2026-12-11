@@ -1308,7 +1308,16 @@ class QuizListView(View):
             n = sum(1 for it in quizzes if it["programme"] and it["programme"]["key"] == key)
             if n:
                 programmes.append(dict(Quizzes.PROGRAMMES[key], key=key, name=dict(Quizzes.PROGRAMME_CHOICES)[key], count=n))
+        # 2026-12-11 SEO: title/description/canonical/hreflang per language + CollectionPage/ItemList data
+        from . import seo as qseo
+        _lp = reverse("quiz_list")
+        _items = [(it["title"], qseo.page_url(reverse("quiz_landing", kwargs={"slug": it["quiz"].slug}), lang))
+                  for it in quizzes]
+        seo = {"title": qseo.list_title(lang), "desc": qseo.LIST_DESC.get(lang, qseo.LIST_DESC["en"]),
+               "canonical": qseo.page_url(_lp, lang), "alternates": qseo.alternates(_lp, [c for c, _ in QUIZ_LANGS])}
+        seo["jsonld"] = qseo.list_jsonld(name=seo["title"], desc=seo["desc"], url=seo["canonical"], items=_items)
         return render(request, "custom_admin/quizzes/quiz_list.html", {
+            "seo": seo,
             "quizzes": quizzes,
             "programmes": programmes,
             "is_authenticated": request.user.is_authenticated,
@@ -1367,6 +1376,21 @@ class QuizLandingView(View):
         # string inside another query string is exactly how that kind of
         # link quietly breaks.
         take_url = reverse("quiz_take", kwargs={"quiz_id": quiz.id}) + f"?lang={lang}"
+        # 2026-12-11 SEO: each language version is its own page for search (title/description/canonical/hreflang)
+        from . import seo as qseo
+        _first = _re.split(r"(?i)</p>|<br\s*/?>|<ul|<ol|instructions\s*:|निर्देश", quiz.description_for(lang) or "", maxsplit=1)[0]
+        seo_desc = " ".join(_strip(_first).split())[:155] or seo_desc
+        _path = reverse("quiz_landing", kwargs={"slug": quiz.slug})
+        _prog = (quiz.programme_info or {}).get("name", "")
+        seo = {
+            "title": qseo.quiz_title(quiz.title_for(lang), lang),
+            "canonical": qseo.page_url(_path, lang),
+            "alternates": qseo.alternates(_path, translated_codes),
+            "jsonld": qseo.quiz_jsonld(name=quiz.title_for(lang), desc=seo_desc, url=qseo.page_url(_path, lang),
+                                       image=og_image, langs=["en"] + [c for c in translated_codes if c != "en"],
+                                       programme=_prog, question_count=question_count,
+                                       list_url=qseo.page_url(reverse("quiz_list"), lang)),
+        }
         # Pre-training test link (trainer shares <landing>?mode=pre before
         # the training) -- only when the quiz has it switched on.
         is_pretest = request.GET.get("mode") == "pre" and quiz.pretest_enabled
@@ -1408,6 +1432,7 @@ class QuizLandingView(View):
             "short_count": SHORT_QUIZ_QUESTIONS if question_count > SHORT_QUIZ_QUESTIONS else 0,
             "pending": pending,
             "seo_desc": seo_desc,
+            "seo": seo,
             "champ": __import__("quizzes.champion", fromlist=["strings"]).strings(lang),
             "round_mix": round_mix(quiz, lang),
             "fifty_note": "" if is_pretest else quiz_ui_strings(lang)["fifty_once"],

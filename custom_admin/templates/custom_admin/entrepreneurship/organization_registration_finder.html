@@ -3,9 +3,10 @@
 
 {% block title %}{{ og_title }}{% endblock %}
 
+{% block canonical %}<link rel="canonical" href="{{ share_url }}">{% endblock %}
+
 {% block head %}
 <meta name="description" content="{{ og_description }}" />
-<link rel="canonical" href="{{ share_url }}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ og_title }}">
 <meta property="og:description" content="{{ og_description }}">
