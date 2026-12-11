@@ -1,0 +1,291 @@
+{% extends 'custom_admin/entrepreneurship/udyam/_base.html' %}
+{% comment %}2026-12-11 fillable Business Plan (entrepreneurship/bplan.py). Browser only: localStorage "ss_bp_<slug>".{% endcomment %}
+{% block style %}
+  .bp-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px;}
+  .bp-tools select{padding:9px 10px;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:15px;max-width:100%;background:#fff;}
+  .bp-langs{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  .bp-langs a{padding:5px 12px;border:1px solid var(--border);border-radius:16px;text-decoration:none;color:var(--deep);font-weight:700;font-size:14px;background:var(--card);}
+  .bp-langs a.on{background:var(--deep);color:#fff;border-color:var(--deep);}
+  .bp-look{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;}
+  .bp-look b{color:var(--deep);}
+  .bp-sec{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-top:18px;break-inside:avoid-page;}
+  .bp-sec h2{font-size:20px;margin:0 0 6px;}
+  .bp-sec h3{font-size:16px;margin:16px 0 8px;color:var(--deep);}
+  .bp-how{background:var(--sunken);border-radius:9px;padding:8px 12px;font-size:14px;color:var(--muted);margin:4px 0 12px;line-height:1.5;}
+  .bp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 14px;}
+  .bp-g label,.bp-full{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:var(--muted);min-width:0;}
+  .bp-full{margin-top:10px;}
+  .bp-sec input,.bp-sec select,.bp-sec textarea{padding:8px 10px;border:1px solid var(--border);border-radius:8px;font:inherit;font-size:15px;font-weight:400;color:var(--text);background:#fff;width:100%;min-width:0;}
+  .bp-sec textarea{min-height:64px;resize:vertical;}
+  .bp-t{width:100%;border-collapse:collapse;font-size:14px;}
+  .bp-t th,.bp-t td{border:1px solid var(--border);padding:5px 6px;text-align:left;vertical-align:middle;}
+  .bp-t th{background:var(--sunken);font-size:13px;color:var(--deep);}
+  .bp-t td input,.bp-t td select{border:0;padding:6px 4px;border-radius:0;background:transparent;}
+  .bp-t td.n input{text-align:right;}
+  .bp-t td.n,.bp-t th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .bp-t tr.tot td{font-weight:800;background:var(--sunken);}
+  .bp-scroll{overflow-x:auto;}
+  .bp-scroll .bp-t{min-width:560px;}
+  .bp-docs{display:flex;flex-wrap:wrap;gap:8px 18px;}
+  .bp-docs label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:14.5px;color:var(--text);}
+  .bp-docs input{width:auto;}
+  .bp-msg{font-weight:700;margin:6px 0 0;font-size:14.5px;}
+  .bp-msg.ok{color:#2d6a4f;} .bp-msg.bad{color:#b23a1e;}
+  .bp-bep{background:var(--deep);color:#fff;border-radius:12px;padding:12px 14px;margin-top:10px;line-height:1.5;}
+  .bp-bep b{color:var(--gold);}
+  .bp-swot{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .bp-sign{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:26px;}
+  .bp-sign div{border-top:1px solid var(--text);padding-top:4px;font-size:13.5px;color:var(--muted);}
+  .bp-saved{font-size:13px;color:var(--muted);}
+  @media (max-width:640px){.bp-swot,.bp-sign{grid-template-columns:1fr;}.bp-sec{padding:14px 12px;}}
+  .bp-ptitle{display:none;}
+  @media print{
+    @page{size:A4;margin:12mm 11mm;}
+    html,body{background:#fff !important;}
+    body *{visibility:hidden !important;}
+    #bpPrint,#bpPrint *{visibility:visible !important;}
+    #bpPrint{position:absolute;left:0;top:0;width:100%;margin:0;padding:0;}
+    #bpPrint .no-print{display:none !important;}
+    .bp-ptitle{display:block;font-size:19px;font-weight:800;margin:0 0 6px;color:#000;}
+    .bp-sec{border:1px solid #999;border-radius:0;padding:7px 10px;margin-top:7px;background:#fff;break-inside:auto;}
+    .bp-sec h2{font-size:15px;break-after:avoid;} .bp-sec h3{font-size:13.5px;margin:8px 0 4px;break-after:avoid;}
+    .bp-g label,.bp-full{font-size:11px;break-inside:avoid;}
+    .bp-sec input,.bp-sec select,.bp-sec textarea{border:0;border-bottom:1px dotted #777;border-radius:0;padding:1px 0;font-size:12px;background:none;-webkit-appearance:none;appearance:none;}
+    .bp-sec textarea{resize:none;overflow:hidden;}
+    .bp-t{font-size:11px;} .bp-t tr{break-inside:avoid;} .bp-t td input,.bp-t td select{border:0;}
+    .bp-scroll{overflow:visible;} .bp-scroll .bp-t{min-width:0;}
+    .bp-how{background:none;padding:0;margin:2px 0 6px;font-size:11px;}
+    .bp-bep{background:none;color:#000;border:1px solid #999;padding:6px 10px;} .bp-bep b{color:#000;}
+    .bp-swot{grid-template-columns:1fr 1fr;} .bp-sign{grid-template-columns:1fr 1fr;}
+  }
+{% endblock %}
+{% block content %}
+<header class="ud-hero">
+  <span class="ud-eyebrow">{{ T.eyebrow }}</span>
+  <h1>{{ title }}</h1>
+  <p class="bp-intro">{{ desc }}</p>
+  <nav class="bp-langs" aria-label="Language">{% for l in lang_links %}<a href="{{ l.url }}" hreflang="{{ l.code }}"{% if l.on %} class="on" aria-current="true"{% endif %}>{{ l.label }}</a>{% endfor %}</nav>
+</header>
+
+<div class="bp-look no-print"><b>{{ T.look_first }}</b><a class="ud-chip" href="{{ guides_url }}">{{ T.guides }} →</a><a class="ud-chip" href="{{ pdfs_url }}">{{ T.pdfs }} →</a></div>
+
+<div class="bp-tools no-print">
+  <select id="bpFrom" aria-label="{{ T.start_from }}"><option value="">{{ T.start_from }}</option>{% for x in businesses %}<option value="{{ x.slug }}"{% if x.slug == slug %} selected{% endif %}>{{ x.name }}</option>{% endfor %}</select>
+  <button type="button" class="ud-btn alt" id="bpSample">{{ T.sample }}</button>
+  <button type="button" class="ud-btn" onclick="window.print()">{{ T.print }}</button>
+  <button type="button" class="ud-btn alt" id="bpClear">{{ T.clear }}</button>
+  <span class="bp-saved" id="bpSaved" hidden>{{ T.saved }}</span>
+</div>
+<p class="bp-how">{{ T.how }}</p>
+
+<div id="bpPrint"><p class="bp-ptitle">{{ T.eyebrow }}</p>
+<form id="bp" autocomplete="off" onsubmit="return false">
+<section class="bp-sec"><h2>{{ T.s1 }}</h2>
+  <div class="bp-g">
+    <label>{{ T.name }}<input data-k="name"></label><label>{{ T.place }}<input data-k="place"></label>
+    <label>{{ T.mobile }}<input data-k="mobile" inputmode="tel"></label><label>{{ T.edu }}<input data-k="edu"></label>
+    <label>{{ T.exp }}<input data-k="exp"></label><label>{{ T.batch }}<input data-k="batch"></label>
+    <label>{{ T.date }}<input data-k="date" type="date"></label>
+  </div>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s2 }}</h2><p class="bp-how">{{ T.h2 }}</p>
+  <div class="bp-g">
+    <label>{{ T.bname }}<input data-k="bname"></label>
+    <label>{{ T.btype }}<select data-k="btype"><option value=""></option><option value="mfg">{{ T.t_mfg }}</option><option value="svc">{{ T.t_svc }}</option><option value="trd">{{ T.t_trd }}</option></select></label>
+    <label>{{ T.owner }}<select data-k="owner"><option value=""></option><option value="self">{{ T.o_self }}</option><option value="shg">{{ T.o_shg }}</option><option value="part">{{ T.o_part }}</option><option value="fpo">{{ T.o_fpo }}</option></select></label>
+    <label>{{ T.loc }}<input data-k="loc"></label>
+  </div>
+  <label class="bp-full">{{ T.problem }}<textarea data-k="problem"></textarea></label>
+  <label class="bp-full">{{ T.product }}<textarea data-k="product"></textarea></label>
+  <label class="bp-full">{{ T.diff }}<textarea data-k="diff"></textarea></label>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s3 }}</h2><p class="bp-how">{{ T.h3 }}</p>
+  <div class="bp-g"><label>{{ T.who }}<input data-k="who"></label><label>{{ T.where }}<input data-k="where"></label><label>{{ T.cpm }}<input data-k="cpm"></label></div>
+  <label class="bp-full">{{ T.learn }}<textarea data-k="learn"></textarea></label>
+  <h3>{{ T.comp }}</h3>
+  <div class="bp-scroll"><table class="bp-t"><thead><tr><th>{{ T.point }}</th><th>{{ T.mine }}</th><th>{{ T.c1 }}</th><th>{{ T.c2 }}</th></tr></thead><tbody>
+    <tr><th>{{ T.price }}</th><td><input data-k="cp_price_me"></td><td><input data-k="cp_price_1"></td><td><input data-k="cp_price_2"></td></tr>
+    <tr><th>{{ T.quality }}</th><td><input data-k="cp_q_me"></td><td><input data-k="cp_q_1"></td><td><input data-k="cp_q_2"></td></tr>
+    <tr><th>{{ T.service }}</th><td><input data-k="cp_s_me"></td><td><input data-k="cp_s_1"></td><td><input data-k="cp_s_2"></td></tr>
+    <tr><th>{{ T.weak }}</th><td><input data-k="cp_w_me"></td><td><input data-k="cp_w_1"></td><td><input data-k="cp_w_2"></td></tr>
+  </tbody></table></div>
+  <h3>{{ T.survey }}</h3>
+  <div class="bp-scroll"><table class="bp-t"><thead><tr><th>#</th><th>{{ T.sv_name }}</th><th>{{ T.sv_from }}</th><th>{{ T.sv_pay }}</th><th>{{ T.sv_prob }}</th><th>{{ T.sv_buy }}</th></tr></thead><tbody>
+    {% for i in rows_survey %}<tr><td>{{ i }}</td><td><input data-k="sv{{ i }}_n"></td><td><input data-k="sv{{ i }}_f"></td><td><input data-k="sv{{ i }}_p" inputmode="decimal"></td><td><input data-k="sv{{ i }}_x"></td>
+      <td><select data-k="sv{{ i }}_b"><option value=""></option><option value="y">{{ T.yes }}</option><option value="m">{{ T.maybe }}</option><option value="n">{{ T.no }}</option></select></td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="bp-msg" id="bpSurvey"></p>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s4 }}</h2><p class="bp-how">{{ T.h4 }}</p>
+  <div class="bp-g"><label>{{ T.unit }}<input data-k="unit"></label><label>{{ T.P }}<input data-k="P" type="number" min="0" step="0.01" inputmode="decimal"></label></div>
+  <label class="bp-full">{{ T.pricewhy }}<textarea data-k="pricewhy"></textarea></label>
+  <label class="bp-full">{{ T.sellwhere }}<textarea data-k="sellwhere"></textarea></label>
+  <label class="bp-full">{{ T.promo }}<textarea data-k="promo"></textarea></label>
+  <label class="bp-full">{{ T.credit }}<input data-k="credit"></label>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s5 }}</h2>
+  <div class="bp-g"><label>{{ T.premises }}<input data-k="premises"></label></div>
+  <label class="bp-full">{{ T.machines }}<textarea data-k="machines"></textarea></label>
+  <label class="bp-full">{{ T.raw }}<textarea data-k="raw"></textarea></label>
+  <label class="bp-full">{{ T.workers }}<textarea data-k="workers"></textarea></label>
+  <label class="bp-full">{{ T.regs }}<input data-k="regs"></label>
+  <h3>{{ T.sched }}</h3>
+  <div class="bp-scroll"><table class="bp-t"><thead><tr><th>{{ T.time }}</th><th>{{ T.task }}</th><th>{{ T.who_does }}</th></tr></thead><tbody>
+    {% for i in rows_sched %}<tr><td><input data-k="sc{{ i }}_t"></td><td><input data-k="sc{{ i }}_w"></td><td><input data-k="sc{{ i }}_p"></td></tr>{% endfor %}
+  </tbody></table></div>
+  <h3>{{ T.docs }}</h3>
+  <div class="bp-docs">
+    <label><input type="checkbox" data-k="d_aadhaar">{{ T.d_aadhaar }}</label><label><input type="checkbox" data-k="d_pan">{{ T.d_pan }}</label>
+    <label><input type="checkbox" data-k="d_bank">{{ T.d_bank }}</label><label><input type="checkbox" data-k="d_addr">{{ T.d_addr }}</label>
+    <label><input type="checkbox" data-k="d_udyam">{{ T.d_udyam }}</label><label><input type="checkbox" data-k="d_shop">{{ T.d_shop }}</label>
+    <label><input type="checkbox" data-k="d_fssai">{{ T.d_fssai }}</label><label><input type="checkbox" data-k="d_gst">{{ T.d_gst }}</label>
+    <label><input type="checkbox" data-k="d_quote">{{ T.d_quote }}</label>
+  </div>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s6 }}</h2>
+  <h3>{{ T.startup }}</h3>
+  <table class="bp-t"><thead><tr><th>{{ T.item }}</th><th class="n">{{ T.amount }}</th></tr></thead><tbody>
+    <tr><td>{{ T.su_place }}</td><td class="n"><input data-k="su_place" data-n type="number" min="0"></td></tr>
+    <tr><td>{{ T.su_mach }}</td><td class="n"><input data-k="su_mach" data-n type="number" min="0"></td></tr>
+    <tr><td>{{ T.su_stock }}</td><td class="n"><input data-k="su_stock" data-n type="number" min="0"></td></tr>
+    <tr><td>{{ T.su_reg }}</td><td class="n"><input data-k="su_reg" data-n type="number" min="0"></td></tr>
+    <tr><td>{{ T.su_promo }}</td><td class="n"><input data-k="su_promo" data-n type="number" min="0"></td></tr>
+    <tr><td>{{ T.su_res }}</td><td class="n"><input data-k="su_res" data-n type="number" min="0"></td></tr>
+    <tr class="tot"><td>{{ T.total_a }}</td><td class="n" id="bpA">—</td></tr>
+  </tbody></table>
+  <h3>{{ T.funds }}</h3>
+  <table class="bp-t"><tbody>
+    <tr><td>{{ T.f_own }}</td><td class="n"><input data-k="f_own" type="number" min="0"></td></tr>
+    <tr><td>{{ T.f_loan }}</td><td class="n"><input data-k="f_loan" type="number" min="0"></td></tr>
+    <tr><td>{{ T.f_grant }}</td><td class="n"><input data-k="f_grant" type="number" min="0"></td></tr>
+    <tr class="tot"><td>{{ T.total }}</td><td class="n" id="bpFT">—</td></tr>
+  </tbody></table>
+  <p class="bp-msg" id="bpFMsg"></p>
+  <div class="bp-swot" style="margin-top:6px">
+    <div><h3>{{ T.unitcost }}</h3><table class="bp-t"><tbody>
+      <tr><td>{{ T.uc_raw }}</td><td class="n"><input data-k="uc_raw" type="number" min="0" step="0.01"></td></tr>
+      <tr><td>{{ T.uc_pack }}</td><td class="n"><input data-k="uc_pack" type="number" min="0" step="0.01"></td></tr>
+      <tr><td>{{ T.uc_fuel }}</td><td class="n"><input data-k="uc_fuel" type="number" min="0" step="0.01"></td></tr>
+      <tr><td>{{ T.uc_del }}</td><td class="n"><input data-k="uc_del" type="number" min="0" step="0.01"></td></tr>
+      <tr class="tot"><td>{{ T.total_v }}</td><td class="n" id="bpV">—</td></tr></tbody></table></div>
+    <div><h3>{{ T.fixed }}</h3><table class="bp-t"><tbody>
+      <tr><td>{{ T.fx_rent }}</td><td class="n"><input data-k="fx_rent" type="number" min="0"></td></tr>
+      <tr><td>{{ T.fx_sal }}</td><td class="n"><input data-k="fx_sal" type="number" min="0"></td></tr>
+      <tr><td>{{ T.fx_util }}</td><td class="n"><input data-k="fx_util" type="number" min="0"></td></tr>
+      <tr><td>{{ T.fx_emi }}</td><td class="n"><input data-k="fx_emi" type="number" min="0"></td></tr>
+      <tr><td>{{ T.fx_other }}</td><td class="n"><input data-k="fx_other" type="number" min="0"></td></tr>
+      <tr class="tot"><td>{{ T.total_f }}</td><td class="n" id="bpF">—</td></tr></tbody></table></div>
+  </div>
+  <h3>{{ T.pl }}</h3>
+  <div class="bp-scroll"><table class="bp-t"><thead><tr><th>{{ T.item }}</th><th class="n">{{ T.m1 }}</th><th class="n">{{ T.m2 }}</th><th class="n">{{ T.m3 }}</th></tr></thead><tbody>
+    <tr><td>{{ T.units }}</td><td class="n"><input data-k="u1" type="number" min="0"></td><td class="n"><input data-k="u2" type="number" min="0"></td><td class="n"><input data-k="u3" type="number" min="0"></td></tr>
+    <tr><td>{{ T.sales }}</td><td class="n" data-pl="B1"></td><td class="n" data-pl="B2"></td><td class="n" data-pl="B3"></td></tr>
+    <tr><td>{{ T.varc }}</td><td class="n" data-pl="C1"></td><td class="n" data-pl="C2"></td><td class="n" data-pl="C3"></td></tr>
+    <tr><td>{{ T.fixc }}</td><td class="n" data-pl="D1"></td><td class="n" data-pl="D2"></td><td class="n" data-pl="D3"></td></tr>
+    <tr class="tot"><td>{{ T.profit }}</td><td class="n" data-pl="N1"></td><td class="n" data-pl="N2"></td><td class="n" data-pl="N3"></td></tr>
+  </tbody></table></div>
+  <h3>{{ T.bep }} <small style="font-weight:600;color:var(--muted)">({{ T.bep_formula }})</small></h3>
+  <div class="bp-bep" id="bpBep"></div>
+  <p class="no-print" style="margin-top:12px"><a class="ud-chip" href="{{ report_url }}">{{ T.report_cta }} →</a></p>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s7 }}</h2><p class="bp-how">{{ T.h7 }}</p>
+  <div class="bp-swot">
+    <label class="bp-full">{{ T.sw_s }}<textarea data-k="sw_s"></textarea></label><label class="bp-full">{{ T.sw_w }}<textarea data-k="sw_w"></textarea></label>
+    <label class="bp-full">{{ T.sw_o }}<textarea data-k="sw_o"></textarea></label><label class="bp-full">{{ T.sw_t }}<textarea data-k="sw_t"></textarea></label>
+  </div>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s8 }}</h2>
+  <table class="bp-t"><thead><tr><th>{{ T.risk }}</th><th>{{ T.sol }}</th></tr></thead><tbody>
+    {% for i in rows_risk %}<tr><td><input data-k="r{{ i }}"></td><td><input data-k="s{{ i }}"></td></tr>{% endfor %}
+  </tbody></table>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s9 }}</h2><p class="bp-how">{{ T.goal_hint }}</p>
+  <div class="bp-g"><label>{{ T.g3m }}<input data-k="g3m"></label><label>{{ T.g1y }}<input data-k="g1y"></label><label>{{ T.g3y }}<input data-k="g3y"></label></div>
+  <div class="bp-scroll" style="margin-top:12px"><table class="bp-t"><thead><tr><th>{{ T.period }}</th><th>{{ T.actions }}</th><th>{{ T.who_does }}</th><th>{{ T.target }}</th><th>{{ T.done }}</th></tr></thead><tbody>
+    {% for p in periods %}<tr><td>{{ p }}</td><td><input data-k="ap{{ forloop.counter }}_a"></td><td><input data-k="ap{{ forloop.counter }}_w"></td><td><input data-k="ap{{ forloop.counter }}_t"></td><td style="text-align:center"><input type="checkbox" data-k="ap{{ forloop.counter }}_d" style="width:auto"></td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s10 }}</h2><p class="bp-how">{{ T.h10 }}</p>
+  <textarea data-k="summary" style="min-height:110px" aria-label="{{ T.s10 }}"></textarea>
+</section>
+
+<section class="bp-sec"><h2>{{ T.s11 }}</h2>
+  <p>{{ T.decl }}</p>
+  <div class="bp-sign"><div>{{ T.sign }}</div><div>{{ T.date }}</div></div>
+  <h3>{{ T.trainer }}</h3>
+  <table class="bp-t"><thead><tr><th>{{ T.criterion }}</th><th class="n">{{ T.max }}</th><th class="n">{{ T.score }}</th></tr></thead><tbody>
+    <tr><td>{{ T.tc1 }}</td><td class="n">15</td><td class="n"><input data-k="ts1" type="number" min="0" max="15"></td></tr>
+    <tr><td>{{ T.tc2 }}</td><td class="n">20</td><td class="n"><input data-k="ts2" type="number" min="0" max="20"></td></tr>
+    <tr><td>{{ T.tc3 }}</td><td class="n">20</td><td class="n"><input data-k="ts3" type="number" min="0" max="20"></td></tr>
+    <tr><td>{{ T.tc4 }}</td><td class="n">30</td><td class="n"><input data-k="ts4" type="number" min="0" max="30"></td></tr>
+    <tr><td>{{ T.tc5 }}</td><td class="n">15</td><td class="n"><input data-k="ts5" type="number" min="0" max="15"></td></tr>
+    <tr class="tot"><td>{{ T.total }}</td><td class="n">100</td><td class="n" id="bpTS">—</td></tr>
+  </tbody></table>
+  <label class="bp-full">{{ T.tcomment }}<textarea data-k="tcomment"></textarea></label>
+  <div class="bp-sign"><div>{{ T.tsign }}</div><div>{{ T.date }}</div></div>
+</section>
+</form></div>
+
+{{ preset|json_script:"bp-preset" }}{{ presets_all|json_script:"bp-presets" }}{{ sample|json_script:"bp-sample" }}
+<script>
+(function(){
+  var KEY = "ss_bp_{{ slug|default:'own' }}", TX = {
+    confirm: "{{ T.confirm|escapejs }}", ok: "{{ T.f_ok|escapejs }}", short: "{{ T.f_short|escapejs }}", extra: "{{ T.f_extra|escapejs }}",
+    line: "{{ T.bep_line|escapejs }}", need: "{{ T.bep_need|escapejs }}", loss: "{{ T.bep_loss|escapejs }}",
+    yes: "{{ T.yes|escapejs }}", maybe: "{{ T.maybe|escapejs }}", sv: "{{ T.survey|escapejs }}" };
+  var form = document.getElementById("bp"), els = form.querySelectorAll("[data-k]");
+  var parse = function(id){ try { return JSON.parse(JSON.parse(document.getElementById(id).textContent)); } catch(e){ return {}; } };
+  var preset = parse("bp-preset"), presets = parse("bp-presets"), sample = parse("bp-sample");
+  var inr = function(v){ return isFinite(v) ? (v < 0 ? "−₹" : "₹") + Math.abs(Math.round(v)).toLocaleString("en-IN") : "—"; };
+  var num = function(k){ var e = form.querySelector('[data-k="'+k+'"]'); var n = e ? parseFloat(e.value) : NaN; return isFinite(n) ? n : 0; };
+  var has = function(k){ var e = form.querySelector('[data-k="'+k+'"]'); return e && e.value !== "" && isFinite(parseFloat(e.value)); };
+  function get(){ var o = {}; els.forEach(function(e){ o[e.dataset.k] = e.type === "checkbox" ? e.checked : e.value; }); return o; }
+  function put(o){ els.forEach(function(e){ var v = o[e.dataset.k]; if (e.type === "checkbox") e.checked = !!v; else e.value = v == null ? "" : v; }); calc(); }
+  function sum(keys){ return keys.reduce(function(a,k){ return a + num(k); }, 0); }
+  function calc(){
+    var A = sum(["su_place","su_mach","su_stock","su_reg","su_promo","su_res"]), FT = sum(["f_own","f_loan","f_grant"]);
+    var V = sum(["uc_raw","uc_pack","uc_fuel","uc_del"]), F = sum(["fx_rent","fx_sal","fx_util","fx_emi","fx_other"]), P = num("P");
+    document.getElementById("bpA").textContent = inr(A); document.getElementById("bpFT").textContent = inr(FT);
+    document.getElementById("bpV").textContent = inr(V); document.getElementById("bpF").textContent = inr(F);
+    var m = document.getElementById("bpFMsg"), d = FT - A;
+    if (!A && !FT) { m.textContent = ""; } else if (Math.abs(d) < 1) { m.textContent = TX.ok; m.className = "bp-msg ok"; }
+    else { m.textContent = (d < 0 ? TX.short : TX.extra).replace("{n}", Math.abs(Math.round(d)).toLocaleString("en-IN")); m.className = "bp-msg " + (d < 0 ? "bad" : "ok"); }
+    [1,2,3].forEach(function(i){
+      var u = num("u"+i), on = has("u"+i), B = u*P, C = u*V, N = B - C - F;
+      var set = function(k,v){ form.querySelector('[data-pl="'+k+i+'"]').textContent = on ? inr(v) : ""; };
+      set("B",B); set("C",C); set("D",F); set("N",N);
+    });
+    var bep = document.getElementById("bpBep"), unit = (form.querySelector('[data-k="unit"]').value || "").trim();
+    if (!P || !F) bep.textContent = TX.need;
+    else if (P <= V) bep.textContent = TX.loss;
+    else { var u = Math.ceil(F / (P - V)); bep.innerHTML = ""; var s = TX.line.replace("{u}", "\u0001").replace("{d}", Math.ceil(u/26).toLocaleString("en-IN")).replace("{unit}", unit || "");
+           var parts = s.split("\u0001"); bep.appendChild(document.createTextNode(parts[0])); var b = document.createElement("b"); b.textContent = u.toLocaleString("en-IN"); bep.appendChild(b); bep.appendChild(document.createTextNode(parts[1] || "")); }
+    var y = 0, mb = 0, n = 0; for (var i=1;i<=10;i++){ var v = form.querySelector('[data-k="sv'+i+'_b"]').value; if (v) n++; if (v==="y") y++; if (v==="m") mb++; }
+    document.getElementById("bpSurvey").textContent = n ? TX.sv + ": " + n + " · " + TX.yes + " " + y + " · " + TX.maybe + " " + mb : "";
+    var ts = sum(["ts1","ts2","ts3","ts4","ts5"]); document.getElementById("bpTS").textContent = ts ? String(ts) : "—";
+  }
+  var timer, saved = document.getElementById("bpSaved");
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(get())); saved.hidden = false; } catch(e){} }
+  function empty(){ return !Array.prototype.some.call(els, function(e){ return e.type === "checkbox" ? e.checked : e.value; }); }
+  form.addEventListener("input", function(){ calc(); clearTimeout(timer); timer = setTimeout(save, 400); });
+  form.addEventListener("change", function(){ calc(); save(); });
+  var stored = null; try { stored = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){}
+  if (stored) { put(stored); saved.hidden = false; } else { put(preset || {}); var dt = form.querySelector('[data-k="date"]'); if (dt && !dt.value) dt.value = new Date().toISOString().slice(0,10); }
+  function load(o){ if (!empty() && !confirm(TX.confirm)) return false; var keep = {}; ["name","place","mobile","edu","exp","batch","date"].forEach(function(k){ keep[k] = (get())[k]; }); put(Object.assign({}, o, keep)); save(); return true; }
+  document.getElementById("bpSample").addEventListener("click", function(){ load(sample); });
+  document.getElementById("bpFrom").addEventListener("change", function(){ var s = this.value; if (s && presets[s]) { if (!load(presets[s])) this.value = ""; } });
+  function fit(){ form.querySelectorAll("textarea").forEach(function(t){ t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }); }
+  window.addEventListener("beforeprint", fit); if (window.matchMedia) window.matchMedia("print").addListener(function(m){ if (m.matches) fit(); });
+  document.getElementById("bpClear").addEventListener("click", function(){ if (!confirm(TX.confirm)) return; put({}); try { localStorage.removeItem(KEY); } catch(e){} saved.hidden = true; });
+})();
+</script>
+{% endblock %}

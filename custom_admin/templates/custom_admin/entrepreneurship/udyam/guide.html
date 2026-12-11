@@ -13,7 +13,7 @@
   <span class="ud-eyebrow">{{ L.guides }}</span>
   <h1>{{ title }}</h1>
   <p>{{ t.summary }}</p>
-  <div class="ud-cta"><a class="ud-btn" href="{{ plan_url }}">{{ L.make_plan }} →</a><a class="ud-btn alt" href="{{ elig_url }}">{{ L.elig }}</a>{% if pdf %}<a class="ud-btn alt" href="{{ pdf }}" target="_blank" rel="noopener">{{ L.pdf }}</a>{% endif %}</div>
+  <div class="ud-cta"><a class="ud-btn" href="{{ bp_url }}">{% if lang == 'hi' %}अपनी व्यवसाय योजना भरें{% else %}Fill your business plan{% endif %} →</a><a class="ud-btn alt" href="{{ plan_url }}">{{ L.make_plan }}</a><a class="ud-btn alt" href="{{ elig_url }}">{{ L.elig }}</a>{% if pdf %}<a class="ud-btn alt" href="{{ pdf }}" target="_blank" rel="noopener">{{ L.pdf }}</a>{% endif %}</div>
 </header>
 <div class="ud-two ud-sec">
   <section class="ud-card"><h2>{{ L.skills }}</h2><ul class="ud-list">{% for x in t.skills %}<li>{{ x }}</li>{% endfor %}</ul></section>

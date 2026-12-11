@@ -97,9 +97,9 @@ STEPS = [
     ("learn", "udyami-ready/", ("Learn the skills", "कौशल सीखें"),
      ("Pass four free quizzes on business planning, pricing, branding and bookkeeping and get the Udyami Ready certificate.",
       "व्यवसाय योजना, मूल्य निर्धारण, ब्रांडिंग और हिसाब-किताब की चार मुफ़्त क्विज़ पास करें और उद्यमी रेडी प्रमाण पत्र पाएँ।")),
-    ("plan", "project-report/", ("Make a project report", "प्रोजेक्ट रिपोर्ट बनाएँ"),
-     ("Fill a bank-style project report for your business; cost, loan, profit, break-even and DSCR are worked out for you.",
-      "अपने व्यवसाय की बैंक जैसी प्रोजेक्ट रिपोर्ट भरें; लागत, ऋण, मुनाफ़ा, ब्रेक-ईवन और DSCR अपने आप निकलेंगे।")),
+    ("plan", "business-plan/", ("Make a business plan", "व्यवसाय योजना बनाएँ"),
+     ("Fill your own business plan (English, Hindi or Marathi), then the bank-format project report if you need a loan.",
+      "अपनी व्यवसाय योजना ख़ुद भरें (हिंदी, अंग्रेज़ी या मराठी), फिर ऋण चाहिए तो बैंक प्रारूप की प्रोजेक्ट रिपोर्ट।")),
     ("register", "/entrepreneurship/legal-registrations-viewer/", ("Register your business", "व्यवसाय पंजीकृत करें"),
      ("Udyam, FSSAI, GST, shop and trademark registrations: who needs which, and how to apply.",
       "उद्यम, FSSAI, GST, दुकान और ट्रेडमार्क पंजीकरण: किसे कौन सा चाहिए और कैसे आवेदन करें।")),
@@ -207,6 +207,7 @@ def guide(request, slug):
                 "pdf": pdf, "cost": {"pm": f"{p['pm']/100000:.2f}", "furn": f"{p['furn']/100000:.2f}", "wc": f"{p['wc']/100000:.2f}",
                                       "total": f"{_cost(b):.2f}"},
                 "plan_url": f"{ROOT}project-report/{slug}/" + _q(lang),
+                "bp_url": f"{ROOT}business-plan/{slug}/" + _q(lang),
                 "elig_url": f"{ROOT}check-eligibility/" + _q(lang),
                 "others": [x for x in _featured(lang) if not x["url"].startswith(path)][:6], "sb": _stepbar(lang, "idea")})
     return render(request, "custom_admin/entrepreneurship/udyam/guide.html", ctx)
@@ -428,6 +429,6 @@ def udyami_ready_file(request, fmt):
 
 
 def sitemap_urls():
-    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "calculators/", "udyami-ready/", "project-report/"]
+    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "calculators/", "udyami-ready/", "business-plan/", "project-report/"]
     paths += [f"business-guides/{b['slug']}/" for b in BUSINESSES] + [f"project-report/{b['slug']}/" for b in BUSINESSES]
     return [BASE + ROOT + p for p in paths]
