@@ -132,18 +132,17 @@
       <a class="yk-card" href="/scheme-viewer/?category={{ c.id }}{% if lang != 'en' %}&lang={{ lang }}{% endif %}" style="--card-accent:{{ card_accent }};">
         <span class="yk-thumb" aria-hidden="true">
           <span class="yk-thumb-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{% if c.icon == "sprout" %}<path d="M7 20h10"/><path d="M12 20v-8"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 14c0-3-2.5-5-6-5 0 3 2.5 5 6 5z"/>{% endif %}{% if c.icon == "fish" %}<path d="M3 12c3-4 7-6 11-6 3 0 5 2 7 6-2 4-4 6-7 6-4 0-8-2-11-6z"/><path d="M3 12l-1-3M3 12l-1 3"/><circle cx="16" cy="11" r="1"/>{% endif %}{% if c.icon == "hands" %}<path d="M8 11l3-3 2 2 4-4"/><path d="M2 12l4-4 4 4-4 4z"/><path d="M14 16l4-4 4 4-4 4z"/><path d="M10 14l4 2"/>{% endif %}{% if c.icon == "access" %}<circle cx="12" cy="4" r="2"/><path d="M12 7v6h5l2 5"/><path d="M8 10a6 6 0 1 0 7 8"/>{% endif %}{% if c.icon == "book" %}<path d="M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z"/><path d="M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z"/>{% endif %}{% if c.icon == "heart" %}<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/><path d="M6 12h3l1.5-2 2 4 1.5-2h4"/>{% endif %}{% if c.icon == "shield" %}<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>{% endif %}{% if c.icon == "briefcase" %}<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>{% endif %}{% if c.icon == "elder" %}<circle cx="11" cy="4" r="2"/><path d="M11 7l-2 6 3 3v5"/><path d="M9 13l-3 8"/><path d="M13 9l3 2"/><path d="M17 11v10"/>{% endif %}{% if c.icon == "tree" %}<path d="M12 22v-6"/><path d="M12 2l6 8h-3l4 6H5l4-6H6z"/>{% endif %}{% if c.icon == "family" %}<circle cx="8" cy="5" r="2.2"/><circle cx="17" cy="9" r="1.8"/><path d="M4 21v-6l1-5h6l1 5v6"/><path d="M14.5 21v-4l1-4h3l1 4v4"/>{% endif %}{% if c.icon == "trophy" %}<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>{% endif %}{% if c.icon == "doc" %}<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/>{% endif %}</svg></span>
-          <span class="yk-thumb-hi">{{ c.hi_title }}</span>
+          <span class="yk-thumb-hi">{{ c.display_title }}</span>
           <span class="yk-thumb-line"></span>
-          <span class="yk-thumb-en">{{ c.en_title }}</span>
-          <span class="yk-thumb-foot">Sahyog Setu · Central Govt Schemes</span>
+          <span class="yk-thumb-foot">{{ words.foot }}</span>
         </span>
         <span class="yk-card-body">
           <h4>{{ c.display_title }}</h4>
           {% if c.desc %}<span class="yk-card-desc" style="display:block">{{ c.desc }}</span>{% endif %}
         </span>
         <span class="yk-card-foot">
-          <span class="yk-card-count">{{ c.scheme_count }} scheme{{ c.scheme_count|pluralize }}</span>
-          <span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          <span class="yk-card-count">{{ c.scheme_count }} {% if c.scheme_count == 1 %}{{ words.scheme }}{% else %}{{ words.schemes }}{% endif %}</span>
+          <span class="yk-view-link">{{ words.explore }} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </span>
       </a>
       {% endfor %}

@@ -457,11 +457,13 @@ def central_category_finder(request):
             c.display_title = c.title.title()
         meta = CENTRAL_CATEGORY_CARD.get(c.id, {})
         c.icon = meta.get('icon', 'doc')
-        c.hi_title = c.field_for('title', 'hi')
-        c.en_title = c.title.title()
         c.desc = meta.get('hi' if lang == 'hi' else 'en', '')
     categories.sort(key=lambda c: -c.scheme_count)
+    # card words follow the chosen language (user 12-11: "english mein english, hindi mein hindi")
+    card_words = {"en": {"schemes": "schemes", "scheme": "scheme", "explore": "Explore", "foot": "Sahyog Setu · Central Govt Schemes"},
+                  "hi": {"schemes": "योजनाएँ", "scheme": "योजना", "explore": "देखें", "foot": "सहयोग सेतु · केंद्र सरकार की योजनाएँ"}}
     return render(request, "custom_admin/schemes/central_category_finder.html", {
+        "words": card_words.get(lang, card_words["en"]),
         "categories": categories,
         "languages": languages,
         "lang": lang,
