@@ -16,7 +16,7 @@ from .models import GroupQuizShow, QuizAttempt
 
 IST = ZoneInfo("Asia/Kolkata")
 KIND = {"main": "Full quiz", "short": "Short round", "champ": "Jaagruk Champion", "pre": "Before-training test"}
-LANG = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati", "ta": "Tamil", "te": "Telugu"}
+LANG = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati", "ta": "Tamil", "te": "Telugu", "bn": "Bengali", "or": "Odia"}
 SOURCE = {"direct": "Website / link", "qr": "QR code (trainer session)", "whatsapp": "WhatsApp link", "story": "Status image",
           "facebook": "Facebook", "group": "Group show"}
 TEST_NAMES = {"test", "testing", "demo"}

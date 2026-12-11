@@ -11,7 +11,7 @@ from django.db import transaction
 
 from quizzes.models import Language, QuestionTranslation, Questions, Quizzes
 
-LANGS = ("hi", "mr", "gu", "ta", "te")
+LANGS = ("hi", "mr", "gu", "ta", "te", "bn", "or")
 
 
 class Command(BaseCommand):
@@ -27,7 +27,10 @@ class Command(BaseCommand):
         langs = {l.code: l for l in Language.objects.filter(code__in=LANGS)}
         with transaction.atomic():
             for f in files:
-                qid = int(os.path.basename(f).split(".")[0])
+                stem = os.path.basename(f).split(".")[0]
+                if not stem.isdigit():          # e.g. bnor_src.json (source text, not a quiz file)
+                    continue
+                qid = int(stem)
                 if o["quiz"] and qid != o["quiz"]:
                     continue
                 quiz = Quizzes.objects.get(id=qid)

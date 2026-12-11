@@ -2,6 +2,8 @@
 rotating position, so the right answer is not always the same number. Same order for every language."""
 import importlib.util, json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
+# 2026-12-11: Bengali + Odia for the Champion-only questions live in bnor_src.json (same order, correct option first)
+BNOR = json.load(open(os.path.join(here, "bnor_src.json"), encoding="utf-8"))
 for f in sorted(os.listdir(here)):
     if not (f.startswith("src_") and f.endswith(".py")):
         continue
@@ -11,7 +13,12 @@ for f in sorted(os.listdir(here)):
         pos = (i * 3 + m.QUIZ) % 4                      # where the correct option goes (0-3)
         order = [1, 2, 3]; order.insert(pos, 0)          # indices into the written list
         row = {"lvl": r["lvl"], "topic": r.get("topic", ""), "ans": pos + 1}
-        for lang in ("en", "hi", "mr", "gu", "ta", "te"):
+        extra = BNOR.get(str(m.QUIZ), [])
+        if i < len(extra):
+            r = dict(r, **{k: tuple(v) for k, v in extra[i].items()})
+        for lang in ("en", "hi", "mr", "gu", "ta", "te", "bn", "or"):
+            if lang not in r:
+                continue
             q, o, e = r[lang]
             assert len(o) == 4, (f, i, lang)
             row[lang] = {"q": q, "o": [o[k] for k in order], "e": e}

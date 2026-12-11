@@ -66,6 +66,9 @@ S = {
            "error": "काहीतरी चुकले. पुन्हा प्रयत्न करा.", "sure": "एक उत्तर निवडा."},
 }
 
+from .lang_bnor import DAILY as _BNOR   # 2026-12-11 Bengali + Odia
+S.update(_BNOR)
+
 
 def strings(lang):
     return dict(S["en"], **S.get(lang, {}))

@@ -143,6 +143,9 @@ S = {
     },
 }
 
+from .lang_bnor import CHAMP as _BNOR   # 2026-12-11 Bengali + Odia
+S.update(_BNOR)
+
 
 def strings(lang):
     out = dict(S["en"], **S.get(lang, {}))

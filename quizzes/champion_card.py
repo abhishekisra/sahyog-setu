@@ -22,7 +22,8 @@ SAHYOG_LOGO = os.path.join(os.path.dirname(__file__), "assets", "sahyog-portal-l
 ULF_WHITE = os.path.join(settings.BASE_DIR, "quizzes/assets/ulf-logo-wide-white-nt.png")
 
 SCRIPT_FONT = {"hi": "NotoSansDevanagari", "mr": "NotoSansDevanagari", "gu": "NotoSansGujarati",
-               "ta": "NotoSansTamil", "te": "NotoSansTelugu", "en": "NotoSansDevanagari"}
+               "ta": "NotoSansTamil", "te": "NotoSansTelugu", "en": "NotoSansDevanagari",
+               "bn": "NotoSansBengali", "or": "NotoSansOriya"}     # 2026-12-11
 LATIN_FONT = "NotoSansDevanagari"            # has full Latin as well
 
 T = {
@@ -51,6 +52,9 @@ T = {
            "won": "12 మెట్లూ ఎక్కారు!", "here": "ఇక్కడి వరకు", "play": "మీరు ఇంకా పైకి ఎక్కగలరా?",
            "scan": "స్కాన్ చేసి ఆడండి", "note": "జ్ఞాన పాయింట్లు కేవలం పాయింట్లు మాత్రమే, డబ్బు కాదు.", "no": "పత్రం సంఖ్య"},
 }
+
+from .lang_bnor import CARD as _BNOR   # 2026-12-11 Bengali + Odia
+T.update(_BNOR)
 
 _cache = {}
 
