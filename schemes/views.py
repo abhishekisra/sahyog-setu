@@ -457,6 +457,8 @@ def central_category_finder(request):
             c.display_title = c.title.title()
         meta = CENTRAL_CATEGORY_CARD.get(c.id, {})
         c.icon = meta.get('icon', 'doc')
+        c.hi_title = c.field_for('title', 'hi')
+        c.en_title = c.title.title()
         c.desc = meta.get('hi' if lang == 'hi' else 'en', '')
     categories.sort(key=lambda c: -c.scheme_count)
     return render(request, "custom_admin/schemes/central_category_finder.html", {
