@@ -667,6 +667,11 @@ def _group_jpeg(show, g, scale=2.6, quality=90):
 
 
 def show_certificate(request, pk, g, fmt):
+    # 2026-12-11 (CEO): registration required before any download -- playing stays no-login,
+    # the host logs in / registers to download (session data, incl. the show key, survives login)
+    if not request.user.is_authenticated:
+        from urllib.parse import quote
+        return redirect(f"/accounts/login/?why=download&next={quote(f'/quiz/group/{int(pk)}/result/')}")
     show = _get_show(request, pk)
     g = int(g) - 1
     if not show.finished_at or not 0 <= g < len(show.groups):

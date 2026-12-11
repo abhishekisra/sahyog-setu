@@ -69,6 +69,10 @@
   <p class="note">Each certificate is issued in the group's name and can be checked at sahyogsetu.in/certificate/verify/ with its number. The first download of a certificate takes a few seconds.</p>
 </main>
 {{ pic|json_script:"gs-pic" }}
+{% if not request.user.is_authenticated %}<script>/* 2026-12-11 (CEO): register before any download -- winners picture + Print go to login first */
+(function(){var L='/accounts/login/?why=download&next='+encodeURIComponent(location.pathname);window.print=function(){location.href=L;};
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#gsPic')){e.preventDefault();e.stopImmediatePropagation();location.href=L;}},true);})();</script>
+<style>@media print{body>*{display:none !important;}body::before{display:block;content:"Register free on sahyogsetu.in to download or print this page.";font:700 20pt sans-serif;padding:40pt;}}</style>{% endif %}
 <script>
 /* 2026-12-11 winners picture: 1080x1350, drawn in the browser, shared or downloaded (no server work) */
 (function(){
