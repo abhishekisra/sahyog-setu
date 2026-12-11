@@ -264,3 +264,118 @@ def needed_registrations(a):
                      "टर्नओवर सीमा से ऊपर, दूसरे राज्य में बिक्री और अक्सर ऑनलाइन बिक्री के लिए GST चाहिए।"))
     regs.append((9, "Optional: protect your brand name and logo.", "वैकल्पिक: अपने ब्रांड नाम और लोगो को सुरक्षित करें।"))
     return regs
+
+
+# ---------------------------------------------------------------- selling guide (2026-12-11, user picked "Selling guide")
+QUIZ_URL = "/quiz/{}/"
+SELL_SECTIONS = [
+    ("local", {
+        "en": ("Start by selling near you", [
+            "Weekly haats, village markets and local shops: give a few packets on credit (consignment) and collect the money on the next visit.",
+            "Schools, hostels, hospitals, offices and dhabas buy every month; one such buyer gives steady sales.",
+            "SHG outlets, Village Organisation and cluster federation shops, and Anganwadi or panchayat events.",
+            "Ask every buyer for feedback and their phone number; repeat buyers matter more than one-time sales.",
+        ]),
+        "hi": ("पहले आसपास बेचना शुरू करें", [
+            "साप्ताहिक हाट, गाँव के बाज़ार और स्थानीय दुकानें: कुछ पैकेट उधार (कंसाइनमेंट) पर दें और अगली बार पैसे लें।",
+            "स्कूल, हॉस्टल, अस्पताल, दफ़्तर और ढाबे हर महीने खरीदते हैं; ऐसा एक ख़रीदार लगातार बिक्री देता है।",
+            "SHG आउटलेट, ग्राम संगठन और क्लस्टर संघ की दुकानें, और आंगनवाड़ी या पंचायत के कार्यक्रम।",
+            "हर ख़रीदार से राय और फ़ोन नंबर लें; एक बार की बिक्री से ज़्यादा ज़रूरी दोबारा खरीदने वाले ग्राहक हैं।",
+        ])}, [("Branding and marketing quiz", "ब्रांडिंग और मार्केटिंग क्विज़", QUIZ_URL.format("branding-and-marketing"))]),
+    ("melas", {
+        "en": ("Government melas and exhibitions", [
+            "SARAS Aajeevika Melas are organised for SHG products under the rural livelihoods mission; ask your block or district mission office about the next one.",
+            "The District Industries Centre (DIC), Khadi and Village Industries board and handicrafts offices hold district and state exhibitions with low-cost stalls.",
+            "Artisans can apply for stalls at handicrafts events such as Gandhi Shilp Bazaar through the Development Commissioner (Handicrafts) offices.",
+            "Carry a price list, visiting cards, a UPI QR code and enough stock; note every buyer's number for repeat orders.",
+        ]),
+        "hi": ("सरकारी मेले और प्रदर्शनी", [
+            "ग्रामीण आजीविका मिशन के तहत SHG उत्पादों के लिए सरस आजीविका मेले लगते हैं; अगले मेले के बारे में अपने ब्लॉक या ज़िला मिशन कार्यालय से पूछें।",
+            "ज़िला उद्योग केंद्र (DIC), खादी और ग्रामोद्योग बोर्ड और हस्तशिल्प कार्यालय कम दाम के स्टॉल के साथ ज़िला और राज्य प्रदर्शनी लगाते हैं।",
+            "कारीगर विकास आयुक्त (हस्तशिल्प) कार्यालयों के ज़रिए गांधी शिल्प बाज़ार जैसे हस्तशिल्प आयोजनों में स्टॉल के लिए आवेदन कर सकते हैं।",
+            "दामों की सूची, विज़िटिंग कार्ड, UPI QR कोड और पूरा स्टॉक साथ रखें; दोबारा ऑर्डर के लिए हर ख़रीदार का नंबर लिखें।",
+        ])}, []),
+    ("gem", {
+        "en": ("Sell to government offices on GeM", [
+            "GeM (gem.gov.in) is the government's online market where ministries, departments and public bodies buy goods and services.",
+            "Register as a seller with PAN, Aadhaar, a bank account and Udyam registration; add your products with photos and prices.",
+            "Under the public procurement policy, central government buyers aim to buy 25% from micro and small enterprises, including 3% from women-owned and 4% from SC/ST-owned enterprises.",
+            "GeM has special listings for women-owned businesses and SHG products (such as Womaniya), which helps buyers find you.",
+        ]),
+        "hi": ("GeM पर सरकारी दफ़्तरों को बेचें", [
+            "GeM (gem.gov.in) सरकार का ऑनलाइन बाज़ार है जहाँ मंत्रालय, विभाग और सरकारी संस्थाएँ सामान और सेवाएँ खरीदती हैं।",
+            "PAN, आधार, बैंक खाते और उद्यम पंजीकरण से विक्रेता के रूप में पंजीकरण करें; फ़ोटो और दाम के साथ उत्पाद जोड़ें।",
+            "सार्वजनिक खरीद नीति के तहत केंद्र सरकार के ख़रीदार 25% खरीद सूक्ष्म और लघु उद्यमों से करने का लक्ष्य रखते हैं, जिसमें 3% महिला-स्वामित्व और 4% SC/ST-स्वामित्व वाले उद्यमों से है।",
+            "GeM पर महिला-स्वामित्व वाले व्यवसायों और SHG उत्पादों के लिए विशेष सूची (जैसे वुमनिया) है, जिससे ख़रीदार आपको आसानी से ढूँढ पाते हैं।",
+        ])}, [("GeM (gem.gov.in)", "GeM (gem.gov.in)", "https://gem.gov.in/"), ("Udyam registration", "उद्यम पंजीकरण", LEGAL_URL.format(5))]),
+    ("ondc", {
+        "en": ("ONDC: one listing, many shopping apps", [
+            "ONDC (Open Network for Digital Commerce) is a government-backed open network. You list your products once through a seller app, and buyers can find them on many shopping apps.",
+            "Choose a seller app that works with small sellers and SHGs; it helps with listing, payments and delivery.",
+            "Ask the seller app which documents it needs (usually PAN, bank account, and FSSAI for food; GST depends on the product and your sales).",
+        ]),
+        "hi": ("ONDC: एक बार सूची, कई शॉपिंग ऐप", [
+            "ONDC (ओपन नेटवर्क फ़ॉर डिजिटल कॉमर्स) सरकार समर्थित खुला नेटवर्क है। आप सेलर ऐप से एक बार अपने उत्पाद डालते हैं, और ख़रीदार उन्हें कई शॉपिंग ऐप पर देख सकते हैं।",
+            "ऐसा सेलर ऐप चुनें जो छोटे विक्रेताओं और SHG के साथ काम करता हो; यह सूची, भुगतान और डिलीवरी में मदद करता है।",
+            "सेलर ऐप से पूछें कि कौन से दस्तावेज़ चाहिए (आमतौर पर PAN, बैंक खाता, और खाने के लिए FSSAI; GST उत्पाद और आपकी बिक्री पर निर्भर है)।",
+        ])}, [("ONDC (ondc.org)", "ONDC (ondc.org)", "https://ondc.org/")]),
+    ("online", {
+        "en": ("Online marketplaces", [
+            "Big marketplaces run programmes for small sellers, such as Amazon Saheli for women entrepreneurs, Amazon Karigar for artisans and Flipkart Samarth for artisans, weavers and SHGs.",
+            "Most marketplaces ask for GST registration; some allow small sellers without GST within their own state. Check the platform's current rules before you start.",
+            "Clear photos on a plain background, honest descriptions and quick dispatch bring good ratings, and ratings bring more orders.",
+            "Work out the marketplace fee, packing and delivery cost in your price so you do not sell at a loss.",
+        ]),
+        "hi": ("ऑनलाइन मार्केटप्लेस", [
+            "बड़े मार्केटप्लेस छोटे विक्रेताओं के लिए कार्यक्रम चलाते हैं, जैसे महिला उद्यमियों के लिए Amazon सहेली, कारीगरों के लिए Amazon कारीगर और कारीगरों, बुनकरों व SHG के लिए Flipkart समर्थ।",
+            "ज़्यादातर मार्केटप्लेस GST पंजीकरण माँगते हैं; कुछ अपने ही राज्य में छोटे विक्रेताओं को बिना GST बेचने देते हैं। शुरू करने से पहले प्लेटफ़ॉर्म के मौजूदा नियम देखें।",
+            "सादे बैकग्राउंड पर साफ़ फ़ोटो, सही जानकारी और जल्दी भेजने से अच्छी रेटिंग मिलती है, और रेटिंग से ज़्यादा ऑर्डर आते हैं।",
+            "मार्केटप्लेस की फ़ीस, पैकिंग और डिलीवरी का खर्च दाम में जोड़ें ताकि घाटे में न बेचें।",
+        ])}, [("GST registration", "GST पंजीकरण", LEGAL_URL.format(2)), ("Pricing quiz", "मूल्य निर्धारण क्विज़", QUIZ_URL.format("pricing-strategies-and-standards"))]),
+    ("social", {
+        "en": ("WhatsApp, social media and Google", [
+            "Use WhatsApp Business: add a catalogue with photos and prices, a short welcome message and your timings.",
+            "Post new products and happy customers (with their permission) on WhatsApp Status, Facebook and Instagram a few times a week.",
+            "Create a free Google Business Profile so people searching nearby can find your shop, phone number and location.",
+            "Never share OTPs or pay money to anyone promising orders or 'verification'; that is a common fraud.",
+        ]),
+        "hi": ("WhatsApp, सोशल मीडिया और Google", [
+            "WhatsApp Business इस्तेमाल करें: फ़ोटो और दाम के साथ कैटलॉग, छोटा स्वागत संदेश और अपना समय डालें।",
+            "हफ़्ते में कुछ बार नए उत्पाद और संतुष्ट ग्राहक (उनकी अनुमति से) WhatsApp स्टेटस, Facebook और Instagram पर डालें।",
+            "मुफ़्त Google Business Profile बनाएँ ताकि आसपास खोजने वाले आपकी दुकान, फ़ोन नंबर और जगह देख सकें।",
+            "ऑर्डर या 'वेरिफ़िकेशन' का वादा करने वाले किसी को भी OTP न बताएँ और पैसे न दें; यह आम धोखाधड़ी है।",
+        ])}, [("Social media quiz", "सोशल मीडिया क्विज़", QUIZ_URL.format("social-media-use")), ("Cyber safety", "साइबर सुरक्षा", "/pages-viewer/cyber-security/")]),
+    ("pack", {
+        "en": ("Packaging and labels the law asks for", [
+            "Every packed product must show the maker's name and address, net quantity, MRP (inclusive of all taxes), month and year of manufacture or packing, and customer care contact (Legal Metrology packaged commodity rules).",
+            "Food packets must also show the FSSAI logo and licence or registration number, ingredients, the veg or non-veg mark and the best-before or use-by date.",
+            "A simple, clean label with your brand name and logo builds trust; protect the name with a trademark when sales grow.",
+        ]),
+        "hi": ("क़ानून के अनुसार पैकेजिंग और लेबल", [
+            "हर पैक उत्पाद पर बनाने वाले का नाम और पता, शुद्ध मात्रा, MRP (सभी करों सहित), बनाने या पैक करने का महीना और साल, और ग्राहक सेवा संपर्क होना ज़रूरी है (विधिक माप विज्ञान पैकेज्ड वस्तु नियम)।",
+            "खाने के पैकेट पर FSSAI लोगो और लाइसेंस या पंजीकरण नंबर, सामग्री, शाकाहारी या मांसाहारी का निशान और बेस्ट-बिफ़ोर या यूज़-बाय तारीख भी होनी चाहिए।",
+            "ब्रांड नाम और लोगो वाला सादा, साफ़ लेबल भरोसा बढ़ाता है; बिक्री बढ़ने पर नाम को ट्रेडमार्क से सुरक्षित करें।",
+        ])}, [("FSSAI registration", "FSSAI पंजीकरण", LEGAL_URL.format(6)), ("Trademark", "ट्रेडमार्क", LEGAL_URL.format(9))]),
+    ("money", {
+        "en": ("Price, payments and records", [
+            "Fix a price that covers raw material, packing, your time, transport, platform fees and a profit; check what similar products sell for.",
+            "Keep a UPI QR code and give a bill for every sale; digital payments build a record that helps you get bank loans.",
+            "Write daily sales and expenses in a book or phone app and check profit every month.",
+        ]),
+        "hi": ("दाम, भुगतान और हिसाब", [
+            "ऐसा दाम तय करें जिसमें कच्चा माल, पैकिंग, आपका समय, ढुलाई, प्लेटफ़ॉर्म फ़ीस और मुनाफ़ा आ जाए; मिलते-जुलते उत्पादों के दाम भी देखें।",
+            "UPI QR कोड रखें और हर बिक्री पर बिल दें; डिजिटल भुगतान से बना रिकॉर्ड बैंक ऋण पाने में मदद करता है।",
+            "रोज़ की बिक्री और खर्च किताब या फ़ोन ऐप में लिखें और हर महीने मुनाफ़ा देखें।",
+        ])}, [("Bookkeeping quiz", "हिसाब-किताब क्विज़", QUIZ_URL.format("bookkeeping")), ("Make a project report", "प्रोजेक्ट रिपोर्ट बनाएँ", "/entrepreneurship-viewer/project-report/")]),
+    ("export", {
+        "en": ("Selling outside India (when you are ready)", [
+            "Get an Importer-Exporter Code (IEC) from DGFT; it is needed to export.",
+            "India Post's Dak Ghar Niryat Kendras help small sellers send export parcels from the post office with the paperwork done online.",
+            "Start with small orders from online buyers abroad before taking large export contracts.",
+        ]),
+        "hi": ("भारत के बाहर बेचना (जब आप तैयार हों)", [
+            "DGFT से आयातक-निर्यातक कोड (IEC) लें; निर्यात के लिए यह ज़रूरी है।",
+            "इंडिया पोस्ट के डाक घर निर्यात केंद्र छोटे विक्रेताओं को डाकघर से निर्यात पार्सल भेजने में मदद करते हैं, कागज़ी काम ऑनलाइन होता है।",
+            "बड़े निर्यात अनुबंध लेने से पहले विदेश के ऑनलाइन ख़रीदारों के छोटे ऑर्डर से शुरू करें।",
+        ])}, [("Importer-Exporter Code", "आयातक-निर्यातक कोड", LEGAL_URL.format(10))]),
+]

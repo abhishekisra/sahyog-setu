@@ -17,7 +17,7 @@ from django.shortcuts import render
 from languages.utils import clean_language
 
 from .udyam_data import BUSINESSES, BY_SLUG, CATEGORIES
-from .udyam_guides import SHG_SECTIONS, match_schemes, needed_registrations, LEGAL_URL, SCHEME_URL
+from .udyam_guides import SHG_SECTIONS, SELL_SECTIONS, match_schemes, needed_registrations, LEGAL_URL, SCHEME_URL
 
 BASE = "https://sahyogsetu.in"
 ROOT = "/entrepreneurship-viewer/"
@@ -59,14 +59,14 @@ def _quizzes(slugs, lang):
 
 L = {
     "en": {"home": "Home", "ent": "Entrepreneurship", "lang": "हिन्दी में पढ़ें", "start": "A to Z Path",
-           "guides": "Business Guides", "report": "Project Report", "elig": "Check Eligibility", "shg": "SHG Legal Guide",
+           "guides": "Business Guides", "report": "Project Report", "elig": "Check Eligibility", "shg": "SHG Legal Guide", "sellg": "Selling Guide",
            "skills": "Skills you need", "raw": "Raw material", "machines": "Machines and equipment", "sell": "Where to sell",
            "tips": "Good to know", "regs": "Registrations", "schemes": "Loans and schemes that may help",
            "quizzes": "Learn with free quizzes", "make_plan": "Make your project report", "pdf": "Sample report (PDF)",
            "cost": "Example project cost", "lakh": "lakh", "open": "Open", "all_guides": "All business guides",
            "disclaimer": "Figures are examples from Sahyog Setu's sample report. Prices and costs differ by place; use your own numbers."},
     "hi": {"home": "होम", "ent": "उद्यमिता", "lang": "Read in English", "start": "A से Z रास्ता",
-           "guides": "व्यवसाय गाइड", "report": "प्रोजेक्ट रिपोर्ट", "elig": "पात्रता जाँचें", "shg": "SHG क़ानूनी गाइड",
+           "guides": "व्यवसाय गाइड", "report": "प्रोजेक्ट रिपोर्ट", "elig": "पात्रता जाँचें", "shg": "SHG क़ानूनी गाइड", "sellg": "बिक्री गाइड",
            "skills": "ज़रूरी कौशल", "raw": "कच्चा माल", "machines": "मशीनें और उपकरण", "sell": "कहाँ बेचें",
            "tips": "ध्यान रखें", "regs": "पंजीकरण", "schemes": "मदद कर सकने वाले ऋण और योजनाएँ",
            "quizzes": "मुफ़्त क्विज़ से सीखें", "make_plan": "अपनी प्रोजेक्ट रिपोर्ट बनाएँ", "pdf": "नमूना रिपोर्ट (PDF)",
@@ -100,22 +100,37 @@ STEPS = [
     ("plan", "project-report/", ("Make a project report", "प्रोजेक्ट रिपोर्ट बनाएँ"),
      ("Fill a bank-style project report for your business; cost, loan, profit, break-even and DSCR are worked out for you.",
       "अपने व्यवसाय की बैंक जैसी प्रोजेक्ट रिपोर्ट भरें; लागत, ऋण, मुनाफ़ा, ब्रेक-ईवन और DSCR अपने आप निकलेंगे।")),
-    ("money", "check-eligibility/", ("Find money", "पैसे का इंतज़ाम"),
-     ("Answer a few questions to see which government loans and schemes may fit you.",
-      "कुछ सवालों के जवाब देकर देखें कि कौन से सरकारी ऋण और योजनाएँ आपके लिए हो सकती हैं।")),
     ("register", "/entrepreneurship/legal-registrations-viewer/", ("Register your business", "व्यवसाय पंजीकृत करें"),
      ("Udyam, FSSAI, GST, shop and trademark registrations: who needs which, and how to apply.",
       "उद्यम, FSSAI, GST, दुकान और ट्रेडमार्क पंजीकरण: किसे कौन सा चाहिए और कैसे आवेदन करें।")),
     ("shg", "shg-legal-guide/", ("SHG rules and compliance", "SHG नियम और अनुपालन"),
      ("Everything a self-help group must follow, from bylaws and books to FSSAI and GST when it starts selling.",
       "स्वयं सहायता समूह को जो पालन करना है, उपनियम और किताबों से लेकर बिक्री शुरू करने पर FSSAI और GST तक।")),
-    ("sell", "/entrepreneurship/marketing-viewer/", ("Sell and market", "बेचें और प्रचार करें"),
-     ("Marketing platforms and ideas to reach more buyers, online and offline.",
-      "ऑनलाइन और ऑफ़लाइन ज़्यादा ख़रीदारों तक पहुँचने के लिए मार्केटिंग प्लेटफ़ॉर्म और तरीके।")),
+    ("money", "check-eligibility/", ("Find money", "पैसे का इंतज़ाम"),
+     ("Answer a few questions to see which government loans and schemes may fit you.",
+      "कुछ सवालों के जवाब देकर देखें कि कौन से सरकारी ऋण और योजनाएँ आपके लिए हो सकती हैं।")),
+    ("sell", "selling-guide/", ("Sell and market", "बेचें और प्रचार करें"),
+     ("Melas, GeM for government buyers, ONDC, online marketplaces, WhatsApp and the packaging rules.",
+      "मेले, सरकारी ख़रीदारों के लिए GeM, ONDC, ऑनलाइन मार्केटप्लेस, WhatsApp और पैकेजिंग के नियम।")),
     ("grow", "/entrepreneurship/artificial-intelligence-viewer/", ("Run and grow", "चलाएँ और बढ़ाएँ"),
      ("AI tools, business schemes and the right legal form (FPO, cooperative, LLP) as you grow.",
       "बढ़ने पर AI टूल, व्यवसाय योजनाएँ और सही क़ानूनी रूप (FPO, सहकारी, LLP)।")),
 ]
+
+
+def _stepbar(lang, cur):
+    """Numbered step list + previous / next for the page whose step key is `cur` (2026-12-11 user: 'sequence step by step')."""
+    hi = lang == "hi"
+    items = []
+    for i, (key, href, title, _text) in enumerate(STEPS, start=1):
+        url = (href if href.startswith("/") else ROOT + href) + _q(lang)
+        items.append({"n": i, "key": key, "title": title[hi], "url": url, "cur": key == cur})
+    idx = next((i for i, x in enumerate(items) if x["cur"]), None)
+    pos = ((f"{len(items)} में से चरण {idx + 1}" if hi else f"Step {idx + 1} of {len(items)}") if idx is not None else "")
+    return {"pos": pos, "items": items, "cur": idx is not None, "n": (idx + 1) if idx is not None else 0, "total": len(items),
+            "prev": items[idx - 1] if idx else None, "next": items[idx + 1] if idx is not None and idx + 1 < len(items) else None,
+            "label": ("चरण" if hi else "Step"), "of": ("में से" if hi else "of"), "prev_l": ("पिछला" if hi else "Previous"),
+            "next_l": ("अगला" if hi else "Next"), "all": ("A से Z रास्ता" if hi else "A to Z path"), "all_url": ROOT + "start/" + _q(lang)}
 
 
 def hub(request):
@@ -161,6 +176,7 @@ def guides(request):
                [{"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": b[lang]["name"],
                  "url": f"{BASE}{ROOT}business-guides/{b['slug']}/" + _q(lang)} for i, b in enumerate(BUSINESSES)]}])
     ctx["cats"] = cats
+    ctx["sb"] = _stepbar(lang, "idea")
     return render(request, "custom_admin/entrepreneurship/udyam/guides.html", ctx)
 
 
@@ -192,7 +208,7 @@ def guide(request, slug):
                                       "total": f"{_cost(b):.2f}"},
                 "plan_url": f"{ROOT}project-report/{slug}/" + _q(lang),
                 "elig_url": f"{ROOT}check-eligibility/" + _q(lang),
-                "others": [x for x in _featured(lang) if not x["url"].startswith(path)][:6]})
+                "others": [x for x in _featured(lang) if not x["url"].startswith(path)][:6], "sb": _stepbar(lang, "idea")})
     return render(request, "custom_admin/entrepreneurship/udyam/guide.html", ctx)
 
 
@@ -233,7 +249,7 @@ def report(request, slug=None):
                [{"@type": "WebApplication", "name": title, "applicationCategory": "BusinessApplication",
                  "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"}}])
     ctx.update({"b": b, "bname": name, "slug": slug or "", "preset": json.dumps(preset),
-                "businesses": [{"slug": x["slug"], "name": x[lang]["name"]} for x in BUSINESSES]})
+                "businesses": [{"slug": x["slug"], "name": x[lang]["name"]} for x in BUSINESSES], "sb": _stepbar(lang, "plan")})
     return render(request, "custom_admin/entrepreneurship/udyam/report.html", ctx)
 
 
@@ -302,7 +318,7 @@ def eligibility(request):
     qs = [{"name": k, "label": lab[hi], "opts": [{"v": v, "t": (h if hi else e), "on": ans[k] == v} for v, e, h in opts]}
           for k, lab, opts in QUESTIONS]
     ctx.update({"qs": qs, "age": age or "", "states": states, "state": state, "asked": asked, "results": results,
-                "regs": regs, "state_schemes": state_schemes, "report_url": ROOT + "project-report/" + _q(lang)})
+                "regs": regs, "state_schemes": state_schemes, "report_url": ROOT + "project-report/" + _q(lang), "sb": _stepbar(lang, "money")})
     if asked:
         ctx["canonical"] = BASE + ROOT + "check-eligibility/" + _q(lang)
     return render(request, "custom_admin/entrepreneurship/udyam/eligibility.html", ctx)
@@ -313,12 +329,23 @@ def _has(name):
 
 
 # ------------------------------------------------------------------ SHG guide
+def _secs(sections, lang):
+    hi = lang == "hi"
+    out = []
+    for sid, d, links in sections:
+        ls = []
+        for e, h, u in links:
+            if hi and u.startswith(("/quiz", "/entrepreneurship-viewer", "/pages-viewer")):
+                u += ("&" if "?" in u else "?") + "lang=hi"
+            ls.append({"title": h if hi else e, "url": u, "ext": u.startswith("http")})
+        out.append({"id": sid, "title": d[lang][0], "points": d[lang][1], "links": ls})
+    return out
+
+
 def shg(request):
     lang = _lang(request)
     hi = lang == "hi"
-    secs = [{"id": sid, "title": d[lang][0], "points": d[lang][1],
-             "links": [{"title": h if hi else e, "url": u + (("&" if "?" in u else "?") + "lang=hi" if hi and u.startswith("/quiz") else "")}
-                       for e, h, u in links]} for sid, d, links in SHG_SECTIONS]
+    secs = _secs(SHG_SECTIONS, lang)
     title = "SHG क़ानूनी अनुपालन गाइड: नियम, बैंक खाता, किताबें, FSSAI, GST और बीमा" if hi else \
         "SHG Legal Compliance Guide: Rules, Bank Account, Books, FSSAI, GST and Insurance"
     desc = ("स्वयं सहायता समूह के लिए पूरी गाइड: पंजीकरण, उपनियम, पंचसूत्र, बैंक KYC, रजिस्टर, ऋण, व्यवसाय के पंजीकरण, टैक्स, कर्मचारी और बीमा।" if hi else
@@ -326,11 +353,30 @@ def shg(request):
     faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": s["title"],
                                                 "acceptedAnswer": {"@type": "Answer", "text": " ".join(s["points"])}} for s in secs[:6]]}
     ctx = _ctx(request, lang, ROOT + "shg-legal-guide/", title, desc, [(L[lang]["shg"], ROOT + "shg-legal-guide/")], [faq])
-    ctx.update({"secs": secs, "elig_url": ROOT + "check-eligibility/" + _q(lang)})
+    ctx.update({"sb": _stepbar(lang, "shg"), "secs": secs, "elig_url": ROOT + "check-eligibility/" + _q(lang), "eyebrow": L[lang]["shg"], "cta": L[lang]["elig"],
+                "note": ("यह सामान्य जानकारी है। राज्य और बैंक के नियम अलग हो सकते हैं; अपने ब्लॉक मिशन कार्यालय या बैंक शाखा से पुष्टि करें।" if hi else
+                         "This is general information. State and bank rules can differ; confirm with your block mission office or bank branch.")})
+    return render(request, "custom_admin/entrepreneurship/udyam/shg.html", ctx)
+
+
+def selling(request):
+    lang = _lang(request)
+    hi = lang == "hi"
+    secs = _secs(SELL_SECTIONS, lang)
+    title = "छोटे व्यवसाय और SHG के लिए बिक्री गाइड: मेले, GeM, ONDC, ऑनलाइन और WhatsApp" if hi else \
+        "Selling Guide for Small Businesses and SHGs: Melas, GeM, ONDC, Online and WhatsApp"
+    desc = ("अपना उत्पाद कहाँ और कैसे बेचें: स्थानीय बाज़ार, सरस मेले, GeM पर सरकारी ख़रीदार, ONDC, ऑनलाइन मार्केटप्लेस, WhatsApp, पैकेजिंग नियम और निर्यात।" if hi else
+            "Where and how to sell your product: local markets, SARAS melas, government buyers on GeM, ONDC, online marketplaces, WhatsApp, packaging rules and export.")
+    faq = {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": s["title"],
+                                                "acceptedAnswer": {"@type": "Answer", "text": " ".join(s["points"])}} for s in secs[:6]]}
+    ctx = _ctx(request, lang, ROOT + "selling-guide/", title, desc, [(L[lang]["sellg"], ROOT + "selling-guide/")], [faq])
+    ctx.update({"sb": _stepbar(lang, "sell"), "secs": secs, "elig_url": ROOT + "business-guides/" + _q(lang), "eyebrow": L[lang]["sellg"], "cta": L[lang]["all_guides"],
+                "note": ("प्लेटफ़ॉर्म और योजनाओं के नियम बदलते रहते हैं; शुरू करने से पहले उनकी आधिकारिक साइट पर मौजूदा नियम देखें।" if hi else
+                         "Platform and scheme rules change from time to time; check the current rules on their official site before you start.")})
     return render(request, "custom_admin/entrepreneurship/udyam/shg.html", ctx)
 
 
 def sitemap_urls():
-    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "project-report/"]
+    paths = ["start/", "business-guides/", "check-eligibility/", "shg-legal-guide/", "selling-guide/", "project-report/"]
     paths += [f"business-guides/{b['slug']}/" for b in BUSINESSES] + [f"project-report/{b['slug']}/" for b in BUSINESSES]
     return [BASE + ROOT + p for p in paths]

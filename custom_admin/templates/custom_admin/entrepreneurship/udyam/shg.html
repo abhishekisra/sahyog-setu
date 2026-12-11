@@ -9,7 +9,7 @@
 {% endblock %}
 {% block content %}
 <header class="ud-hero">
-  <span class="ud-eyebrow">{{ L.shg }}</span>
+  <span class="ud-eyebrow">{{ eyebrow }}</span>
   <h1>{{ title }}</h1>
   <p>{{ desc }}</p>
 </header>
@@ -18,9 +18,9 @@
 <section class="ud-sec ud-card ud-shg" id="{{ s.id }}">
   <h2><span class="n">{{ forloop.counter }}</span><span>{{ s.title }}</span></h2>
   <ul class="ud-list">{% for p in s.points %}<li>{{ p }}</li>{% endfor %}</ul>
-  {% if s.links %}<div class="ud-chips">{% for l in s.links %}<a class="ud-chip" href="{{ l.url }}">{{ l.title }} →</a>{% endfor %}</div>{% endif %}
+  {% if s.links %}<div class="ud-chips">{% for l in s.links %}<a class="ud-chip" href="{{ l.url }}"{% if l.ext %} target="_blank" rel="noopener"{% endif %}>{{ l.title }} →</a>{% endfor %}</div>{% endif %}
 </section>
 {% endfor %}
-<p class="ud-note" style="margin-top:20px">{% if lang == 'hi' %}यह सामान्य जानकारी है। राज्य और बैंक के नियम अलग हो सकते हैं; अपने ब्लॉक मिशन कार्यालय या बैंक शाखा से पुष्टि करें।{% else %}This is general information. State and bank rules can differ; confirm with your block mission office or bank branch.{% endif %}</p>
-<section class="ud-sec"><a class="ud-btn" href="{{ elig_url }}">{{ L.elig }} →</a></section>
+<p class="ud-note" style="margin-top:20px">{{ note }}</p>
+<section class="ud-sec"><a class="ud-btn" href="{{ elig_url }}">{{ cta }} →</a></section>
 {% endblock %}

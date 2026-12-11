@@ -54,6 +54,22 @@
     .ud-hero h1{font-size:25px;}
     .ud-hero p{font-size:15px;}
   }
+  .ud-sb{margin-top:16px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 14px;}
+  .ud-sb-top{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:8px;}
+  .ud-sb-top b{color:var(--deep);}
+  .ud-sb-top a{color:var(--terra);font-weight:700;text-decoration:none;}
+  .ud-sb ol{list-style:none;margin:0;padding:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;}
+  .ud-sb li a{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 10px;border-radius:18px;border:1px solid var(--border);text-decoration:none;color:var(--muted);font-size:13.5px;font-weight:600;background:var(--paper);}
+  .ud-sb li a i{font-style:normal;display:inline-flex;width:20px;height:20px;border-radius:50%;align-items:center;justify-content:center;background:var(--sunken);color:var(--deep);font-size:12px;font-weight:800;}
+  .ud-sb li.on a{background:var(--deep);color:#fff;border-color:var(--deep);}
+  .ud-sb li.on a i{background:var(--gold);}
+  @media (min-width:900px){.ud-sb ol{flex-wrap:wrap;overflow:visible;}}
+  .ud-pn{display:flex;justify-content:space-between;gap:12px;margin-top:34px;flex-wrap:wrap;}
+  .ud-pn a{flex:1 1 220px;max-width:48%;display:block;padding:12px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);text-decoration:none;color:var(--deep);font-weight:700;}
+  .ud-pn a.next{text-align:right;margin-left:auto;background:var(--deep);color:#fff;border-color:var(--deep);}
+  .ud-pn small{display:block;font-size:12.5px;font-weight:600;opacity:.8;}
+  .ud-pn a.next small{color:var(--gold);opacity:1;}
+  @media (max-width:640px){.ud-pn a{max-width:100%;}}
   {% block style %}{% endblock %}
 </style>
 <div class="ud">
@@ -62,7 +78,16 @@
     <a href="{{ other_lang_url }}" hreflang="{% if lang == 'hi' %}en{% else %}hi{% endif %}">{{ L.lang }}</a>
   </nav>
   <div class="ud-wrap">
+    {% if sb.cur %}<nav class="ud-sb no-print" aria-label="{{ sb.all }}">
+      <div class="ud-sb-top"><b>{{ sb.pos }}</b><a href="{{ sb.all_url }}">{{ sb.all }} →</a></div>
+      <ol>{% for s in sb.items %}<li{% if s.cur %} class="on" aria-current="step"{% endif %}><a href="{{ s.url }}"><i>{{ s.n }}</i><span>{{ s.title }}</span></a></li>{% endfor %}</ol>
+    </nav>
+    <script>(function(){try{var o=document.querySelector('.ud-sb ol'),c=o&&o.querySelector('li.on');if(o&&c&&o.scrollWidth>o.clientWidth){o.scrollLeft=c.offsetLeft-o.clientWidth/2+c.clientWidth/2;}}catch(e){}})();</script>{% endif %}
     {% block content %}{% endblock %}
+    {% if sb.cur %}<nav class="ud-pn no-print">
+      {% if sb.prev %}<a class="prev" href="{{ sb.prev.url }}"><small>← {{ sb.prev_l }}</small>{{ sb.prev.n }}. {{ sb.prev.title }}</a>{% else %}<span></span>{% endif %}
+      {% if sb.next %}<a class="next" href="{{ sb.next.url }}"><small>{{ sb.next_l }} →</small>{{ sb.next.n }}. {{ sb.next.title }}</a>{% endif %}
+    </nav>{% endif %}
   </div>
 </div>
 {% endblock %}

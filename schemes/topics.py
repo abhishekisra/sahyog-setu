@@ -196,6 +196,7 @@ TOPICS = {
                  ("Business Guides", "व्यवसाय गाइड", "/entrepreneurship-viewer/business-guides/"),
                  ("Project Report", "प्रोजेक्ट रिपोर्ट", "/entrepreneurship-viewer/project-report/"),
                  ("Check Loan Eligibility", "ऋण पात्रता जाँचें", "/entrepreneurship-viewer/check-eligibility/"),
+                 ("Selling Guide", "बिक्री गाइड", "/entrepreneurship-viewer/selling-guide/"),
                  ("Legal Registrations", "कानूनी पंजीकरण", "/entrepreneurship/legal-registrations-viewer/"),
                  ("Entity Registrations", "संस्था पंजीकरण", "/entrepreneurship/organization-registrations-viewer/"),
                  ("Business Plans", "व्यवसाय योजनाएँ", "/entrepreneurship/business-plans-viewer/"),
