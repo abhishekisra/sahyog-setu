@@ -599,6 +599,13 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),func
   setTimeout(fix,4000);
 })();
 </script>
+<style id="ss-skeleton">
+/* 2026-12-12 (CEO: "home page ke card se back karo, mobile par white"): until the homepage app has drawn itself
+   (it reloads on Back), show the logo on a light page instead of a blank white screen. */
+#root:empty{display:block;min-height:100vh;background:#F8FAFC url(/assets/img/logo.png) center 38% / 110px no-repeat;position:relative}
+#root:empty::after{content:"Sahyog Setu";position:absolute;left:0;right:0;top:calc(38% + 80px);text-align:center;font:700 20px/1.2 system-ui,sans-serif;color:#33422F;letter-spacing:.08em}
+html,body{background:#F8FAFC}
+</style>
 </head>
 
 <body oncopy="return!1" oncut="return!1"><noscript>You need to enable JavaScript to run this app.</noscript>

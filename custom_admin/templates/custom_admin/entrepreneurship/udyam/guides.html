@@ -6,7 +6,7 @@
   <p>{{ desc }}</p>
 </header>
 {% for c in cats %}
-<section class="ud-panel">
+<section class="ud-panel ud-theme-{{ c.key }}">
   <header class="ud-ph"><span class="ud-pi">{% udicon c.icon 22 %}</span><h2>{{ c.name }}</h2></header>
   <div class="ud-tiles" style="padding:14px">{% for b in c.items %}<a class="ud-tile" href="{{ b.url }}" title="{{ b.summary }}"><span class="pic">{% if b.pic %}<img src="{{ b.pic }}" alt="" loading="lazy">{% else %}{% udicon b.icon 64 %}{% endif %}</span><b>{{ b.name }}</b><small>{{ L.cost }}: ₹{{ b.cost }} {{ L.lakh }}</small></a>{% endfor %}</div>
 </section>

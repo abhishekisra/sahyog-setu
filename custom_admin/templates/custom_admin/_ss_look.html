@@ -66,7 +66,8 @@ html body .ud .ud-panel .ud-ph{background:var(--p1) !important;border-bottom:1px
 html body .ud .ud-panel:nth-of-type(4n+2) .ud-ph{background:var(--p2) !important;}
 html body .ud .ud-panel:nth-of-type(4n+3) .ud-ph{background:var(--p3) !important;}
 html body .ud .ud-panel:nth-of-type(4n+4) .ud-ph{background:var(--p4) !important;}
-html body .ud .ud-ph :is(h2,h3,b,span,a){color:#14301F !important;}
+html body .ud .ud-ph :is(h2,h3,b,a,span:not(.ud-pi)){color:#14301F !important;}
+html body .ud :is(.ud-ph,.ud-h2i,.top,.hs) .ud-pi,html body .ud .ud-pi{color:#FFD700 !important;}
 html body .ud .ud-pi{background:#33422F !important;color:#FFD700 !important;}
 html body .ud .ud-tile .pic{background:var(--p1) !important;color:#14301F !important;}
 html body .ud .ud-tile:nth-child(4n+2) .pic{background:var(--p2) !important;}
@@ -97,6 +98,16 @@ html body .ud .hs .top .ud-pi{background:#33422F !important;color:#FFD700 !impor
 .ss-poster-a{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:#14301F;color:#FFD700 !important;font-weight:700;font-size:14px;text-decoration:none !important}
 .ss-poster-a:hover{background:#33422F}
 .ss-poster.mini{margin:10px 0 0;padding:0;background:none;border:0}.ss-poster.mini .ss-poster-a{padding:5px 10px;font-size:12.5px}
+/* Business guides: one colour per theme (2026-12-12, CEO: "choose business page ke colour alag alag theme wise") */
+html body .ud .ud-panel[class*="ud-theme-"]{--th:#FDF0DD;--thd:#F5DDB8;background:var(--th) !important;border-color:var(--thd) !important;}
+html body .ud .ud-panel[class*="ud-theme-"] .ud-ph{background:var(--thd) !important;}
+html body .ud .ud-panel[class*="ud-theme-"] .ud-tile{background:#fff !important;border-color:var(--thd) !important;}
+html body .ud .ud-panel[class*="ud-theme-"] .ud-tile .pic{background:var(--th) !important;}
+html body .ud .ud-theme-food{--th:#FDF0DD !important;--thd:#F5DDB8 !important;}
+html body .ud .ud-theme-foodservice{--th:#FDE7E4 !important;--thd:#F6C9C2 !important;}
+html body .ud .ud-theme-farm{--th:#E4F3E1 !important;--thd:#C4E4BE !important;}
+html body .ud .ud-theme-craft{--th:#E0EAFD !important;--thd:#C4D6F8 !important;}
+html body .ud .ud-theme-service{--th:#D2F4F4 !important;--thd:#A9E3E3 !important;}
 /* quiz pages: same width as the rest on a laptop; login and sign-up forms stay narrow */
 @media (min-width:1024px){html body :is(.sq-stage,.sq-head):not(:has(.sq-auth-body)){max-width:var(--ss-wide) !important;}html body .sq-page:has(.sq-auth-body) .sq-head{max-width:460px !important;}}
 @media (max-width:640px){

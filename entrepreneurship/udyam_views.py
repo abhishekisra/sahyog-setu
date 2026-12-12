@@ -171,7 +171,7 @@ def guides(request):
         items = [{"name": b[lang]["name"], "summary": b[lang]["summary"], "cost": f"{_cost(b):.1f}", "pic": pics.get(b.get("pdf_id")),
                   "icon": b.get("icon") or CAT_ICON.get(b["cat"], "briefcase"), "url": f"{ROOT}business-guides/{b['slug']}/" + _q(lang)} for b in BUSINESSES if b["cat"] == key]
         if items:
-            cats.append({"name": names[hi], "items": items, "icon": CAT_ICON.get(key, "briefcase")})
+            cats.append({"name": names[hi], "items": items, "icon": CAT_ICON.get(key, "briefcase"), "key": key})
     title = "छोटे व्यवसाय गाइड: 30 व्यवसाय, लागत, मशीन और प्रोजेक्ट रिपोर्ट" if hi else "Small Business Guides: 30 Ideas with Cost, Machines and Project Report"
     desc = ("पापड़, अचार, मसाले, टिफ़िन, बकरी पालन, मोमबत्ती, सेनेटरी नैपकिन और अन्य छोटे व्यवसायों की पूरी गाइड और भरने योग्य प्रोजेक्ट रिपोर्ट।" if hi else
             "Complete guides for papad, pickle, spices, tiffin, goat farming, candles, sanitary napkins and more small businesses, each with a fillable project report.")
