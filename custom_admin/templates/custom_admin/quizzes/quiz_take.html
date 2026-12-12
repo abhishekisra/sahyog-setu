@@ -456,8 +456,19 @@
     TTS.speak(u);
   }
   function end(t){ t = String(t || '').trim(); return /[.?!।]$/.test(t) ? t : t + '.'; }
+  // 2026-12-12: play the recorded natural voice (IndicF5 clips) when this question has them; else the phone voice
+  var VL = {}; try { VL = JSON.parse(document.getElementById('sq-quiz-data').textContent).voiceLines || {}; } catch (e) {}
+  var AU = new Audio(), queue = [];
+  function playNext(){ var u = queue.shift(); if (!u) return; AU.src = u; AU.play().catch(function(){ queue = []; }); }
+  AU.addEventListener('ended', playNext);
+  function stopAll(){ queue = []; try { AU.pause(); } catch (e) {} TTS.cancel(); }
   function read(q){
     if (!q) return;
+    if (q.voice && q.voice.q) {
+      stopAll(); queue = [q.voice.q];
+      q.voice.o.forEach(function(u, i){ if (VL['opt' + (i + 1)]) queue.push(VL['opt' + (i + 1)]); queue.push(u); });
+      playNext(); return;
+    }
     var parts = [end(q.text)];
     (q.options || []).forEach(function(o, i){ parts.push(end((S.option_word || 'Option') + ' ' + (i + 1) + '. ' + o)); });
     say(parts.join(' '));
@@ -465,9 +476,9 @@
   function draw(){ btn.setAttribute('aria-pressed', on ? 'true' : 'false'); btn.style.opacity = on ? '1' : '.55'; }
   btn.addEventListener('click', function(){
     on = !on; try { localStorage.setItem('sq_tts', on ? '1' : '0'); } catch (e) {}
-    draw(); if (on) read(last); else TTS.cancel();
+    draw(); if (on) read(last); else stopAll();
   });
-  window.sqTTS = { question: function(q){ last = q; if (on) read(q); }, stop: function(){ TTS.cancel(); },
+  window.sqTTS = { question: function(q){ last = q; if (on) read(q); }, stop: function(){ stopAll(); },
                   say: function(t){ if (on && t) say(t); } };
   draw();
   // 2026-12-08: first visit -- ask once whether to read aloud (the answer is remembered on this phone)

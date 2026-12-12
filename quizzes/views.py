@@ -1676,9 +1676,12 @@ class QuizTakeView(View):
                     "image": q.image.url if q.image else "",
                     "practical": q.practical,
                     "options": (lambda o: [o[n] for n in option_order(attempt, q.id)])(dict(q.options_for(attempt.language))),
+                    # 2026-12-12 (CEO: quiz audio should sound like a real Indian voice): recorded IndicF5 clips when made
+                    "voice": (lambda v: {"q": v["q"], "o": [v["o"][n] for n in option_order(attempt, q.id)]} if v else None)(_qvoice(q, attempt.language)),
                 }
                 for q in questions
             ],
+            "voiceLines": _qvoice_lines(attempt.language),
         }
 
         available_languages, _ = available_languages_for(quiz)
@@ -1858,6 +1861,22 @@ def mixed_question_sample(bank, n):
 # someone's browser doesn't get its answers mis-mapped.
 import datetime as _dt
 OPTION_SHUFFLE_FROM = _dt.datetime(2026, 11, 5, 16, 50, tzinfo=_dt.timezone.utc)
+
+
+def _qvoice(q, lang):
+    try:
+        from .voice import question_voice
+        return question_voice(q, lang)
+    except Exception:
+        return None
+
+
+def _qvoice_lines(lang):
+    try:
+        from .voice import lines_for
+        return {k: v for k, v in lines_for(lang).items() if k.startswith("opt")}
+    except Exception:
+        return {}
 
 
 def option_order(attempt, question_id):
