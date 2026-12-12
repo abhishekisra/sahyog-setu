@@ -2671,5 +2671,23 @@
  },
  "Check without login — answer a few questions": {
   "hi": "बिना लॉगिन देखें, बस कुछ सवालों के जवाब दें"
+ },
+ "Sahyog Setu is a free information portal, not a government website. Rules, fees and forms can change; please check the official portal before you apply.": {
+  "hi": "सहयोग सेतु एक मुफ़्त सूचना पोर्टल है, सरकारी वेबसाइट नहीं। नियम, फ़ीस और फ़ॉर्म बदल सकते हैं; आवेदन से पहले आधिकारिक पोर्टल पर जाँच लें।"
+ },
+ "Sahyog Setu is a free information portal, not a government website. Laws and procedures can change; please check the official source or a professional before you register.": {
+  "hi": "सहयोग सेतु एक मुफ़्त सूचना पोर्टल है, सरकारी वेबसाइट नहीं। कानून और प्रक्रिया बदल सकती है; पंजीकरण से पहले आधिकारिक स्रोत या विशेषज्ञ से जाँच लें।"
+ },
+ "Sahyog Setu is a free information portal, not a government website. The portal link opens the official government site; please check details there.": {
+  "hi": "सहयोग सेतु एक मुफ़्त सूचना पोर्टल है, सरकारी वेबसाइट नहीं। पोर्टल का लिंक आधिकारिक सरकारी साइट खोलता है; जानकारी वहीं जाँचें।"
+ },
+ "Sahyog Setu is a free information portal, not a government website. Documents and steps can change; please check the official website before you apply.": {
+  "hi": "सहयोग सेतु एक मुफ़्त सूचना पोर्टल है, सरकारी वेबसाइट नहीं। दस्तावेज़ और प्रक्रिया बदल सकती है; आवेदन से पहले आधिकारिक वेबसाइट पर जाँच लें।"
+ },
+ "Helpline numbers are taken from official sources and can change. Sahyog Setu is a free information portal, not a government website.": {
+  "hi": "हेल्पलाइन नंबर आधिकारिक स्रोतों से लिए गए हैं और बदल सकते हैं। सहयोग सेतु एक मुफ़्त सूचना पोर्टल है, सरकारी वेबसाइट नहीं।"
+ },
+ "Sahyog Setu is a free information portal, not a government website. Please check the official source before you apply or act.": {
+  "hi": "सहयोग सेतु एक मुफ़्त सूचना पोर्टल है, सरकारी वेबसाइट नहीं। आवेदन या कोई कदम उठाने से पहले आधिकारिक स्रोत पर जाँच लें।"
  }
 }

@@ -1,0 +1,38 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Noto;src:url(file:///var/www/html/SAHYOG_SETU_ADMIN/quizzes/fonts/NotoSansDevanagari-Regular.ttf)}
+@font-face{font-family:Noto;font-weight:700;src:url(file:///var/www/html/SAHYOG_SETU_ADMIN/quizzes/fonts/NotoSansDevanagari-Bold.ttf)}
+@font-face{font-family:Cinzel;font-weight:700;src:url(file:///var/www/html/SAHYOG_SETU_ADMIN/quizzes/fonts/Cinzel-Bold.ttf)}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1350px;font-family:Noto,sans-serif;color:#14301F;background:#fff;overflow:hidden}
+.p{width:1080px;height:1350px;display:flex;flex-direction:column}
+.hd{height:150px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;border-bottom:8px solid #FFD700}
+.ss{display:flex;align-items:center;gap:12px}.ss img{height:74px}
+.ss b{font-family:Cinzel;font-size:28px;color:#33422F;display:block;line-height:1.1}.ss span{font-size:16px;color:#4B5A51}
+.ulf{height:122px}
+.hero{position:relative;height:500px;background:url(__PHOTO__) center/cover}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,48,31,.25) 0%,rgba(20,48,31,.55) 40%,rgba(20,48,31,.92) 85%)}
+.ht{position:absolute;left:56px;right:56px;bottom:40px;z-index:1;color:#fff}
+.tag{display:inline-block;background:#FFD700;color:#14301F;font-weight:700;font-size:22px;padding:6px 18px;border-radius:30px;margin-bottom:16px}
+h1{font-size:54px;line-height:1.12;font-weight:700}
+.lead{font-size:24px;line-height:1.4;margin-top:12px;color:#E6EFE9}
+.st{display:grid;grid-template-columns:repeat(4,1fr);background:#14301F;color:#fff}
+.st div{padding:22px 0 20px;text-align:center;border-right:1px solid rgba(255,255,255,.15)}
+.st b{display:block;font-size:44px;color:#FFD700;line-height:1.1}.st span{font-size:19px;color:#E6EFE9}
+.bd{flex:1;padding:30px 56px 0;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:start}
+.it{display:flex;gap:16px;align-items:flex-start;background:#F4F7F4;border-radius:18px;padding:20px}
+.it i{flex:none;width:54px;height:54px;border-radius:14px;background:#33422F;display:grid;place-items:center}
+.it i svg{width:30px;height:30px;stroke:#FFD700;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.it b{display:block;font-size:24px;line-height:1.25}.it span{font-size:19px;color:#4B5A51;line-height:1.35;display:block;margin-top:4px}
+.cta{margin:22px 56px 26px;display:flex;align-items:center;justify-content:space-between;background:#FDF0DD;border:2px solid #F2D9A8;border-radius:20px;padding:18px 26px}
+.cta b{font-size:28px}.cta span{font-size:22px;color:#33422F;display:block}
+.cta em{font-style:normal;background:#14301F;color:#FFD700;font-weight:700;font-size:22px;padding:12px 22px;border-radius:40px;white-space:nowrap}
+.ft{height:150px;background:url(file:///var/www/html/SAHYOG_SETU_ADMIN/languages/poster_assets/footer-en.png)}
+</style></head><body><div class="p">
+<div class="hd"><img class="ulf" src="file:///var/www/html/SAHYOG_SETU_ADMIN/languages/ulf-logo-green.png"><div class="ss"><img src="file:///var/www/html/assets/img/logo.png"><div><b>SAHYOG SETU</b><span>An initiative of Uplift Live Foundation</span></div></div></div>
+</div>
+<div class="hero"><div class="ht"><span class="tag">__TAG__</span><h1>__TITLE__</h1><p class="lead">__LEAD__</p></div></div>
+<div class="st">__STATS__</div>
+<div class="bd">__ITEMS__</div>
+<div class="cta"><div><b>__CTA__</b><span>__CTA2__</span></div><em>upliftlivefoundation@gmail.com</em></div>
+<div class="ft"></div>
+</div></body></html>

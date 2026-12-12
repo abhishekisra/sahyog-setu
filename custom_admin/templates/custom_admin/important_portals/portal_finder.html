@@ -149,6 +149,7 @@
     .yk-apply-card{flex-direction:column;align-items:stretch;text-align:center;}
     .yk-apply-btn{width:100%;}
   }
+.yk-disclaimer{background:#FFF8E1;border:1px solid #F2D9A8;border-radius:12px;padding:12px 16px;font-size:13.5px;color:#4B5A51;line-height:1.55;margin:16px 0 0;}
 </style>
 
 <div class="yk-page">
@@ -432,6 +433,7 @@
     var shareText = 'Check out this portal on Sahyog Setu: "' + p.title + '" — ' + shareUrl;
     var nativeDisplay = (typeof navigator !== 'undefined' && navigator.share) ? 'inline-flex' : 'none';
     var shareSection =
+      '<div class="yk-disclaimer">{% ui "Sahyog Setu is a free information portal, not a government website. The portal link opens the official government site; please check details there." %}</div>' +
       '<div class="ss-share-section" style="margin-top:20px;">' +
         '<span class="ss-share-title">{% ui "Share this portal" %}</span>' +
         '<div class="ss-share-grid">' +

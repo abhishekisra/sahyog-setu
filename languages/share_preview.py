@@ -51,19 +51,12 @@ def make_cards():
     from PIL import Image, ImageDraw, ImageFont
     os.makedirs(OUT, exist_ok=True)
     f = lambda n, s: ImageFont.truetype(os.path.join(FONTS, n), s)
-    logo = Image.open(LOGO).convert("RGBA").resize((150, 148), Image.LANCZOS)
     for key, _, en, hi, colour, _d in SECTIONS:
         W, H = 1200, 630
         im = Image.new("RGB", (W, H), colour)
         d = ImageDraw.Draw(im)
-        d.rectangle([0, 0, W, 200], fill="#33422F")
-        d.rectangle([0, 200, W, 206], fill="#FFD700")
-        disc = Image.new("RGBA", (176, 176), (0, 0, 0, 0))
-        ImageDraw.Draw(disc).ellipse([0, 0, 175, 175], fill="white")
-        im.paste(disc, (60, 12), disc)
-        im.paste(logo, (73, 26), logo)
-        d.text((270, 48), "SAHYOG SETU", font=f("Cinzel-Bold.ttf", 64), fill="#FFD700")
-        d.text((274, 128), "Uplift Live Foundation  ·  sahyogsetu.in", font=f("NotoSansDevanagari-Regular.ttf", 30), fill="#E6EFE9")
+        from .posters import header
+        d = header(im, 200)
         y, size = 250, 66
         while True:
             tf = f("NotoSansDevanagari-Bold.ttf", size)
