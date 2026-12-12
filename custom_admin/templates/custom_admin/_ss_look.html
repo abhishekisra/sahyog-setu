@@ -58,6 +58,31 @@ html body .ud{background:#fff !important;}
 html body .ud :is(.ud-panel,.ud-link,.hs li>a){--c:#33422F !important;}
 html body .ud-hero{background:#F8FAFC !important;box-shadow:none !important;border-radius:var(--ss-r) !important;}
 html body .ud-hero::after{display:none;}
+/* Udyamita inner pages (2026-12-12, CEO: "udyamita mein har jagah same colour design"): homepage pastel cards, no dark panel tops, no flag stripe, no lift */
+html body .ud .ud-hero::before,html body .ud .ud-hero::after,html body .ud .ud-hero h1::after{display:none !important;}
+html body .ud .ud-hero{border-left:1px solid var(--ss-line2) !important;}
+html body .ud :is(.ud-panel,.hs a,.ud-tile,.ud-link){transform:none !important;box-shadow:0 4px 14px rgba(20,48,31,.10) !important;}
+html body .ud .ud-panel .ud-ph{background:var(--p1) !important;border-bottom:1px solid var(--ss-line2);}
+html body .ud .ud-panel:nth-of-type(4n+2) .ud-ph{background:var(--p2) !important;}
+html body .ud .ud-panel:nth-of-type(4n+3) .ud-ph{background:var(--p3) !important;}
+html body .ud .ud-panel:nth-of-type(4n+4) .ud-ph{background:var(--p4) !important;}
+html body .ud .ud-ph :is(h2,h3,b,span,a){color:#14301F !important;}
+html body .ud .ud-pi{background:#33422F !important;color:#FFD700 !important;}
+html body .ud .ud-tile .pic{background:var(--p1) !important;color:#14301F !important;}
+html body .ud .ud-tile:nth-child(4n+2) .pic{background:var(--p2) !important;}
+html body .ud .ud-tile:nth-child(4n+3) .pic{background:var(--p3) !important;}
+html body .ud .ud-tile:nth-child(4n+4) .pic{background:var(--p4) !important;}
+html body .ud .ud-link{background:var(--p1) !important;border-color:var(--ss-line2) !important;color:#14301F !important;}
+html body .ud .ud-link:nth-child(4n+2){background:var(--p2) !important;}
+html body .ud .ud-link:nth-child(4n+3){background:var(--p3) !important;}
+html body .ud .ud-link:nth-child(4n+4){background:var(--p4) !important;}
+html body .ud :is(.hs .top,.bp-sec>h2,.bg-sec>h2,.cx-card>h2){background:var(--p3) !important;color:#14301F !important;border-bottom:1px solid var(--ss-line2);}
+html body .ud .hs li:nth-child(4n+1) .top{background:#F5DDB8 !important;}html body .ud .hs li:nth-child(4n+2) .top{background:#A9E3E3 !important;}
+html body .ud .hs li:nth-child(4n+3) .top{background:#C4D6F8 !important;}html body .ud .hs li:nth-child(4n+4) .top{background:#A6CFEE !important;}
+html body .ud :is(.cx-out,.bp-bep,.bp-gate,.ur-cert,.bg-done,.pr-sum div){background:var(--p4) !important;border:1px solid var(--ss-line2);}
+html body .ud :is(.cx-out,.bp-bep,.bp-gate,.ur-cert,.bg-done,.pr-sum div) :is(*:not(a):not(button):not(.ud-btn)){color:#14301F !important;}
+html body .ud :is(.cx-out,.bp-bep,.bp-gate,.ur-cert,.bg-done,.pr-sum div){color:#14301F !important;}
+html body .ud .bg-t thead th{background:var(--p3) !important;color:#14301F !important;}
 /* quiz pages: same width as the rest on a laptop; login and sign-up forms stay narrow */
 @media (min-width:1024px){html body :is(.sq-stage,.sq-head):not(:has(.sq-auth-body)){max-width:var(--ss-wide) !important;}html body .sq-page:has(.sq-auth-body) .sq-head{max-width:460px !important;}}
 @media (max-width:640px){
