@@ -4,6 +4,8 @@ Rules here only decide WHICH schemes to show and why; amounts and full condition
 own page (Schemes rows), so the bank / department rules stay the single source. Facts are kept to well-known,
 stable rules; anything that varies by state says "ask your bank / block office"."""
 
+from .tools import BILLING, SAKHI
+
 LEGAL_URL = "/entrepreneurship/legal-registrations-viewer/?registration={}"
 ENTITY_URL = "/entrepreneurship/organization-registrations-viewer/?registration={}"
 SCHEME_URL = "/scheme-viewer/?scheme={}"
@@ -72,6 +74,7 @@ SHG_SECTIONS = [
             "Loan register: who took how much, interest and repayments.",
             "Cash book and bank passbook, with receipts and bills in a file.",
             "Get the books checked by the VO or cluster bookkeeper every month, and read the balance aloud in meetings so every member knows.",
+            "To keep these on a phone, use Sakhi MIS by Tejas Technology: savings, loans, meetings and passbooks in Hindi or English (7-day free trial, then paid).",
         ]),
         "hi": ("रखे जाने वाले रजिस्टर और किताबें", [
             "कार्यवाही और उपस्थिति रजिस्टर (हर बैठक के फ़ैसले)।",
@@ -79,7 +82,8 @@ SHG_SECTIONS = [
             "ऋण रजिस्टर: किसने कितना लिया, ब्याज और वापसी।",
             "कैश बुक और बैंक पासबुक, रसीदें और बिल एक फ़ाइल में।",
             "हर महीने VO या क्लस्टर बुककीपर से किताबें जँचवाएँ, और बैठक में बैलेंस पढ़कर सुनाएँ ताकि हर सदस्य जाने।",
-        ])}, [("Bookkeeping quiz", "हिसाब-किताब क्विज़", "/quiz/bookkeeping/")]),
+            "यह सब फ़ोन पर रखने के लिए तेजस टेक्नोलॉजी का सखी MIS: बचत, ऋण, बैठक और पासबुक, हिंदी या अंग्रेज़ी में (7 दिन मुफ़्त ट्रायल, फिर शुल्क)।",
+        ])}, [SAKHI, ("Bookkeeping quiz", "हिसाब-किताब क्विज़", "/quiz/bookkeeping/")]),
     ("credit", {
         "en": ("Getting funds and bank loans", [
             "Under DAY-NRLM, eligible SHGs can get a Revolving Fund and a Community Investment Fund through their VO or cluster federation.",
@@ -124,7 +128,7 @@ SHG_SECTIONS = [
             "जब बैंक या ख़रीदार माँगे, या समूह को व्यवसाय से आय हो, तब समूह का PAN बनवाएँ।",
             "समूह की व्यावसायिक आय बढ़ने पर आयकर नियम लागू हो सकते हैं। साल में एक बार अपने बैंक, ब्लॉक कार्यालय या चार्टर्ड अकाउंटेंट से पूछें।",
             "मुनाफ़ा सदस्यों में सिर्फ़ बैठक में तय और कार्यवाही में लिखे अनुसार बाँटें।",
-        ])}, [("PAN", "PAN", LEGAL_URL.format(3))]),
+        ])}, [BILLING, ("PAN", "PAN", LEGAL_URL.format(3))]),
     ("workers", {
         "en": ("If you hire workers", [
             "Pay at least the minimum wage fixed by your state, and keep an attendance and wage register.",
@@ -366,7 +370,7 @@ SELL_SECTIONS = [
             "ऐसा दाम तय करें जिसमें कच्चा माल, पैकिंग, आपका समय, ढुलाई, प्लेटफ़ॉर्म फ़ीस और मुनाफ़ा आ जाए; मिलते-जुलते उत्पादों के दाम भी देखें।",
             "UPI QR कोड रखें और हर बिक्री पर बिल दें; डिजिटल भुगतान से बना रिकॉर्ड बैंक ऋण पाने में मदद करता है।",
             "रोज़ की बिक्री और खर्च किताब या फ़ोन ऐप में लिखें और हर महीने मुनाफ़ा देखें।",
-        ])}, [("Bookkeeping quiz", "हिसाब-किताब क्विज़", QUIZ_URL.format("bookkeeping")), ("Make a project report", "प्रोजेक्ट रिपोर्ट बनाएँ", "/entrepreneurship-viewer/project-report/")]),
+        ])}, [BILLING, SAKHI, ("Bookkeeping quiz", "हिसाब-किताब क्विज़", QUIZ_URL.format("bookkeeping")), ("Make a project report", "प्रोजेक्ट रिपोर्ट बनाएँ", "/entrepreneurship-viewer/project-report/")]),
     ("export", {
         "en": ("Selling outside India (when you are ready)", [
             "Get an Importer-Exporter Code (IEC) from DGFT; it is needed to export.",

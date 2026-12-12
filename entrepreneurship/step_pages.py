@@ -1,6 +1,8 @@
 """2026-12-11 (user: "step by step ho jaise pehle tha: business plan - entity registration - legal compliance -
 branding, packaging, bookkeeping - marketing"). Three step pages that did not exist yet; same section format as
 SHG_SECTIONS (rendered by udyam/shg.html)."""
+from .tools import BILLING, SAKHI
+
 LEGAL = "/entrepreneurship/legal-registrations-viewer/?registration={}"
 ORG = "/entrepreneurship/organization-registrations-viewer/?registration={}"
 Q = "/quiz/{}/"
@@ -148,13 +150,15 @@ BRAND = [
     ("books", {
         "en": ("Bookkeeping: know your profit every month", [
             "Keep business money separate from home money; one bank account and UPI for the business.",
-            "Write every sale, purchase and expense daily in a cash book or a free phone app; keep all bills.",
+            "Write every sale, purchase and expense daily in a cash book or a phone app; keep all bills.",
+            "Shops can make GST bills and track stock and credit in Tejas Billing; SHGs can keep savings, loans and meetings in Sakhi MIS. Both are by Tejas Technology: 7-day free trial, then paid.",
             "Every month check: sales, costs, profit, money to receive (credit given) and money to pay. Banks ask for these records before a loan."]),
         "hi": ("हिसाब-किताब: हर महीने मुनाफ़ा जानें", [
             "व्यवसाय का पैसा घर के पैसे से अलग रखें; व्यवसाय का एक बैंक खाता और UPI।",
-            "हर बिक्री, ख़रीद और खर्च रोज़ रोकड़ बही या मुफ़्त फ़ोन ऐप में लिखें; सारे बिल संभालें।",
+            "हर बिक्री, ख़रीद और खर्च रोज़ रोकड़ बही या फ़ोन ऐप में लिखें; सारे बिल संभालें।",
+            "दुकानें तेजस बिलिंग में GST बिल, स्टॉक और उधार रख सकती हैं; SHG सखी MIS में बचत, ऋण और बैठक। दोनों तेजस टेक्नोलॉजी के हैं: 7 दिन मुफ़्त ट्रायल, फिर शुल्क।",
             "हर महीने देखें: बिक्री, खर्च, मुनाफ़ा, लेना बाकी (उधार दिया) और देना बाकी। ऋण से पहले बैंक यही रिकॉर्ड माँगते हैं।"])},
-        [("Bookkeeping quiz", "हिसाब-किताब क्विज़", Q.format("bookkeeping")), ("Profit calculator", "मुनाफ़ा कैलकुलेटर", "/entrepreneurship-viewer/calculators/#profit")]),
+        [BILLING, SAKHI, ("Bookkeeping quiz", "हिसाब-किताब क्विज़", Q.format("bookkeeping")), ("Profit calculator", "मुनाफ़ा कैलकुलेटर", "/entrepreneurship-viewer/calculators/#profit")]),
     ("cert", {
         "en": ("Get the Udyami Ready certificate", [
             "Pass the four short quizzes on business plan, pricing, branding and bookkeeping and get one combined certificate."]),
