@@ -469,6 +469,7 @@
     var shareText = 'Check out this scheme on Sahyog Setu: "' + d.title + '" — ' + shareUrl;
     var nativeDisplay = (typeof navigator !== 'undefined' && navigator.share) ? 'inline-flex' : 'none';
     var shareSection =
+      (window.ssPosterBox ? window.ssPosterBox('scheme', d.id) : '') +
       '<div class="ss-share-section" style="margin-top:20px;">' +
         '<span class="ss-share-title">{% ui "Share this scheme" %}</span>' +
         '<div class="ss-share-grid">' +

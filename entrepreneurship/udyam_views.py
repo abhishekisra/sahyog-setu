@@ -214,6 +214,7 @@ def guide(request, slug):
                 "bp_url": f"{ROOT}business-plan/{slug}/" + _q(lang),
                 "elig_url": f"{ROOT}check-eligibility/" + _q(lang),
                 "others": [x for x in _featured(lang) if not x["url"].startswith(path)][:6], "sb": _stepbar(lang, "idea")})
+    ctx["poster_slug"] = slug   # 2026-12-12 poster download box
     return render(request, "custom_admin/entrepreneurship/udyam/guide.html", ctx)
 
 

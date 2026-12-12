@@ -2,8 +2,11 @@ from django.urls import path
 
 from . import views_i18n as v
 from quizzes import voice as voice_v
+from . import posters
 
 urlpatterns = [
+    # 2026-12-12 social media posters (under /quiz/ because nginx sends only known prefixes to Django): /quiz/poster/<kind>/<key>/post.png | story.png | post.pdf | story.pdf  (?lang=hi, ?download=1)
+    path("quiz/poster/<str:kind>/<str:key>/<str:fmt>", posters.poster, name="poster"),
     path("api/site-languages", v.site_languages),
     path("i18n-job/<str:token>/notebook.ipynb", v.notebook),
     # 2026-12-09 Jaagruk Champion voice (AI4Bharat IndicF5 on Colab) -- quizzes/voice.py

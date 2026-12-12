@@ -37,6 +37,7 @@
   <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "store" 22 %}</span><h2>{{ L.sell }}</h2></header><ul class="ud-pts">{% for x in t.sell %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
   <section class="ud-panel"><header class="ud-ph"><span class="ud-pi">{% udicon "alert" 22 %}</span><h2>{{ L.tips }}</h2></header><ul class="ud-pts">{% for x in t.tips %}<li>{% udicon "check" 20 %}<span>{{ x }}</span></li>{% endfor %}</ul></section>
 </div>
+<div data-ss-poster="guide:{{ poster_slug }}"></div>
 {% if regs %}<section class="ud-sec ud-c-reg"><h2 class="ud-h2i"><span class="ud-pi">{% udicon "file" 20 %}</span>{{ L.regs }}</h2>
   <div class="ud-grid">{% for r in regs %}<a class="ud-link ud-c-reg" href="{{ r.url }}"><span class="li">{% udicon "file" 24 %}</span><span class="lt">{{ r.title }}</span><span class="la">{% udicon "arrow" 18 %}</span></a>{% endfor %}</div></section>{% endif %}
 {% if schemes %}<section class="ud-sec ud-c-sch"><h2 class="ud-h2i"><span class="ud-pi">{% udicon "rupee" 20 %}</span>{{ L.schemes }}</h2>

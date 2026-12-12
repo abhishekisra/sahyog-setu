@@ -434,6 +434,7 @@
     var nativeDisplay = (typeof navigator !== 'undefined' && navigator.share) ? 'inline-flex' : 'none';
     var shareSection =
       '<div class="yk-disclaimer">{% ui "Sahyog Setu is a free information portal, not a government website. The portal link opens the official government site; please check details there." %}</div>' +
+      (window.ssPosterBox ? window.ssPosterBox('portal', p.id) : '') +
       '<div class="ss-share-section" style="margin-top:20px;">' +
         '<span class="ss-share-title">{% ui "Share this portal" %}</span>' +
         '<div class="ss-share-grid">' +

@@ -84,6 +84,53 @@ def _attr(s):
     return html.escape(html.unescape(s or ""), quote=True)
 
 
+# 2026-12-12 (CEO: "jis page ka share kare uska dikhe"): a shared link shows a picture of THAT page
+PAGE_CARD = [
+    (r"^/(scheme-viewer|entrepreneurship/business-related-schemes-viewer)/$", "scheme", "scheme"),
+    (r"^/important-portals-viewer/$", "portal", "portal"),
+    (r"^/important-documents-viewer/$", "document", "document"),
+    (r"^/entrepreneurship/legal-registrations-viewer/$", "legal", "registration"),
+    (r"^/entrepreneurship/organization-registrations-viewer/$", "org", "registration"),
+]
+PAGE_PATH = [
+    (r"^/quiz/([a-z0-9-]+)/$", "quiz"), (r"^/pages-viewer/([a-z][a-z0-9-]*)/$", "topic"),
+    (r"^/entrepreneurship-viewer/business-guides/([a-z0-9-]+)/$", "guide"),
+]
+
+
+def page_card(request):
+    """-> URL of this page's own link-preview picture, or None."""
+    p = request.path
+    for rx, kind, param in PAGE_CARD:
+        v = request.GET.get(param, "")
+        if re.search(rx, p) and v.isdigit():
+            key = v
+            break
+    else:
+        for rx, kind in PAGE_PATH:
+            m = re.search(rx, p)
+            if m:
+                key = m.group(1)
+                break
+        else:
+            if p == "/entrepreneurship-viewer/start/":
+                kind, key = "promo", "udyam"
+            elif p in ("/quizzes/",):
+                kind, key = "promo", "quiz"
+            elif p == "/helplines-viewer/":
+                return None
+            else:
+                return None
+    if kind == "topic":
+        from schemes.topics import TOPICS
+        if key not in TOPICS:
+            return None
+    if kind == "quiz" and key in ("daily", "group", "join", "poster"):
+        return None
+    lang = "?lang=hi" if request.GET.get("lang") == "hi" else ""
+    return f"{BASE}/quiz/poster/{kind}/{key}/card.png{lang}"
+
+
 SKIP = re.compile(r"^/(admin|custom-admin|api|trainer|quiz-analytics|accounts/(signup|reset|complete)|static|media|public)/")
 
 
@@ -107,9 +154,17 @@ class SharePreviewMiddleware:
             sec = section_for(request.path)
             title = get("og:title") or (re.search(r"<title[^>]*>(.*?)</title>", head, re.S) or [None, ""])[1].strip() or "Sahyog Setu"
             desc = get("og:description") or get("description") or sec[5]
-            img = get("og:image")
-            if not img or img.endswith(("logo.png", "blank.png")):
-                img = URL + sec[0] + ".png"
+            own = page_card(request)
+            if own:   # this page's own picture wins over any other og:image
+                head = re.sub(r'<meta[^>]+(?:property|name)="(?:og:image(?::width|:height|:type|:alt)?|twitter:image)"[^>]*>\s*', "", head)
+                body = head + body[i:]
+                i = body.find("</head>")
+                head = body[:i]
+                img = own
+            else:
+                img = get("og:image")
+                if not img or img.endswith(("logo.png", "blank.png")):
+                    img = URL + sec[0] + ".png"
             url = BASE + request.get_full_path()
             add = []
             for k, v, prop in (("description", desc, False), ("og:title", title, True), ("og:description", desc, True),
@@ -118,7 +173,7 @@ class SharePreviewMiddleware:
                                ("twitter:image", img, False)):
                 if not has(k):
                     add.append('<meta %s="%s" content="%s">' % ("property" if prop else "name", k, _attr(v)))
-            if URL in img and not has("og:image:width"):
+            if (URL in img or "/quiz/poster/" in img) and not has("og:image:width"):
                 add += ['<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">']
             body = re.sub(r'(<meta name="twitter:card" content=")summary(")', r"\1summary_large_image\2", body, count=1)
             if not re.search(r'<meta[^>]+name="twitter:card"', head):

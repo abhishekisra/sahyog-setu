@@ -377,6 +377,47 @@ def render(kind, key, fmt="post", lang="en", _shift=None, links=None):
     return buf.getvalue()
 
 
+# ---------------------------------------------------------------- link preview card (1200x630)
+def render_card(kind, key, lang="en"):
+    """The picture Facebook, LinkedIn, X and WhatsApp show when THIS page's link is shared (og:image)."""
+    c = content(kind, key, lang)
+    if lang == "hi" and not re.search("[\u0900-\u097F]", c["title"]):
+        lang = "en"
+        c = content(kind, key, lang)
+    hi = lang == "hi"
+    W, H = 1200, 630
+    bg = c.get("colour") or PASTEL.get(kind, "#E0EAFD")
+    im = Image.new("RGB", (W, H), bg)
+    band = 128
+    deco(im, bg, band)
+    d = header(im, band)
+    x, tw = 64, W - 128
+    y = band + 40
+    lab = c.get("label") or KIND[kind][1 if hi else 0]
+    lf = font(True, 28)
+    d.rounded_rectangle([x, y, x + d.textlength(lab, font=lf) + 40, y + 50], radius=25, fill=DEEP)
+    d.text((x + 20, y + 6), lab, font=lf, fill=GOLD)
+    y += 70
+    if c.get("big"):
+        d.text((x, y - 12), c["big"], font=font(True, 110), fill=INK)
+        y += 130
+    size = 60
+    while size > 38 and len(wrap(d, c["title"], font(True, size), tw)) > 2:
+        size -= 4
+    tf = font(True, size)
+    for ln in wrap(d, c["title"], tf, tw, 2):
+        d.text((x, y), ln, font=tf, fill=INK)
+        y += int(size * 1.28)
+    sub = c.get("sub") if c.get("sub") and c.get("sub") != lab else (c["points"][0] if c.get("points") else "")
+    if sub and y < H - 230:
+        for ln in wrap(d, sub, font(False, 30), tw, 1):
+            d.text((x, y + 6), ln, font=font(False, 30), fill=DEEP)
+    paste_footer(im, lang)
+    buf = io.BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
+
+
 # ---------------------------------------------------------------- LinkedIn (donors, CSR, founders, NGO partners)
 LI = {
     "impact": ("Sahyog Setu in numbers", "A free digital bridge between citizens and government schemes, run by Uplift Live Foundation.",
@@ -475,14 +516,17 @@ def render_linkedin(key):
 
 @cache_page(60 * 60 * 6)
 def poster(request, kind, key, fmt):
-    if kind == "linkedin":
-        resp = HttpResponse(render_linkedin(key), content_type="image/png")
-        if request.GET.get("download"):
-            resp["Content-Disposition"] = 'attachment; filename="sahyog-setu-linkedin-%s.png"' % re.sub(r"[^a-z]", "", key)
-        return resp
-    if kind not in KIND or fmt not in ("post", "story", "post.pdf", "story.pdf"):
+    fmt = fmt[:-4] if fmt.endswith(".png") else fmt
+    if kind == "linkedin":   # drawn every morning by make_linkedin_posters (browser-made, with live numbers)
+        from django.shortcuts import redirect
+        if not re.fullmatch(r"(impact|partner|ngo|founders)(-photo)?", key) or fmt not in ("post", "post.pdf"):
+            raise Http404
+        return redirect("/public/static/share/linkedin-%s.%s" % (key, "pdf" if fmt.endswith(".pdf") else "png"))
+    if kind not in KIND or fmt not in ("post", "story", "card", "post.pdf", "story.pdf"):
         raise Http404
     lang = "hi" if clean_language(request.GET.get("lang", "en")) == "hi" else "en"
+    if fmt == "card":
+        return HttpResponse(render_card(kind, key, lang), content_type="image/png")
     if fmt.endswith(".pdf"):   # same poster with real links (icons, website, QR, heading)
         from .poster_pdf import to_pdf
         lk = []

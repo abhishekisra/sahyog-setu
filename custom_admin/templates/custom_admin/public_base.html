@@ -956,6 +956,24 @@
             }
         })();
     </script>
+<script id="ss-poster-js">
+/* 2026-12-12 (CEO): every page can hand out a ready social-media poster: Post (1080x1080), Story (1080x1920),
+   and a PDF where every logo, icon, QR and button is clickable. Built by languages/posters.py at /quiz/poster/. */
+(function(){
+  var hi = (document.documentElement.lang || '').indexOf('hi') === 0 || /[?&]lang=hi\b/.test(location.search);
+  var L = hi ? {t:'सोशल मीडिया के लिए पोस्टर', p:'पोस्ट', s:'स्टोरी', d:'PDF (क्लिक होने वाला)'} : {t:'Poster for social media', p:'Post', s:'Story', d:'PDF (clickable)'};
+  var I = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+  window.ssPosterBox = function(kind, key, mini){
+    var b = '/quiz/poster/' + encodeURIComponent(kind) + '/' + encodeURIComponent(key) + '/', q = '?download=1' + (hi ? '&lang=hi' : '');
+    var a = function(f, t){ return '<a class="ss-poster-a" href="' + b + f + q + '" download>' + I + t + '</a>'; };
+    return '<div class="ss-poster' + (mini ? ' mini' : '') + '">' + (mini ? '' : '<span class="ss-poster-t">' + L.t + '</span>') +
+           '<div class="ss-poster-row">' + a('post.png', L.p) + a('story.png', L.s) + a('post.pdf', L.d) + '</div></div>';
+  };
+  function fill(){ document.querySelectorAll('[data-ss-poster]:not([data-done])').forEach(function(el){
+    var v = el.getAttribute('data-ss-poster').split(':'); el.innerHTML = window.ssPosterBox(v[0], v[1], el.hasAttribute('data-mini')); el.setAttribute('data-done','1'); }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill); else fill();
+})();
+</script>
     {% include 'custom_admin/_ss_look.html' %}
 </body>
 

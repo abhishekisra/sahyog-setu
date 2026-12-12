@@ -628,7 +628,7 @@ def scheme_search_light(request):
     when a visitor actually opens a card -- that response is already small
     since it's a single scheme, not a whole result set.
     """
-    PAGE_SIZE = 10
+    PAGE_SIZE = 12   # 2026-12-12 CEO: 12 cards a page
     try:
         body = json.loads(request.body)
     except (ValueError, TypeError):
@@ -739,7 +739,7 @@ def business_related_scheme_search_light(request):
     as scheme_search_light above, filtered to business_related=1. Detail
     is fetched on demand from the existing /api/scheme/<id>, same as the
     main Scheme Viewer."""
-    PAGE_SIZE = 9
+    PAGE_SIZE = 12   # 2026-12-12 CEO: 12 cards a page
     try:
         body = json.loads(request.body)
     except (ValueError, TypeError):

@@ -177,7 +177,7 @@ def portal_search_light(request):
     ships every active row's full description/mode_of_application in one
     unfiltered, unpaginated response. This ships only card-sized fields,
     paginated, matching a search box's actual page-at-a-time need."""
-    PAGE_SIZE = 9
+    PAGE_SIZE = 12   # 2026-12-12 CEO: 12 cards a page, not 9
     try:
         body = json.loads(request.body)
     except (ValueError, TypeError):

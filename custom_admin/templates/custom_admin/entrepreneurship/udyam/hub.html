@@ -22,6 +22,7 @@
       <span class="body"><h3>{{ s.title }}</h3><p>{{ s.text }}</p></span><span class="go">{% if lang == 'hi' %}खोलें{% else %}Open{% endif %} →</span></a></li>{% endfor %}
   </ol>
 </section>
+<div data-ss-poster="promo:udyam"></div>
 <section class="ud-sec">
   <h2 style="margin-bottom:12px">{{ L.guides }}</h2>
   <div class="ud-tiles">{% for f in featured %}<a class="ud-tile" href="{{ f.url }}"><span class="pic">{% if f.pic %}<img src="{{ f.pic }}" alt="" loading="lazy">{% else %}{% udicon f.icon 64 %}{% endif %}</span><b>{{ f.name }}</b><small>₹{{ f.cost }} {% if lang == 'hi' %}लाख से{% else %}lakh approx.{% endif %}</small></a>{% endfor %}</div>
