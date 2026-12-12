@@ -594,8 +594,9 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),func
     var h=document.createElement("h1");h.textContent="Sahyog Setu: Government Schemes, Eligibility Check and Helplines";
     h.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
     var r=document.getElementById("root");r.insertBefore(h,r.firstChild);done=true;
+    if(mo)mo.disconnect();
   }
-  new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});
+  var mo=new MutationObserver(fix);mo.observe(document.documentElement,{childList:true,subtree:true});
   setTimeout(fix,4000);
 })();
 </script>
@@ -605,6 +606,11 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),func
 #root:empty{display:block;min-height:100vh;background:#F8FAFC url(/assets/img/logo.png) center 38% / 110px no-repeat;position:relative}
 #root:empty::after{content:"Sahyog Setu";position:absolute;left:0;right:0;top:calc(38% + 80px);text-align:center;font:700 20px/1.2 system-ui,sans-serif;color:#33422F;letter-spacing:.08em}
 html,body{background:#F8FAFC}
+</style>
+<style id="ss-gpu-light">
+/* 2026-12-12 (CEO video: Android Chrome page goes blank white while scrolling): keep the page cheap to paint */
+.owl-next,.owl-prev{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media (hover:none){*{will-change:auto!important}}
 </style>
 </head>
 
@@ -1102,8 +1108,8 @@ html,body{background:#F8FAFC}
         .about_top_boxed {
             box-shadow: 0 2px 8px rgba(20, 30, 20, .06), 0 14px 34px rgba(20, 30, 20, .10);
             transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s cubic-bezier(.22, 1, .36, 1);
-            transform-style: preserve-3d;
-            will-change: transform, box-shadow;
+            /* 2026-12-12: no will-change / preserve-3d -- on Android Chrome 8 permanent GPU layers made cards and
+               then the whole page stop painting (blank white) */
             /* Cards with an injected count badge, or a 2-line title
                ("Entrepreneurship Developement"), are taller than a plain
                single-line card (Check Eligibility) -- a strict height
@@ -1115,6 +1121,7 @@ html,body{background:#F8FAFC}
             flex-direction: column;
             justify-content: center;
         }
+        @media (hover:none) { .about_top_boxed:hover, .about_top_boxed:hover .about_top_boxed_icon img { transform: none !important; } }
         .about_top_boxed:hover {
             transform: translateY(-10px) scale(1.025);
             box-shadow: 0 10px 18px rgba(20, 30, 20, .10), 0 26px 46px rgba(20, 30, 20, .18);
@@ -2064,7 +2071,7 @@ html,body{background:#F8FAFC}
         }
         #ssq-search-backdrop {
             position: fixed; inset: 0; z-index: 999400; background: rgba(20,48,31,.32);
-            backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); display: none;
+             display: none;
         }
         #ssq-search-backdrop.ssq-search-open { display: block; }
         @media (max-width: 480px) {
@@ -2726,6 +2733,52 @@ html body #root h1,html body #root h2{font-family:'Mukta','Noto Sans Devanagari'
   }
   window.addEventListener('pagehide', closeAll);
   window.addEventListener('pageshow', function(e){ closeAll(); if(e.persisted){ document.body && (document.body.style.opacity=''); } });
+})();
+</script>
+<script id="ss-voice-type">
+/* 2026-12-12 (CEO: "jyada text jaha waha bolkar likhne wala"): a mic button on every search box and big text box.
+   Uses the phone's / browser's own speech typing (Chrome, Edge, Safari); the button is hidden where it is not
+   supported. Hindi pages listen in Hindi, others in English (Indian accent). Nothing is saved by Sahyog Setu. */
+(function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  var hi = (document.documentElement.lang || '').indexOf('hi') === 0 || /[?&]lang=hi\b/.test(location.search);
+  var tip = hi ? 'बोलकर लिखें' : 'Speak to type', live = hi ? 'सुन रहे हैं… बोलिए' : 'Listening… speak now';
+  var css = document.createElement('style');
+  css.textContent = '.ss-mic-wrap{position:relative;display:block}.ss-mic-wrap>input,.ss-mic-wrap>textarea{padding-right:48px!important}' +
+    '.ss-mic{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:0;background:#14301F;color:#FFD700;display:grid;place-items:center;cursor:pointer;z-index:3;padding:0}.ss-mic svg{stroke:currentColor!important;color:inherit!important;fill:none!important;width:20px;height:20px}' +
+    '.ss-mic-wrap>textarea+.ss-mic{top:8px;transform:none}.ss-mic.on{background:#B3261E;color:#fff;animation:ssmic 1s infinite}' +
+    '@keyframes ssmic{50%{box-shadow:0 0 0 8px rgba(179,38,30,.18)}}@media (prefers-reduced-motion:reduce){.ss-mic.on{animation:none}}';
+  document.head.appendChild(css);
+  var ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg>';
+  function add(el){
+    if (el.dataset.ssMic || el.disabled || el.readOnly || el.type === 'password' || el.type === 'hidden') return;
+    el.dataset.ssMic = '1';
+    var w = document.createElement('span'); w.className = 'ss-mic-wrap';
+    var cs = getComputedStyle(el); if (cs.display.indexOf('inline') === 0 && el.tagName !== 'TEXTAREA') w.style.display = 'inline-block';
+    w.style.width = el.style.width || ''; w.style.flex = cs.flex;
+    el.parentNode.insertBefore(w, el); w.appendChild(el);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'ss-mic'; b.title = tip; b.setAttribute('aria-label', tip); b.innerHTML = ICON;
+    w.appendChild(b);
+    var rec = null, base = '';
+    b.addEventListener('click', function(){
+      if (rec) { rec.stop(); return; }
+      rec = new SR(); rec.lang = hi ? 'hi-IN' : 'en-IN'; rec.interimResults = true; rec.continuous = el.tagName === 'TEXTAREA';
+      base = el.value ? el.value.replace(/\s+$/, '') + ' ' : '';
+      var ph = el.placeholder; el.placeholder = live; b.classList.add('on');
+      rec.onresult = function(e){ var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+        el.value = base + t; el.dispatchEvent(new Event('input', {bubbles: true})); };
+      rec.onend = rec.onerror = function(){ b.classList.remove('on'); el.placeholder = ph; rec = null;
+        el.dispatchEvent(new Event('change', {bubbles: true})); };
+      try { rec.start(); } catch (e) { rec = null; b.classList.remove('on'); }
+    });
+  }
+  var SEL = 'textarea, #ssq-chatbot-input, #ssq-search-input, input[type=search], #ykSearch, input[name=q], input#ssStateQ, input[placeholder*="Search" i], input[placeholder*="खोज"]';
+  function scan(){ document.querySelectorAll(SEL).forEach(add); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scan); else scan();
+  // no page-wide watcher (too heavy on phones): look again shortly after a tap, which is when new boxes appear
+  document.addEventListener('click', function(){ clearTimeout(window.__ssMicT); window.__ssMicT = setTimeout(scan, 400); }, true);
+  setTimeout(scan, 2500);
 })();
 </script>
 </body>
