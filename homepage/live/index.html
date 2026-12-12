@@ -572,6 +572,31 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),func
   window.addEventListener('load', function(){ setTimeout(set, 0); });
 })();
 </script>
+<script id="ss-seo-fix">
+/* 2026-12-12 SEO: (1) an address the homepage app does not know shows the empty shell with HTTP 200 (nginx fallback,
+   not changed). Tell search engines not to index it. (2) the homepage's only h1 was "About us": that becomes h2 and the
+   page gets a real h1 (shown only to screen readers and search engines, the banner image already shows the name). */
+(function(){
+  var R=["/","/home","/eligibility","/eligibility/schemes","/entrepreneurship-developement","/entrepreneurship-developement/[^/]+","/entrepreneurship-developement/[^/]+/[^/]+",
+    "/helplines","/important-documents","/important-document/[^/]+","/important-portals","/important-portal/[^/]+","/page/[^/]+","/quiz/[^/]+/[^/]+","/quiz/[^/]+/[^/]+/result",
+    "/quizzes","/scheme-announcements","/scheme/[^/]+","/schemes-and-services/[^/]+","/schemes/central/[^/]+","/schemes/map","/schemes/map/state/[^/]+/[^/]+"];
+  var p=location.pathname.replace(/\/+$/,"")||"/";
+  var known=R.some(function(r){return new RegExp("^"+r+"$").test(p)});
+  if(!known){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m);}
+  if(p!=="/"&&p!=="/home")return;
+  var done=false;
+  function fix(){
+    if(done)return;
+    var hs=document.querySelectorAll("#root h1");if(!hs.length)return;
+    hs.forEach(function(h){var n=document.createElement("h2");n.innerHTML=h.innerHTML;n.className=h.className;n.style.cssText=h.style.cssText;h.parentNode.replaceChild(n,h);});
+    var h=document.createElement("h1");h.textContent="Sahyog Setu: Government Schemes, Eligibility Check and Helplines";
+    h.style.cssText="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+    var r=document.getElementById("root");r.insertBefore(h,r.firstChild);done=true;
+  }
+  new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(fix,4000);
+})();
+</script>
 </head>
 
 <body oncopy="return!1" oncut="return!1"><noscript>You need to enable JavaScript to run this app.</noscript>
