@@ -1,0 +1,67 @@
+{% comment %}2026-12-12 (CEO: "pura sahyog setu ek look, ek design, ek size"). The ONE place for the shared look: homepage colours,
+   one content width, one heading size, one card, one button, one input. Loaded after every page's own CSS.
+   Homepage copy: homepage/snippets/ss-look.css (index.html). Certificates and the quiz banner (.sqb) are left as they are.{% endcomment %}
+<style id="ss-look">
+:root{--ss-wide:min(94vw,1400px);--ss-ink2:#1C2B21;--ss-soft2:#4B5A51;--ss-line2:#D5DED7;--ss-link:#14663B;--ss-r:18px;
+  --p1:#FDF0DD;--p2:#D2F4F4;--p3:#E0EAFD;--p4:#CAE4F7;}
+html body{background:#fff;color:var(--ss-ink2);}
+/* one width */
+html body :is(.yk-wrap,.yk-head,.ud-wrap,.ud-crumbs,.sqz-topbar,.sqz-grid,.sqz-progs,.tp-wrap,.tp-crumbs,.ms-wrap,.pg-wrap,.wrap,.td-wrap,.gs-wrap){max-width:var(--ss-wide) !important;width:100%;margin-left:auto !important;margin-right:auto !important;padding-left:0 !important;padding-right:0 !important;}
+/* these sit inside a page that already has side space */
+html body :is(.yk-page,.ud,.tp,.ms-page)>:is(.yk-wrap,.yk-head,.ud-wrap,.ud-crumbs,.tp-wrap,.tp-crumbs){width:94vw;}
+/* one font, one heading size */
+html body :is(.yk-page,.ud,.sq-page,.dq,.ch,#sqzWrap,.tp,.ms-page,.sq-wrap){font-family:'Mukta','Noto Sans Devanagari',system-ui,Arial,sans-serif;}
+html body :is(.yk-hero h1,.ud-hero h1,.tp-hero h1,.ms-hero h1,.dq h1,.ch h1,.sqb h1,.sq-title,.sq-land-title,.sq-rtitle,.hero h1,.td-title,.tl-title,.sq-auth-title,.pg h1){font-size:32px !important;line-height:1.25 !important;font-weight:700 !important;letter-spacing:0 !important;}
+html body :is(.yk-hero p,.ud-hero p,.tp-hero p,.ms-hero p){font-size:17px !important;line-height:1.6 !important;}
+/* one card: the homepage's four soft colours in turn */
+html body :is(.yk-card,.ud-panel,.ud-tile,.hs a,.sqz-card,.sq-panel,.tp-card,.ms-card){border-radius:var(--ss-r) !important;box-shadow:0 4px 14px rgba(20,48,31,.10) !important;border-color:var(--ss-line2) !important;}
+/* one label, button and input */
+html body :is(.yk-eyebrow,.ud-eyebrow,.tp-eyebrow,.ms-eyebrow){background:#33422F !important;color:#fff !important;border-radius:6px !important;font-size:13px !important;font-weight:600 !important;letter-spacing:0 !important;text-transform:none !important;padding:5px 12px !important;}
+html body :is(.yk-eyebrow) svg{display:none;}
+html body :is(.sqz-go,.sqb-btn,.sq-btn,.dq-btn,.ud-btn,.cta,.yk-apply){border-radius:10px !important;font-weight:700 !important;box-shadow:none !important;}
+html body :is(.sq-input,.yk-select,.yk-search input,.ss-input){border-radius:10px !important;}
+/* quiz list: boxes that keep their own inner space */
+html body :is(.sqz-lang,.sqb){max-width:var(--ss-wide) !important;width:100%;margin-left:auto !important;margin-right:auto !important;}
+html body #sqzWrap{padding-left:3vw;padding-right:3vw;}
+.sqb .sqb-daily{color:#fff !important;border-color:#FFD700 !important;}
+/* one text colour for links and numbers inside cards, whatever colour a record or programme carries */
+html body .yk-card{--card-accent:#14663B !important;}
+html body :is(.sqz-prog-line,.sq-eyebrow){color:color-mix(in srgb,var(--accent,var(--prog,#14663B)) 30%,#14301F) !important;}
+html body .sq-eyebrow{letter-spacing:0 !important;text-transform:none !important;font-size:14px !important;}
+html body .sq-more>summary{color:#14663B;}
+html body .sq-page a.sq-btn.sq-btn--group{background:#14663B !important;color:#fff !important;}
+html body :is(.jc-wrap,.dq-wrap){max-width:min(100%,1000px) !important;}
+html body .sq-ndot:not(.sq-c):not(.sq-w){background:#B58900 !important;}
+html body .sq-opt:is(.sq-correct,.sq-wrong)>:first-child{background:#fff !important;color:#14301F !important;opacity:1 !important;}
+/* Schemes for me: same plain heading as the other pages */
+html body .ms-hero{background:transparent !important;border-radius:0 !important;box-shadow:none !important;}
+html body .ms-hero h1{color:var(--ss-ink2) !important;}html body .ms-hero p{color:var(--ss-soft2) !important;}
+html body .dq :is(button,input){font-family:inherit;}
+/* white text on the dark green banners */
+html body .hero,html body .hero :is(h1,p){color:#fff !important;}
+/* homepage's four soft card colours, in turn */
+html body :is(.yk-grid>.yk-card,.sqz-grid>.sqz-card,.hs li>a){background:var(--p1) !important;}
+html body :is(.yk-grid>.yk-card:nth-child(4n+2),.sqz-grid>.sqz-card:nth-child(4n+2),.hs li:nth-child(4n+2)>a){background:var(--p2) !important;}
+html body :is(.yk-grid>.yk-card:nth-child(4n+3),.sqz-grid>.sqz-card:nth-child(4n+3),.hs li:nth-child(4n+3)>a){background:var(--p3) !important;}
+html body :is(.yk-grid>.yk-card:nth-child(4n+4),.sqz-grid>.sqz-card:nth-child(4n+4),.hs li:nth-child(4n+4)>a){background:var(--p4) !important;}
+html body :is(.yk-card,.sqz-card) :is(p,.sqz-desc,.yk-card-foot,.yk-verified){color:#3D4B43 !important;}
+html body .yk-card-foot{border-top-color:rgba(20,48,31,.18) !important;}
+html body :is(.yk-tag,.yk-badge,.sqz-chip){background:rgba(255,255,255,.75) !important;color:#14301F !important;}
+html body .yk-card-texture{background:rgba(255,255,255,.55) !important;border-top:0 !important;aspect-ratio:auto !important;padding:26px 14px !important;}
+html body .yk-card-texture::before{display:none;}
+html body .yk-card-texture-name{text-transform:none !important;text-shadow:none !important;color:#14301F !important;}
+html body .sqz-media{background:transparent !important;}
+html body .hs a .go{background:rgba(255,255,255,.55) !important;color:#14663B !important;}
+html body .hs a p{color:#3D4B43;}
+/* Udyam Yatra: one header green for every panel, flat page background */
+html body .ud{background:#fff !important;}
+html body .ud :is(.ud-panel,.ud-link,.hs li>a){--c:#33422F !important;}
+html body .ud-hero{background:#F8FAFC !important;box-shadow:none !important;border-radius:var(--ss-r) !important;}
+html body .ud-hero::after{display:none;}
+/* quiz pages: same width as the rest on a laptop; login and sign-up forms stay narrow */
+@media (min-width:1024px){html body :is(.sq-stage,.sq-head):not(:has(.sq-auth-body)){max-width:var(--ss-wide) !important;}html body .sq-page:has(.sq-auth-body) .sq-head{max-width:460px !important;}}
+@media (max-width:640px){
+  html body :is(.yk-hero h1,.ud-hero h1,.tp-hero h1,.ms-hero h1,.dq h1,.ch h1,.sqb h1,.sq-title,.sq-land-title,.sq-rtitle,.hero h1,.td-title,.tl-title,.sq-auth-title,.pg h1){font-size:25px !important;}
+  html body :is(.yk-hero p,.ud-hero p,.tp-hero p,.ms-hero p){font-size:16px !important;}
+}
+</style>

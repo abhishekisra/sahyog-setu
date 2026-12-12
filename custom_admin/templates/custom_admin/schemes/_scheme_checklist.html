@@ -12,29 +12,29 @@ The star in the popup header saves the scheme for logged-in users via
 /my-schemes/save/<id>/ (see schemes/my_schemes_views.py).
 {% endcomment %}
 <style>
-  .ck-sum{border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14.5px;line-height:1.45;background:var(--sunken,#EEF1E5);color:var(--text,#26251F);}
+  .ck-sum{border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:14.5px;line-height:1.45;background:var(--sunken,#F4F7F4);color:var(--text,#1C2B21);}
   .ck-sum b{font-weight:800;}
   .ck-sum.ok{background:rgba(47,122,77,.12);color:#1f5a37;}
-  .ck-sum.no{background:rgba(184,83,47,.1);color:#7a3418;}
-  .ck-hint{display:block;font-size:13px;color:var(--text-muted,#6B6A5E);margin-top:2px;}
+  .ck-sum.no{background:rgba(20,102,59,.1);color:#0F4F2E;}
+  .ck-hint{display:block;font-size:13px;color:var(--text-muted,#4B5A51);margin-top:2px;}
   .ck-bar{height:8px;border-radius:999px;background:rgba(0,0,0,.08);overflow:hidden;margin-top:8px;}
-  .ck-bar i{display:block;height:100%;background:var(--good,#2F7A4D);width:0;transition:width .25s;}
+  .ck-bar i{display:block;height:100%;background:var(--good,#14663B);width:0;transition:width .25s;}
   .ck-list{list-style:none;padding:0 !important;margin:0;}
-  .ck-list > li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:9px 0;border-top:1px solid var(--border,#E3DCC7);margin:0 !important;}
+  .ck-list > li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:9px 0;border-top:1px solid var(--border,#D5DED7);margin:0 !important;}
   .ck-list > li:first-child{border-top:0;padding-top:2px;}
   .ck-list .ck-t{flex:1;min-width:0;overflow-wrap:anywhere;}
   .ck-yn{display:flex;gap:6px;flex-shrink:0;}
-  .ck-yn button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--border,#E3DCC7);background:#fff;color:var(--text,#26251F);border-radius:999px;padding:4px 12px;cursor:pointer;min-height:32px;}
-  .ck-yn button[aria-pressed="true"].y{background:#2F7A4D;border-color:#2F7A4D;color:#fff;}
-  .ck-yn button[aria-pressed="true"].n{background:#B8532F;border-color:#B8532F;color:#fff;}
+  .ck-yn button{font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--border,#D5DED7);background:#fff;color:var(--text,#1C2B21);border-radius:999px;padding:4px 12px;cursor:pointer;min-height:32px;}
+  .ck-yn button[aria-pressed="true"].y{background:#14663B;border-color:#14663B;color:#fff;}
+  .ck-yn button[aria-pressed="true"].n{background:#14663B;border-color:#14663B;color:#fff;}
   .ck-yn button:focus-visible,.ck-doc input:focus-visible,.ck-reset:focus-visible,.ck-star:focus-visible{outline:3px solid #FFD700;outline-offset:2px;}
   .ck-doc{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1;min-width:0;}
-  .ck-doc input{width:20px;height:20px;margin-top:3px;flex-shrink:0;accent-color:#2F7A4D;cursor:pointer;}
-  .ck-doc input:checked + .ck-t{text-decoration:line-through;text-decoration-color:rgba(47,122,77,.6);color:var(--text-muted,#6B6A5E);}
-  .ck-reset{background:none;border:0;padding:0;margin-top:10px;font:inherit;font-size:13.5px;font-weight:700;color:var(--terracotta,#B8532F);cursor:pointer;text-decoration:underline;}
+  .ck-doc input{width:20px;height:20px;margin-top:3px;flex-shrink:0;accent-color:#14663B;cursor:pointer;}
+  .ck-doc input:checked + .ck-t{text-decoration:line-through;text-decoration-color:rgba(47,122,77,.6);color:var(--text-muted,#4B5A51);}
+  .ck-reset{background:none;border:0;padding:0;margin-top:10px;font:inherit;font-size:13.5px;font-weight:700;color:var(--terracotta,#14663B);cursor:pointer;text-decoration:underline;}
   .ck-star{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
   .ck-star svg{width:16px;height:16px;}
-  .ck-star[aria-pressed="true"]{background:#FFD700;border-color:#FFD700;color:#182019;}
+  .ck-star[aria-pressed="true"]{background:#FFD700;border-color:#FFD700;color:#1C2B21;}
   .ck-star[aria-pressed="true"] svg{fill:currentColor;}
   .ck-hero-actions{display:flex;gap:8px;align-items:center;flex-shrink:0;}
   @media (max-width:480px){ .ck-list > li{flex-direction:column;} .ck-yn{align-self:flex-end;} .ck-star span{display:none;} }

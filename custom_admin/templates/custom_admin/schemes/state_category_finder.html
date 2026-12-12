@@ -23,17 +23,17 @@
   #ssq-chatbot-root{ display:none !important; }
 
   .yk-page{
-    --brand-deep:#28352A;
-    --brand-deeper:#182019;
+    --brand-deep:#33422F;
+    --brand-deeper:#1C2B21;
     --gold:#FFD700;
-    --gold-ink:#8A6C09;
-    --paper:#FAF6EC;
+    --gold-ink:#14663B;
+    --paper:#FFFFFF;
     --card:#FFFFFF;
-    --sunken:#EEF1E5;
-    --terracotta:#B8532F;
-    --text:#26251F;
-    --text-muted:#6B6A5E;
-    --border:#E3DCC7;
+    --sunken:#F4F7F4;
+    --terracotta:#14663B;
+    --text:#1C2B21;
+    --text-muted:#4B5A51;
+    --border:#D5DED7;
     background:var(--paper); color:var(--text);
     font-family:'Mukta',-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     font-size:16px;
@@ -76,13 +76,13 @@
   .yk-thumb{width:100%;aspect-ratio:1/1;border-radius:9px;margin-bottom:12px;position:relative;overflow:hidden;
     background:linear-gradient(180deg,#1b2a1f,#2f4a37);display:flex;flex-direction:column;align-items:center;justify-content:center;
     text-align:center;padding:14% 10%;gap:6px;container-type:inline-size;}
-  .yk-thumb::before{content:'';position:absolute;inset:4%;border:2px solid #ffcd28;border-radius:2px;pointer-events:none;}
-  .yk-thumb-ic{color:#ffcd28;width:46cqw;height:46cqw;margin-bottom:4cqw;border-radius:50%;padding:6cqw;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  .yk-thumb::before{content:'';position:absolute;inset:4%;border:2px solid #FFD700;border-radius:2px;pointer-events:none;}
+  .yk-thumb-ic{color:#FFD700;width:46cqw;height:46cqw;margin-bottom:4cqw;border-radius:50%;padding:6cqw;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(circle at 35% 30%,rgba(255,205,40,.22),rgba(255,205,40,.06) 70%);border:.9cqw solid rgba(255,205,40,.85);box-shadow:0 0 0 1.6cqw rgba(255,205,40,.12);}
   .yk-thumb-ic svg{width:100%;height:100%;overflow:visible;}
-  .yk-thumb-ic path{fill:rgba(255,205,40,.32);stroke:#ffcd28;stroke-linejoin:round;}
-  .yk-thumb-name{color:#ffcd28;font-weight:800;font-size:8.5cqw;line-height:1.2;}
-  .yk-thumb-line{width:46%;height:2px;background:#ffcd28;margin:2cqw 0;}
+  .yk-thumb-ic path{fill:rgba(255,205,40,.32);stroke:#FFD700;stroke-linejoin:round;}
+  .yk-thumb-name{color:#FFD700;font-weight:800;font-size:8.5cqw;line-height:1.2;}
+  .yk-thumb-line{width:46%;height:2px;background:#FFD700;margin:2cqw 0;}
   .yk-thumb-foot{position:absolute;bottom:7%;left:0;right:0;color:#c8d2c3;font-size:3.6cqw;}
   .yk-card h4{font-size:16px;font-weight:700;line-height:1.32;margin:0 0 14px;overflow-wrap:break-word;}
   .yk-card-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:12px;margin-top:auto;}
@@ -123,19 +123,19 @@
     <!-- 2026-11-26 (user: "suggest how to improve, easy to use" -> "sab sahi karo"): search a scheme by its name -->
     <form action="/scheme-viewer/" method="get" style="display:flex;gap:8px;margin:0 0 18px" role="search">
       <input name="q" type="search" required minlength="2" autocomplete="off" placeholder="🔍 Search a scheme by name — e.g. pension, ration, Ayushman" aria-label="Search a scheme by name"
-        style="flex:1;min-width:0;box-sizing:border-box;padding:13px 16px;font-size:16px;border:2px solid #d8cdb8;border-radius:12px;background:#fff">
+        style="flex:1;min-width:0;box-sizing:border-box;padding:13px 16px;font-size:16px;border:2px solid #D5DED7;border-radius:12px;background:#fff">
       {% if lang != 'en' %}<input type="hidden" name="lang" value="{{ lang }}">{% endif %}
-      <button type="submit" style="padding:0 18px;border:0;border-radius:12px;background:#28352A;color:#fff;font-weight:700;font-size:15px">Search</button>
+      <button type="submit" style="padding:0 18px;border:0;border-radius:12px;background:#33422F;color:#fff;font-weight:700;font-size:15px">Search</button>
     </form>
     <div class="yk-results-head">
       <h3>Choose a state</h3>
     </div>
     <!-- 2026-11-26 (user: "suggest how to improve, easy to use" -> "sab sahi karo"): search + compact list -->
     <input id="ssStateQ" type="search" autocomplete="off" placeholder="🔍 Type your state — e.g. Uttar Pradesh, Delhi, Bihar" aria-label="Search your state"
-      style="width:100%;box-sizing:border-box;padding:13px 16px;font-size:16px;border:2px solid #d8cdb8;border-radius:12px;margin:0 0 14px;background:#fff">
+      style="width:100%;box-sizing:border-box;padding:13px 16px;font-size:16px;border:2px solid #D5DED7;border-radius:12px;margin:0 0 14px;background:#fff">
     <div class="yk-grid" id="ssStateGrid">
       {% for s in states %}
-      {% cycle '#B8532F' '#2F6B45' '#8A6C09' '#2F7A4D' '#4E6E7A' '#7A4F9E' as card_accent silent %}
+      {% cycle '#14663B' '#2F6B45' '#14663B' '#14663B' '#14663B' '#14663B' as card_accent silent %}
       <a class="yk-card" data-name="{{ s.display_state|lower }} {{ s.state|lower }}" data-n="{{ s.scheme_count }}" href="/scheme-viewer/?state={{ s.id }}{% if lang != 'en' %}&lang={{ lang }}{% endif %}" style="--card-accent:{{ card_accent }};">
         <span class="yk-thumb" aria-hidden="true">
           {% if s.shape %}<span class="yk-thumb-ic"><svg viewBox="{{ s.shape.vb }}"><path d="{{ s.shape.d }}" stroke-width="{{ s.shape.sw }}"/></svg></span>{% endif %}

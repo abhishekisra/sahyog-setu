@@ -7,20 +7,20 @@
 <title>Results — {{ show.title|default:show.quiz.title }}</title>
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
-  :root{ --bg:#122019; --card:#213627; --ink:#f4efe1; --soft:#adc2b1; --faint:#8fa695;
-         --gold:#c9a227; --gold-hi:#ffd75e; --line:rgba(201,162,39,.22); --green:#4cc38a; }
+  :root{ --bg:#F4F7F4; --card:#FFFFFF; --ink:#1C2B21; --soft:#4B5A51; --faint:#4B5A51;
+         --gold: #FFD700; --gold-hi: #FFD700; --line:#D5DED7; --green:#2D7553; }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--card2,#213627);border-bottom:1px solid var(--line)}
-  header b{font-family:'Fraunces',serif;font-size:17px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;background:var(--card2,#FFFFFF);border-bottom:1px solid var(--line)}
+  header b{font-family:Mukta,serif;font-size:17px}
   header nav{display:flex;gap:8px}
-  header a,header button{font:inherit;font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);background:var(--card2,#213627);padding:7px 14px;border-radius:99px;cursor:pointer}
-  main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
-  h1{font-family:'Fraunces',serif;font-size:26px;margin:0 0 4px}
+  header a,header button{font:inherit;font-size:13px;color:var(--soft);text-decoration:none;border:1px solid var(--line);background:var(--card2,#FFFFFF);padding:7px 14px;border-radius:99px;cursor:pointer}
+  main{max-width:min(94vw,1400px);margin:0 auto;padding:24px 16px 60px}
+  h1{font-family:Mukta,serif;font-size:26px;margin:0 0 4px}
   .lead{color:var(--soft);margin:0 0 20px}
-  .win{background:#2b4634;border:1px solid var(--gold);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+  .win{background:#F4F7F4;border:1px solid var(--gold);border-radius:16px;padding:18px 20px;margin-bottom:18px}
   .win small{color:var(--soft)}
-  .win b{display:block;font-family:'Fraunces',serif;font-size:28px}
+  .win b{display:block;font-family:Mukta,serif;font-size:28px}
   table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
   th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:middle}
   th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);background:#fbfaf5}
@@ -30,13 +30,14 @@
   .note{color:var(--faint);font-size:13px;margin-top:14px}
   @media print{ header nav, .cert a{display:none} }
   /* 2026-12-04 (user): every quiz page the same dark green as Login / Create Account */
-  html,body{background:#122019 linear-gradient(135deg,#1f2f1f 0%,#1b2419 100%) fixed!important;color:var(--ink)}
-  input,select,textarea{background:#1a2c21!important;color:#f4efe1!important;border-color:rgba(201,162,39,.25)!important}
-  input::placeholder,textarea::placeholder{color:#7d9583}
-  select option{background:#1a2c21;color:#f4efe1}
-  a:not([class]){color:#ffd75e}
+  html,body{background: #FFFFFF!important;color:var(--ink)}
+  input,select,textarea{background:#F4F7F4!important;color:#1C2B21!important;border-color:#D5DED7!important}
+  input::placeholder,textarea::placeholder{color:#5F6E64}
+  select option{background:#F4F7F4;color:#1C2B21}
+  a:not([class]){color:#14663B}
   @media(max-width:600px){form.td-card{grid-template-columns:1fr!important}}
 </style>
+{% include 'custom_admin/_ss_look.html' %}
 </head>
 <body>
 <header>
@@ -49,7 +50,7 @@
   {% with top=rows.0 %}{% if top and top.score > 0 %}
   <div class="win"><small>Winner</small><b>{{ top.name }}</b><small>{{ top.score }} points</small></div>
   {% endif %}{% endwith %}
-  <table>
+  <div style="overflow-x:auto"><table>
     <thead><tr><th>Position</th><th>Group</th><th>From</th><th>Training</th><th class="num">Points</th><th class="num">Correct</th><th class="num">Bonus</th><th>Certificate</th></tr></thead>
     <tbody>
     {% for r in rows %}
@@ -65,7 +66,7 @@
       </tr>
     {% endfor %}
     </tbody>
-  </table>
+  </table></div>
   <p class="note">Each certificate is issued in the group's name and can be checked at sahyogsetu.in/certificate/verify/ with its number. The first download of a certificate takes a few seconds.</p>
 </main>
 {{ pic|json_script:"gs-pic" }}

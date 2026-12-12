@@ -7,36 +7,36 @@
 <title>{% if mode == 'quizposter' %}QR poster — {{ quiz.title }}{% elif mode == 'poster' %}QR poster — {{ s.code }}{% elif mode == 'cards' %}Answer cards A B C D{% elif mode == 'guide' %}Trainer guide{% else %}Trainer kit{% endif %} — Sahyog Setu</title>
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
-  :root{--ink:#17281f;--soft:#4b5a51;--faint:#7b867f;--line:#dfe3dc;--gold:#c9a227;--gold-hi:#ffd75e;--green:#1b4332}
+  :root{--ink:#17281f;--soft:#4b5a51;--faint:#5F6E64;--line:#dfe3dc;--gold:#FFD700;--gold-hi:#ffd75e;--green:#1b4332}
   *{box-sizing:border-box}
-  body{margin:0;background:#122019 linear-gradient(135deg,#1f2f1f 0%,#1b2419 100%) fixed;font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
+  body{margin:0;background:#fff;font-family:'Mukta',system-ui,sans-serif;color:var(--ink)}
   .bar{max-width:900px;margin:14px auto 0;padding:0 12px;display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;align-items:center}
   .bar a,.bar button{font:inherit;font-size:14px;font-weight:700;border-radius:99px;padding:9px 16px;border:1px solid var(--line);background:#fff;color:var(--soft);cursor:pointer;text-decoration:none}
   .bar .pr{background:#d9b23a;color:#10231a;border:0}
-  .sheet{max-width:900px;margin:12px auto 30px;background:#fff;border-radius:6px;padding:36px 44px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+  .sheet{max-width:900px;margin:12px auto 30px;background:#fff;border-radius:6px;padding:36px 44px;box-shadow:0 4px 14px rgba(20,48,31,.10)}
   /* poster */
   .poster{text-align:center}
-  .poster .k1{font-family:'Fraunces',serif;font-size:20px;color:var(--soft)}
-  .poster h1{font-family:'Fraunces',serif;font-size:36px;margin:6px 0 4px}
+  .poster .k1{font-family:'Mukta',serif;font-size:20px;color:var(--soft)}
+  .poster h1{font-family:'Mukta',serif;font-size:36px;margin:6px 0 4px}
   .poster .qr{width:330px;margin:16px auto;border:6px solid var(--green);border-radius:18px;padding:8px}
   .poster .qr img{width:100%;display:block}
-  .poster .code{font-family:'Fraunces',serif;font-size:54px;font-weight:700;letter-spacing:3px;color:var(--green)}
+  .poster .code{font-family:'Mukta',serif;font-size:54px;font-weight:700;letter-spacing:3px;color:var(--green)}
   .poster .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;text-align:left}
   .poster .steps div{border:2px solid var(--line);border-radius:14px;padding:12px;font-size:16px}
   .poster .steps b{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#10231a;align-items:center;justify-content:center;margin-bottom:6px;font-size:16px}
   .poster .hi{display:block;color:var(--soft);font-size:15px;margin-top:3px}
   /* cards */
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:0}
-  .card{height:128mm;display:flex;align-items:center;justify-content:center;border:1px dashed #aaa;font-family:'Fraunces',serif;font-size:300px;font-weight:700;color:#fff}
+  .card{height:128mm;display:flex;align-items:center;justify-content:center;border:1px dashed #aaa;font-family:'Mukta',serif;font-size:300px;font-weight:700;color:#fff}
   .ca{background:#1f6fb2}.cb{background:#c9a227}.cc{background:#1a8a4f}.cd{background:#b5179e}
   /* guide + home */
-  h1.g{font-family:'Fraunces',serif;font-size:26px;margin:0 0 4px}
-  h2{font-family:'Fraunces',serif;font-size:17px;margin:18px 0 6px}
+  h1.g{font-family:'Mukta',serif;font-size:26px;margin:0 0 4px}
+  h2{font-family:'Mukta',serif;font-size:17px;margin:18px 0 6px}
   ol,ul{margin:0;padding-left:22px;font-size:15px;line-height:1.65}
   .muted{color:var(--faint);font-size:13.5px}
   .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
   .tile{border:1px solid var(--line);border-radius:14px;padding:16px;text-decoration:none;color:var(--ink);display:block}
-  .tile b{font-family:'Fraunces',serif;font-size:17px;display:block;margin-bottom:4px}
+  .tile b{font-family:'Mukta',serif;font-size:17px;display:block;margin-bottom:4px}
   .tile span{font-size:13.5px;color:var(--soft)}
   @media(max-width:700px){.tiles,.poster .steps{grid-template-columns:1fr}.sheet{padding:20px}.card{font-size:180px;height:90mm}}
   @media print{body{background:#fff!important}.bar{display:none}.sheet{box-shadow:none;margin:0;max-width:none;padding:0;border-radius:0}@page{size:A4;margin:10mm}

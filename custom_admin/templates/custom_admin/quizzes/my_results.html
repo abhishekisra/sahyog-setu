@@ -77,19 +77,16 @@
 
 <style>
   .sq-page{
-    --bg:#122019; --bg2:#17281f; --card:#213627; --card-hi:#2b4634;
-    --ink:#f4efe1; --ink-soft:#adc2b1; --ink-faint:#7d9583;
-    --gold:#c9a227; --gold-hi:#ffd75e;
-    --green:#35d67f; --red:#ff5c5c;
-    --line:rgba(201,162,39,.18);
-    --shadow-sm:0 4px 14px rgba(0,0,0,.28);
-    --shadow-lg:0 30px 70px rgba(0,0,0,.5);
+    --bg:#F4F7F4; --bg2:#F4F7F4; --card:#FFFFFF; --card-hi:#F4F7F4;
+    --ink:#1C2B21; --ink-soft:#4B5A51; --ink-faint:#5F6E64;
+    --gold: #FFD700; --gold-hi: #FFD700;
+    --green:#1B6F42; --red:#B14040;
+    --line:#D5DED7;
+    --shadow-sm:0 4px 14px rgba(20,48,31,.10);
+    --shadow-lg:0 4px 14px rgba(20,48,31,.10);
     font-family:'Mukta',system-ui,sans-serif;
     color:var(--ink);
-    background:
-      radial-gradient(1200px 700px at 80% -10%, #1d3628 0%, transparent 60%),
-      radial-gradient(900px 600px at -10% 110%, #1a2e22 0%, transparent 55%),
-      var(--bg);
+    background: #FFFFFF;
     min-height:100dvh;
     padding:clamp(10px,2.5vw,34px);
   }
@@ -100,14 +97,14 @@
   .sq-brand{ display:flex; align-items:center; gap:10px; }
   .sq-seal{
     width:38px;height:38px;border-radius:50%;
-    background:conic-gradient(from 210deg,var(--gold-hi),var(--gold),#8a6d16,var(--gold-hi));
+    background: #FFD700;
     display:grid;place-items:center; color:#122019; font-weight:700; font-size:18px;
     box-shadow:0 8px 20px rgba(201,162,39,.35), inset 0 0 0 3px rgba(18,32,25,.25);
   }
-  .sq-brand b{ font-family:'Fraunces'; font-weight:600; letter-spacing:.3px; font-size:17px; color:var(--ink); }
-  .sq-brand span{ color:var(--gold-hi); }
+  .sq-brand b{ font-family:Mukta; font-weight:600; letter-spacing:.3px; font-size:17px; color:var(--ink); }
+  .sq-brand span{ color:#14663B; }
   .sq-back-link{ color:var(--ink-soft); font-weight:600; font-size:15px; text-decoration:none; }
-  .sq-back-link:hover{ color:var(--gold-hi); }
+  .sq-back-link:hover{ color:#14663B; }
 
   .sq-stage{ width:100%; max-width:760px; margin:20px auto 0; }
   /* 2026-12-11 (user: "laptop mein sabhi pages ki chaurai badhao"): laptop only */
@@ -115,21 +112,21 @@
   @media (min-width:1440px){ .sq-stage{ max-width:1200px; } }
   .sq-panel{
     position:relative; border-radius:26px;
-    background:linear-gradient(165deg,var(--card-hi),var(--card));
+    background: var(--card);
     border:1px solid var(--line);
-    box-shadow:var(--shadow-lg), inset 0 1px 0 rgba(255,255,255,.06);
+    box-shadow: 0 4px 14px rgba(20,48,31,.10);
     overflow:hidden;
   }
   .sq-gold-line{ height:4px; background:linear-gradient(90deg,transparent,var(--gold),var(--gold-hi),var(--gold),transparent); }
   .sq-body{ padding:34px 30px; }
 
-  .sq-eyebrow{ color:var(--gold-hi); font-weight:600; letter-spacing:2.5px; font-size:12px; text-transform:uppercase; margin-bottom:8px; }
-  .sq-title{ font-family:'Fraunces'; font-weight:600; font-size:clamp(24px,6vw,30px); margin:0 0 8px; }
+  .sq-eyebrow{ color:#14663B; font-weight:600; letter-spacing:2.5px; font-size:12px; text-transform:uppercase; margin-bottom:8px; }
+  .sq-title{ font-family:Mukta; font-weight:600; font-size:clamp(24px,6vw,30px); margin:0 0 8px; }
   .sq-sub{ color:var(--ink-soft); font-size:15px; margin:0 0 26px; }
 
   .sq-stats{ display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap; }
-  .sq-stat{ flex:1; min-width:110px; background:rgba(0,0,0,.2); border:1px solid var(--line); border-radius:14px; padding:14px 16px; text-align:center; }
-  .sq-stat-n{ font-family:'Fraunces'; font-weight:600; font-size:25px; color:var(--gold-hi); }
+  .sq-stat{ flex:1; min-width:110px; background:#F4F7F4; border:1px solid var(--line); border-radius:14px; padding:14px 16px; text-align:center; }
+  .sq-stat-n{ font-family:Mukta; font-weight:600; font-size:25px; color:#14663B; }
   .sq-stat-l{ font-size:12px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.03em; margin-top:2px; }
 
   .sq-table-wrap{ overflow-x:auto; }
@@ -143,7 +140,7 @@
   .sq-pill-pass{ background:rgba(53,214,127,.14); color:var(--green); }
   .sq-pill-fail{ background:rgba(255,92,92,.14); color:var(--red); }
 
-  .sq-link{ color:var(--gold-hi); font-weight:600; text-decoration:none; }
+  .sq-link{ color:#14663B; font-weight:600; text-decoration:none; }
   .sq-link:hover{ text-decoration:underline; }
 
   .sq-page :focus-visible{ outline:3px solid var(--gold-hi); outline-offset:2px; }

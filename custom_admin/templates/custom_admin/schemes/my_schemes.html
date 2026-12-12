@@ -14,16 +14,16 @@ Views: schemes/my_schemes_views.py. Same palette/font as scheme_finder.html.
 {% block body %}
 <style>
   .ms-page{
-    --brand-deep:#28352A; --brand-deeper:#182019; --gold:#FFD700; --gold-ink:#8A6C09;
-    --paper:#FAF6EC; --card:#FFFFFF; --sunken:#EEF1E5; --terracotta:#B8532F;
-    --text:#26251F; --text-muted:#6B6A5E; --border:#E3DCC7; --good:#2F7A4D;
+    --brand-deep:#33422F; --brand-deeper:#1C2B21; --gold:#FFD700; --gold-ink:#14663B;
+    --paper:#FFFFFF; --card:#FFFFFF; --sunken:#F4F7F4; --terracotta:#14663B;
+    --text:#1C2B21; --text-muted:#4B5A51; --border:#D5DED7; --good:#14663B;
     background:var(--paper); color:var(--text); font-size:16px; overflow-x:hidden;
     font-family:'Mukta',-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   }
   .ms-page *{box-sizing:border-box;}
   .ms-page h1,.ms-page h2,.ms-page h3{font-family:inherit;font-weight:800;margin:0;}
   .ms-wrap{max-width:1080px;margin:0 auto;padding:0 20px 90px;}
-  .ms-hero{background:var(--brand-deep);color:#EDEAE0;border-radius:0 0 22px 22px;padding:34px 28px 28px;margin:0 -20px 22px;}
+  .ms-hero{background:var(--brand-deep);color:#E3EAE5;border-radius:0 0 22px 22px;padding:34px 28px 28px;margin:0 -20px 22px;}
   .ms-eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);}
   .ms-hero h1{font-size:clamp(26px,4.4vw,40px);line-height:1.15;margin:8px 0 8px;color:#fff;text-wrap:balance;}
   .ms-hero p{margin:0;color:#C4D0BE;max-width:62ch;line-height:1.55;}
@@ -38,8 +38,8 @@ Views: schemes/my_schemes_views.py. Same palette/font as scheme_finder.html.
   .ms-facts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;}
   .ms-fact{background:var(--sunken);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;}
   .ms-fact b{font-weight:800;color:var(--brand-deep);}
-  .ms-warn{background:rgba(184,83,47,.08);border:1px solid rgba(184,83,47,.3);color:#7a3418;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:10px;}
-  .ms-warn a{color:#7a3418;font-weight:700;}
+  .ms-warn{background:rgba(20,102,59,.08);border:1px solid rgba(20,102,59,.3);color:#0F4F2E;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:10px;}
+  .ms-warn a{color:#0F4F2E;font-weight:700;}
 
   details.ms-more{margin-top:12px;border-top:1px dashed var(--border);padding-top:10px;}
   details.ms-more summary{cursor:pointer;font-weight:700;color:var(--terracotta);list-style:none;display:flex;align-items:center;gap:6px;}
@@ -79,7 +79,7 @@ Views: schemes/my_schemes_views.py. Same palette/font as scheme_finder.html.
   .ms-why span{font-size:12.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:rgba(47,122,77,.1);color:#1f5a37;border:1px solid rgba(47,122,77,.25);}
   .ms-item-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:auto;border-top:1px solid var(--border);padding-top:10px;}
   .ms-open{color:var(--terracotta);font-weight:800;text-decoration:none;font-size:15px;}
-  .ms-star{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;display:grid;place-items:center;color:#9a9583;}
+  .ms-star{flex-shrink:0;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:#fff;cursor:pointer;display:grid;place-items:center;color:#5F6E64;}
   .ms-star svg{width:20px;height:20px;}
   .ms-star[aria-pressed="true"]{background:#fff8d6;border-color:#e6c200;color:#c79a00;}
   .ms-star[aria-pressed="true"] svg{fill:currentColor;}
@@ -129,7 +129,7 @@ Views: schemes/my_schemes_views.py. Same palette/font as scheme_finder.html.
     {% endif %}
     {% endif %}
     <section class="ms-hero">
-      <div class="ms-eyebrow">★ {% ui "Picked for you" %}</div>
+      <div class="ms-eyebrow">{% ui "Picked for you" %}</div>
       <h1>{% ui "Schemes for me" %}</h1>
       {% if logged_out %}
       <p>{% ui "We use your age, state, occupation and family details to find the government schemes meant for you, and you can save them to look at later." %}</p>

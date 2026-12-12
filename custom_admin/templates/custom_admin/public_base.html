@@ -39,9 +39,9 @@
                literal hex, per the "one source of truth" requirement. */
             --ss-primary: var(--y-400);
             --ss-primary-dark: var(--y-600);
-            --ss-bg: var(--g-800);
+            --ss-bg: #FFFFFF;
             --ss-bg-accent: var(--g-700);
-            --ss-bg-gradient: linear-gradient(135deg, var(--g-800) 0%, var(--g-900) 100%);
+            --ss-bg-gradient: none;
             --ss-gold-gradient: linear-gradient(135deg, var(--y-400) 0%, var(--y-600) 100%);
             --ss-ink: var(--g-900);
             --ss-white: var(--white);
@@ -70,7 +70,7 @@
             background-image: var(--ss-bg-gradient);
             background-attachment: fixed;
             font-family: 'Inter', 'Poppins', system-ui, -apple-system, sans-serif;
-            color: var(--ss-white);
+            color: #1C2B21;
             margin: 0;
             padding: 0;
             -webkit-font-smoothing: antialiased;
@@ -950,6 +950,7 @@
             }
         })();
     </script>
+    {% include 'custom_admin/_ss_look.html' %}
 </body>
 
 </html>

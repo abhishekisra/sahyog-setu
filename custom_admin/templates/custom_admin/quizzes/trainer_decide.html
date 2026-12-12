@@ -7,9 +7,9 @@
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
   :root{
-    --bg:#122019; --card:#213627; --ink:#f4efe1; --ink-soft:#adc2b1;
-    --gold:#c9a227; --gold-hi:#ffd75e; --line:rgba(201,162,39,.22);
-    --red:#ff7b72;
+    --bg:#F4F7F4; --card:#FFFFFF; --ink:#1C2B21; --ink-soft:#4B5A51;
+    --gold: #FFD700; --gold-hi: #FFD700; --line:#D5DED7;
+    --red:#994A44;
   }
   *{box-sizing:border-box}
   body{
@@ -19,15 +19,15 @@
   }
   .tl-card{
     width:100%; max-width:380px; background:var(--card); border-radius:18px;
-    border:1px solid var(--line); box-shadow:0 20px 50px rgba(0,0,0,.3);
+    border:1px solid var(--line); box-shadow: 0 4px 14px rgba(20,48,31,.10);
     padding:32px 28px;
   }
   .tl-seal{
     width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
-    background:#d9b23a; color:#10231a; font-weight:800;
-    font-family:'Fraunces',serif; font-size:19px; margin:0 auto 14px;
+    background:#FFD700; color:#10231a; font-weight:800;
+    font-family:Mukta,serif; font-size:19px; margin:0 auto 14px;
   }
-  .tl-title{ font-family:'Fraunces',serif; font-weight:700; font-size:20px; text-align:center; margin:0 0 4px; }
+  .tl-title{ font-family:Mukta,serif; font-weight:700; font-size:20px; text-align:center; margin:0 0 4px; }
   .tl-sub{ text-align:center; color:var(--ink-soft); font-size:13.5px; margin:0 0 24px; }
   .tl-label{ font-size:12.5px; font-weight:600; color:var(--ink-soft); display:block; margin-bottom:6px; }
   .tl-field{ margin-bottom:16px; }
@@ -39,7 +39,7 @@
   .tl-btn{
     width:100%; padding:12px; border:none; border-radius:12px; cursor:pointer;
     font-family:'Mukta',sans-serif; font-weight:700; font-size:15px; color:#10231a;
-    background:#d9b23a;
+    background:#FFD700;
     border-bottom:3px solid #8a6d16; margin-top:4px;
   }
   .tl-btn:active{ transform:translateY(2px); border-bottom-width:1px; }
@@ -65,19 +65,20 @@
 
   /* 2026-12-04 flat buttons (user: "button se 3D look hatao"): no thick bottom edge, no raised shadow, no press/lift movement */
   .sq-btn,.tl-btn,.sqz-go,.sqz-go-done,.sqb-btn,.ssh-cta{border-bottom-width:0!important;box-shadow:none!important;transform:none!important}
-  .sq-btn:not(.sq-skip),.tl-btn,.sqz-go:not(.sqz-go-done){background:#d9b23a!important}
+  .sq-btn:not(.sq-skip),.tl-btn,.sqz-go:not(.sqz-go-done){background:#FFD700!important}
   .sq-btn.sq-skip{border-bottom-width:1px!important}
   .sq-opt{border-bottom-width:1px!important;box-shadow:none!important}
   .sq-btn:hover,.sq-btn:active,.tl-btn:hover,.tl-btn:active,.sqz-go:hover,.sqz-go:active,.sqb-btn:hover,.sqb-btn:active,.ssh-cta:hover,.ssh-cta:active,
   .sq-opt:hover,.sq-opt:active,.ssq-opt-btn:hover,.ssq-nav-btn:active,.ssq-mic-btn:hover{transform:none!important;box-shadow:none!important}
   /* 2026-12-04 (user): every quiz page the same dark green as Login / Create Account */
-  html,body{background:#122019 linear-gradient(135deg,#1f2f1f 0%,#1b2419 100%) fixed!important;color:var(--ink)}
-  input,select,textarea{background:#1a2c21!important;color:#f4efe1!important;border-color:rgba(201,162,39,.25)!important}
-  input::placeholder,textarea::placeholder{color:#7d9583}
-  select option{background:#1a2c21;color:#f4efe1}
-  a:not([class]){color:#ffd75e}
+  html,body{background: #FFFFFF!important;color:var(--ink)}
+  input,select,textarea{background:#F4F7F4!important;color:#1C2B21!important;border-color:#D5DED7!important}
+  input::placeholder,textarea::placeholder{color:#5F6E64}
+  select option{background:#F4F7F4;color:#1C2B21}
+  a:not([class]){color:#14663B}
   @media(max-width:600px){form.td-card{grid-template-columns:1fr!important}}
 </style>
+{% include 'custom_admin/_ss_look.html' %}
 </head>
 <body>
   <div class="tl-card">

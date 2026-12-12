@@ -3,13 +3,14 @@
 <title>Trainer signature — Sahyog Setu</title>
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-cc6c3172cc.css" rel="stylesheet">
 <style>
-  body{margin:0;background:#122019;font-family:'Mukta',system-ui,sans-serif;color:#f4efe1}
-  .box{max-width:560px;margin:40px auto;background:#213627;border:1px solid #33503b;border-radius:14px;padding:26px 28px}
-  h1{font-family:'Fraunces',serif;font-size:22px;margin:0 0 10px}
+  body{margin:0;background:#F4F7F4;font-family:'Mukta',system-ui,sans-serif;color:#1C2B21}
+  .box{max-width:560px;margin:40px auto;background:#FFFFFF;border:1px solid #33503b;border-radius:14px;padding:26px 28px}
+  h1{font-family:Mukta,serif;font-size:22px;margin:0 0 10px}
   .sig{background:#fff;border-radius:10px;padding:12px;text-align:center;margin:14px 0}.sig img{max-height:110px;max-width:100%}
   button{font:inherit;font-weight:700;border:0;border-radius:99px;padding:11px 22px;cursor:pointer}
-  .ok{background:#1a8a4f;color:#fff}.no{background:#b3261e;color:#fff}.m{color:#c9d3c8}
-</style></head><body><div class="box">
+  .ok{background:#1a8a4f;color:#fff}.no{background:#b3261e;color:#fff}.m{color:#4B5A51}
+</style>{% include 'custom_admin/_ss_look.html' %}
+</head><body><div class="box">
 <h1>Trainer signature</h1>
 {% if sig %}<p class="m"><b>{{ sig.user.name|default:sig.user.username }}</b>{% if sig.user.ngo_shg_name %} · {{ sig.user.ngo_shg_name }}{% endif %}</p>
 <div class="sig"><img src="{{ sig.image.url }}" alt="Signature"></div>{% endif %}
