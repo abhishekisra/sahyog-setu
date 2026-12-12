@@ -382,9 +382,9 @@ LI = {
     "impact": ("Sahyog Setu in numbers", "A free digital bridge between citizens and government schemes, run by Uplift Live Foundation.",
                "Partner with us to take it to more districts"),
     "partner": ("Partner with us", "CSR teams, foundations and donors: one ready platform to reach citizens with schemes, skills and safety.",
-                "Write to upliftlivefoundation@gmail.com"),
+                "Write to connect@upliftlivefoundation.org"),
     "ngo": ("NGOs: use Sahyog Setu free in your work", "Schemes, eligibility checks, quizzes with certificates and group quiz shows for your trainings.",
-            "Let's collaborate: upliftlivefoundation@gmail.com"),
+            "Let's collaborate: connect@upliftlivefoundation.org"),
     "founders": ("Grassroots entrepreneurs need a start", "Udyam Yatra: 8 free steps from business idea to project report, licences and loans.",
                  "Incubators and founders: work with us"),
 }

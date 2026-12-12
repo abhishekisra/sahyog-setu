@@ -104,7 +104,7 @@ def make(keys=None):
                 png = g.screenshot(path=os.path.join(OUT, f"linkedin-{key}{suffix}.png"))
                 box = lambda sel: g.evaluate("s=>{const e=document.querySelector(s);if(!e)return null;const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]}", sel)
                 lk = []
-                for sel, url in ((".cta em", "mailto:upliftlivefoundation@gmail.com"), (".dev", "https://sahyogsetu.in" + PAGE[key]),
+                for sel, url in ((".cta em", "mailto:connect@upliftlivefoundation.org"), (".dev", "https://sahyogsetu.in" + PAGE[key]),
                                  (".hero", "https://sahyogsetu.in" + PAGE[key]), (".ss", "https://sahyogsetu.in/"), (".ulf", ULF_SITE),
                                  (".st", "https://sahyogsetu.in/"), (".bd", "https://sahyogsetu.in" + PAGE[key])):
                     r = box(sel)
