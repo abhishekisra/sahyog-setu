@@ -914,8 +914,8 @@
             // removed. Only our own translations show; text not translated yet stays English. Any old Google
             // language choice is cleared so it can never switch a page again.
             window.ssqGtCookie(null);
-            if (!/-viewer\//.test(location.pathname)) return;
-            var lang = (new URLSearchParams(location.search).get('lang') || '').trim();
+            if (!/-viewer\/|^\/(entrepreneurship|my-schemes)\/|^\/accounts\/login\//.test(location.pathname)) return;
+            var lang = '{{ ssh_lang|default:"en" }}';   // 2026-12-12: also when the language comes from the ss_lang cookie
             if (lang === 'hi') {
                 // Labels Google gets wrong in Hindi (checked 2026-11-05 on all
                 // -viewer/ pages). Put our own wording in first and mark it
@@ -925,7 +925,13 @@
                     'uttar pradesh': 'उत्तर प्रदेश', 'haryana': 'हरियाणा', 'chhattisgarh': 'छत्तीसगढ़',
                     'differently abled': 'दिव्यांग', 'important documents': 'महत्वपूर्ण दस्तावेज़',
                     'category': 'श्रेणी', 'filters': 'फ़िल्टर', 'stay safe online portal': 'स्टे सेफ़ ऑनलाइन पोर्टल',
-                    'pm krishi dhan dhanya yojana': 'पीएम धन-धान्य कृषि योजना', 'more': 'और', 'call now': 'अभी कॉल करें'
+                    'pm krishi dhan dhanya yojana': 'पीएम धन-धान्य कृषि योजना', 'more': 'और', 'call now': 'अभी कॉल करें',
+                    // header and bottom menu (2026-12-12)
+                    'schemes': 'योजनाएँ', 'central govt scheme': 'केंद्र की योजनाएँ', 'state govt scheme': 'राज्य की योजनाएँ',
+                    'check eligibility': 'पात्रता जाँचें', 'resources': 'संसाधन', 'important portals': 'सरकारी पोर्टल',
+                    'entrepreneurship': 'उद्यमिता', 'quizzes': 'क्विज़', 'announcements': 'घोषणाएँ', 'helpline': 'हेल्पलाइन',
+                    'login': 'लॉगिन', 'log out': 'लॉग आउट', 'my quiz results': 'मेरे क्विज़ परिणाम', 'signed in as': 'आपका खाता',
+                    'text size': 'अक्षर का आकार', 'high contrast': 'गहरा रंग', 'skip to main content': 'मुख्य जानकारी पर जाएँ'
                 };
                 var fix = function (root) {
                     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, hits = [];

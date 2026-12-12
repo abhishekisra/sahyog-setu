@@ -1,4 +1,4 @@
-{% extends 'custom_admin/public_base.html' %}
+{% extends 'custom_admin/public_base.html' %}{% load ui %}
 {% load static %}
 
 {% block title %}News — Sahyog Setu{% endblock %}
@@ -83,21 +83,21 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% ui "Back to Home" %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        News
+        {% ui "News" %}
       </div>
-      <h1>Latest news and updates</h1>
-      <p>Announcements, milestones and updates from Sahyog Setu.</p>
+      <h1>{% ui "Latest news and updates" %}</h1>
+      <p>{% ui "Announcements, milestones and updates from Sahyog Setu." %}</p>
     </div>
 
     <div class="yk-results-head">
-      <h3>{{ news_items|length }} update{{ news_items|length|pluralize }}</h3>
+      <h3>{% if lang == 'hi' %}{{ news_items|length }} समाचार{% else %}{{ news_items|length }} update{{ news_items|length|pluralize }}{% endif %}</h3>
     </div>
     <div class="yk-grid">
       {% for n in news_items %}
@@ -105,12 +105,12 @@
         <h4>{{ n.display_news }}</h4>
         {% if n.is_url %}
         <div class="yk-card-foot">
-          <a class="yk-info-link" href="{{ n.link }}" target="_blank" rel="noopener noreferrer">Read More <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+          <a class="yk-info-link" href="{{ n.link }}" target="_blank" rel="noopener noreferrer">{% ui "Read More" %} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
         </div>
         {% endif %}
       </div>
       {% empty %}
-      <p style="color:var(--text-muted)">No news yet.</p>
+      <p style="color:var(--text-muted)">{% ui "No news yet." %}</p>
       {% endfor %}
     </div>
   </div>

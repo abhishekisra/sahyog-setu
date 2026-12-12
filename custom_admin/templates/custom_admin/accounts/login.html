@@ -1,5 +1,5 @@
 {% extends 'custom_admin/public_base.html' %}
-{% load static %}
+{% load static ui %}
 
 {% block title %}Login — Sahyog Setu{% endblock %}
 
@@ -8,11 +8,12 @@
 {% endblock %}
 
 {% block body %}
+{% with lang=ssh_lang|default:"en" %}
 <div class="sq-page" id="sqAuthPage">
   <header class="sq-head">
     <div class="sq-head-inner">
       <div class="sq-brand"><div class="sq-seal">स</div><b>Sahyog <span>Setu</span></b></div>
-      <a href="/" class="sq-back-link">Back to Home</a>
+      <a href="/" class="sq-back-link">{% ui "Back to Home" %}</a>
     </div>
   </header>
 
@@ -20,11 +21,11 @@
     <section class="sq-panel sq-auth-panel">
       <div class="sq-gold-line"></div>
       <div class="sq-auth-body">
-        <div class="sq-eyebrow">Welcome Back</div>
-        <h1 class="sq-auth-title">Login to Your Account</h1>
+        <div class="sq-eyebrow">{% ui "Welcome Back" %}</div>
+        <h1 class="sq-auth-title">{% ui "Login to Your Account" %}</h1>
 
         {% if why_download %}
-        <div class="sq-alert" style="background:#FFF6D6;border-color:#E0B400;color:#3A2E00"><b>Register to download.</b> Downloads on Sahyog Setu need a free account. New here? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a> (1 minute), or log in below.<br><span lang="hi">डाउनलोड के लिए पंजीकरण ज़रूरी है। मुफ़्त खाता बनाएँ या लॉग इन करें।</span></div>
+        <div class="sq-alert" style="background:#FFF6D6;border-color:#E0B400;color:#3A2E00"><b>Register to download.</b> Downloads on Sahyog Setu need a free account. New here? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% ui "Create an account" %}</a> (1 minute), or log in below.<br><span lang="hi">डाउनलोड के लिए पंजीकरण ज़रूरी है। मुफ़्त खाता बनाएँ या लॉग इन करें।</span></div>
         {% endif %}
         {% if error %}
         <div class="sq-alert">{{ error }}</div>
@@ -35,24 +36,25 @@
           <input type="hidden" name="next" value="{{ next }}">
 
           <div class="sq-field">
-            <label for="id_mobile">Mobile Number or Email</label>
-            <input type="text" name="mobile" id="id_mobile" class="sq-input" placeholder="10-digit mobile number or email" autocapitalize="off" autocorrect="off" required>
+            <label for="id_mobile">{% ui "Mobile Number or Email" %}</label>
+            <input type="text" name="mobile" id="id_mobile" class="sq-input" placeholder="{% ui "10-digit mobile number or email" %}" autocapitalize="off" autocorrect="off" required>
           </div>
 
           <div class="sq-field">
-            <label for="id_password">Password</label>
-            <input type="password" name="password" id="id_password" class="sq-input" placeholder="Enter your password" required>
-            <a href="{% url 'forgot_password' %}" class="sq-forgot-link">Forgot password?</a>
+            <label for="id_password">{% ui "Password" %}</label>
+            <input type="password" name="password" id="id_password" class="sq-input" placeholder="{% ui "Enter your password" %}" required>
+            <a href="{% url 'forgot_password' %}" class="sq-forgot-link">{% ui "Forgot password?" %}</a>
           </div>
 
-          <button type="submit" class="sq-btn sq-btn-block">Login →</button>
+          <button type="submit" class="sq-btn sq-btn-block">{% ui "Login →" %}</button>
         </form>
 
-        <p class="sq-switch">New here? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+        <p class="sq-switch">{% ui "New here?" %} <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% ui "Create an account" %}</a></p>
       </div>
     </section>
   </main>
 </div>
+{% endwith %}
 
 <style>
   .sq-page{

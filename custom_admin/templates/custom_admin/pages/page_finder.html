@@ -1,4 +1,4 @@
-{% extends 'custom_admin/public_base.html' %}
+{% extends 'custom_admin/public_base.html' %}{% load ui %}
 {% load static %}
 
 {% block title %}Pages — Sahyog Setu{% endblock %}
@@ -82,31 +82,31 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% ui "Back to Home" %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        Pages
+        {% ui "Pages" %}
       </div>
-      <h1>Information &amp; resources</h1>
-      <p>Read more about Sahyog Setu's work and policies.</p>
+      <h1>{% ui "Information & resources" %}</h1>
+      <p>{% ui "Read more about Sahyog Setu's work and policies." %}</p>
     </div>
 
     <div class="yk-results-head">
-      <h3>{{ pages_items|length }} page{{ pages_items|length|pluralize }}</h3>
+      <h3>{% if lang == 'hi' %}{{ pages_items|length }} पेज{% else %}{{ pages_items|length }} page{{ pages_items|length|pluralize }}{% endif %}</h3>
     </div>
     <div class="yk-grid">
       {% for p in pages_items %}
       <a class="yk-card" href="{% url 'page_detail' p.id %}{% if lang != 'en' %}?lang={{ lang }}{% endif %}">
         {% if p.image %}<img src="{{ p.image.url }}" alt="">{% endif %}
         <h4>{{ p.display_title }}</h4>
-        <span class="yk-read-more">Read More →</span>
+        <span class="yk-read-more">{% ui "Read More →" %}</span>
       </a>
       {% empty %}
-      <p style="color:var(--text-muted)">No pages yet.</p>
+      <p style="color:var(--text-muted)">{% ui "No pages yet." %}</p>
       {% endfor %}
     </div>
   </div>

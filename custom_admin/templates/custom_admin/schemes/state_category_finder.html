@@ -1,4 +1,4 @@
-{% extends 'custom_admin/public_base.html' %}
+{% extends 'custom_admin/public_base.html' %}{% load ui %}
 {% load static %}
 
 {% block title %}State Govt Schemes — Sahyog Setu{% endblock %}
@@ -107,31 +107,31 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% ui "Back to Home" %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        State Govt Schemes
+        {% ui "State Govt Schemes" %}
       </div>
-      <h1>Find schemes from your own state</h1>
-      <p>Pick your state below to see every State Government scheme for it. Prefer the map view? The interactive state map is still available separately.</p>
+      <h1>{% ui "Find schemes from your own state" %}</h1>
+      <p>{% ui "Pick your state below to see every State Government scheme for it. Prefer the map view? The interactive state map is still available separately." %}</p>
     </div>
 
     <!-- 2026-11-26 (user: "suggest how to improve, easy to use" -> "sab sahi karo"): search a scheme by its name -->
     <form action="/scheme-viewer/" method="get" style="display:flex;gap:8px;margin:0 0 18px" role="search">
-      <input name="q" type="search" required minlength="2" autocomplete="off" placeholder="🔍 Search a scheme by name — e.g. pension, ration, Ayushman" aria-label="Search a scheme by name"
+      <input name="q" type="search" required minlength="2" autocomplete="off" placeholder="{% ui "🔍 Search a scheme by name — e.g. pension, ration, Ayushman" %}" aria-label="{% ui "Search a scheme by name" %}"
         style="flex:1;min-width:0;box-sizing:border-box;padding:13px 16px;font-size:16px;border:2px solid #D5DED7;border-radius:12px;background:#fff">
       {% if lang != 'en' %}<input type="hidden" name="lang" value="{{ lang }}">{% endif %}
-      <button type="submit" style="padding:0 18px;border:0;border-radius:12px;background:#33422F;color:#fff;font-weight:700;font-size:15px">Search</button>
+      <button type="submit" style="padding:0 18px;border:0;border-radius:12px;background:#33422F;color:#fff;font-weight:700;font-size:15px">{% ui "Search" %}</button>
     </form>
     <div class="yk-results-head">
-      <h3>Choose a state</h3>
+      <h3>{% ui "Choose a state" %}</h3>
     </div>
     <!-- 2026-11-26 (user: "suggest how to improve, easy to use" -> "sab sahi karo"): search + compact list -->
-    <input id="ssStateQ" type="search" autocomplete="off" placeholder="🔍 Type your state — e.g. Uttar Pradesh, Delhi, Bihar" aria-label="Search your state"
+    <input id="ssStateQ" type="search" autocomplete="off" placeholder="{% ui "🔍 Type your state — e.g. Uttar Pradesh, Delhi, Bihar" %}" aria-label="{% ui "Search your state" %}"
       style="width:100%;box-sizing:border-box;padding:13px 16px;font-size:16px;border:2px solid #D5DED7;border-radius:12px;margin:0 0 14px;background:#fff">
     <div class="yk-grid" id="ssStateGrid">
       {% for s in states %}

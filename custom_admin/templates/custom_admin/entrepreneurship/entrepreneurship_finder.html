@@ -155,42 +155,47 @@
       .az-steps small{display:block;font-weight:500;font-size:13px;color:#4B5A51;margin-top:2px;}
     </style>
 
+<style>
+  /* 2026-12-12 (CEO: cards square like 2000 x 2000, in sequence): order follows Udyam Yatra: plan, entity, legal, marketing, money, tools */
+  html body .yk-page .yk-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:22px !important;}
+  html body .yk-grid>.yk-card{aspect-ratio:1/1;display:flex !important;flex-direction:column;}
+  html body .yk-grid>.yk-card .yk-card-texture{flex:1 1 52%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;}
+  html body .yk-card-no{width:64px;height:64px;border-radius:50%;background:#33422F;color:#FFD700;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;}
+  html body .yk-card-texture-name{font-size:24px !important;line-height:1.3 !important;text-align:center;}
+  html body .yk-grid>.yk-card .yk-card-body{flex:1 1 48%;display:flex;flex-direction:column;}
+  html body .yk-grid>.yk-card .yk-card-body p{font-size:17px !important;text-align:left !important;}
+  html body .yk-grid>.yk-card .yk-card-foot{margin-top:auto;font-size:16px;}
+  @media (max-width:1000px){html body .yk-page .yk-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}
+  @media (max-width:640px){html body .yk-page .yk-grid{grid-template-columns:1fr !important;}}
+</style>
     <div class="yk-results-head"><h3>{% if lang == 'hi' %}विषय चुनें{% else %}Choose a section{% endif %}</h3></div>
     <div class="yk-grid">
       <a class="yk-card" href="/entrepreneurship/business-plans-viewer/" style="--card-accent:#14663B;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}बिज़नेस प्लान{% else %}Business Plans{% endif %}</span></div>
+        <div class="yk-card-texture"><span class="yk-card-no">1</span><span class="yk-card-texture-name">{% if lang == 'hi' %}बिज़नेस प्लान{% else %}Business Plans{% endif %}</span></div>
         <div class="yk-card-body">
           <p>{% if lang == 'hi' %}तैयार बिज़नेस प्लान। अपने काम से मिलता प्लान चुनें और PDF डाउनलोड करें।{% else %}Ready-made business plan formats — pick one close to your idea and download the PDF.{% endif %}</p>
           <div class="yk-card-foot"><span class="yk-card-count">{{ total_business_plans }} {% if lang == 'hi' %}प्लान{% else %}plans{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
-      <a class="yk-card" href="/entrepreneurship/legal-registrations-viewer/" style="--card-accent:#33422F;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}कानूनी नियम{% else %}Legal Compliances{% endif %}</span></div>
-        <div class="yk-card-body">
-          <p>{% if lang == 'hi' %}व्यवसाय के लिए ज़रूरी लाइसेंस: पात्रता, दस्तावेज़ और आवेदन का तरीका।{% else %}Legal registrations for starting and running a business — eligibility, documents and how to apply.{% endif %}</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_legal_registrations }} {% if lang == 'hi' %}लाइसेंस{% else %}registrations{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
-        </div>
-      </a>
-
       <a class="yk-card" href="/entrepreneurship/organization-registrations-viewer/" style="--card-accent:#14663B;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}संस्था के प्रकार{% else %}Entity Registrations{% endif %}</span></div>
+        <div class="yk-card-texture"><span class="yk-card-no">2</span><span class="yk-card-texture-name">{% if lang == 'hi' %}संस्था के प्रकार{% else %}Entity Registrations{% endif %}</span></div>
         <div class="yk-card-body">
           <p>{% if lang == 'hi' %}संस्था कैसे बनाएँ: SHG (पंजीकरण नहीं होता), FPO, LLP और अन्य।{% else %}Form your organization: SHG (never registered), FPO, LLP and other business entity formats.{% endif %}</p>
           <div class="yk-card-foot"><span class="yk-card-count">{{ total_organization_registrations }} {% if lang == 'hi' %}प्रकार{% else %}types{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
-      <a class="yk-card" href="/entrepreneurship/artificial-intelligence-viewer/" style="--card-accent:#14663B;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}AI बिज़नेस टूल{% else %}AI Business Tools{% endif %}</span></div>
+      <a class="yk-card" href="/entrepreneurship/legal-registrations-viewer/" style="--card-accent:#33422F;">
+        <div class="yk-card-texture"><span class="yk-card-no">3</span><span class="yk-card-texture-name">{% if lang == 'hi' %}कानूनी नियम{% else %}Legal Compliances{% endif %}</span></div>
         <div class="yk-card-body">
-          <p>{% if lang == 'hi' %}लिखने, डिज़ाइन और बिल बनाने के लिए उपयोगी AI टूल।{% else %}Useful AI tools for entrepreneurs — content, design, invoicing and more.{% endif %}</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_artificial_intelligence }} {% if lang == 'hi' %}टूल{% else %}tools{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <p>{% if lang == 'hi' %}व्यवसाय के लिए ज़रूरी लाइसेंस: पात्रता, दस्तावेज़ और आवेदन का तरीका।{% else %}Legal registrations for starting and running a business — eligibility, documents and how to apply.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_legal_registrations }} {% if lang == 'hi' %}लाइसेंस{% else %}registrations{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
       <a class="yk-card" href="/entrepreneurship/marketing-viewer/" style="--card-accent:#14663B;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}ऑनलाइन मार्केटिंग प्लेटफ़ॉर्म{% else %}Online Marketing Platforms{% endif %}</span></div>
+        <div class="yk-card-texture"><span class="yk-card-no">4</span><span class="yk-card-texture-name">{% if lang == 'hi' %}ऑनलाइन मार्केटिंग प्लेटफ़ॉर्म{% else %}Online Marketing Platforms{% endif %}</span></div>
         <div class="yk-card-body">
           <p>{% if lang == 'hi' %}अपना सामान ऑनलाइन बेचने और प्रचार के लिए वेबसाइटें।{% else %}Marketing resources to sell and promote your business online.{% endif %}</p>
           <div class="yk-card-foot"><span class="yk-card-count">{{ total_marketing }} {% if lang == 'hi' %}वेबसाइटें{% else %}resources{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
@@ -198,10 +203,18 @@
       </a>
 
       <a class="yk-card" href="/entrepreneurship/business-related-schemes-viewer/" style="--card-accent:#14663B;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}व्यवसाय की सरकारी योजनाएँ{% else %}Business Development Schemes{% endif %}</span></div>
+        <div class="yk-card-texture"><span class="yk-card-no">5</span><span class="yk-card-texture-name">{% if lang == 'hi' %}व्यवसाय की सरकारी योजनाएँ{% else %}Business Development Schemes{% endif %}</span></div>
         <div class="yk-card-body">
           <p>{% if lang == 'hi' %}उद्यमियों और छोटे व्यवसायों के लिए सरकारी योजनाएँ।{% else %}Government schemes specifically for entrepreneurs and small businesses.{% endif %}</p>
           <div class="yk-card-foot"><span class="yk-card-count">{{ total_business_schemes }} {% if lang == 'hi' %}योजनाएँ{% else %}schemes{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+        </div>
+      </a>
+
+      <a class="yk-card" href="/entrepreneurship/artificial-intelligence-viewer/" style="--card-accent:#14663B;">
+        <div class="yk-card-texture"><span class="yk-card-no">6</span><span class="yk-card-texture-name">{% if lang == 'hi' %}AI बिज़नेस टूल{% else %}AI Business Tools{% endif %}</span></div>
+        <div class="yk-card-body">
+          <p>{% if lang == 'hi' %}लिखने, डिज़ाइन और बिल बनाने के लिए उपयोगी AI टूल।{% else %}Useful AI tools for entrepreneurs — content, design, invoicing and more.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_artificial_intelligence }} {% if lang == 'hi' %}टूल{% else %}tools{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
     </div>

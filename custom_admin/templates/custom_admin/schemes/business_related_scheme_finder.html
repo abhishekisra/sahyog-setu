@@ -1,4 +1,4 @@
-{% extends 'custom_admin/public_base.html' %}
+{% extends 'custom_admin/public_base.html' %}{% load ui %}
 {% load static %}
 
 {% block title %}{{ og_title }}{% endblock %}
@@ -170,31 +170,31 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% ui "Back to Home" %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        Live business scheme database
+        {% ui "Live business scheme database" %}
       </div>
-      <h1>Find the business scheme you need</h1>
-      <p>Search {{ total_business_schemes }} business schemes — what they're for, who's eligible, and the exact steps to apply.</p>
+      <h1>{% ui "Find the business scheme you need" %}</h1>
+      <p>{% if lang == 'hi' %}व्यवसाय की {{ total_business_schemes }} योजनाओं की जानकारी: किस काम की हैं, कौन पात्र है और आवेदन कैसे करें।{% else %}Search {{ total_business_schemes }} business schemes — what they're for, who's eligible, and the exact steps to apply.{% endif %}</p>
       <div class="yk-nav-search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="text" id="ykSearch" placeholder="Search schemes, e.g. startup, MSME, women entrepreneurs, subsidy...">
+        <input type="text" id="ykSearch" placeholder="{% ui "Search schemes, e.g. startup, MSME, women entrepreneurs, subsidy..." %}">
       </div>
       <div class="yk-hero-stats">
-        <div class="yk-hero-stat"><div class="num">{{ total_business_schemes }}</div><div class="lbl">Schemes tracked</div></div>
-        <div class="yk-hero-stat"><div class="num" id="ykStatShown">—</div><div class="lbl">Matching your search</div></div>
+        <div class="yk-hero-stat"><div class="num">{{ total_business_schemes }}</div><div class="lbl">{% ui "Schemes tracked" %}</div></div>
+        <div class="yk-hero-stat"><div class="num" id="ykStatShown">—</div><div class="lbl">{% ui "Matching your search" %}</div></div>
       </div>
     </div>
 
     <div class="yk-results-head">
-      <h3 id="ykResultsHeading">Loading business schemes…</h3>
+      <h3 id="ykResultsHeading">{% ui "Loading business schemes…" %}</h3>
     </div>
-    <div class="yk-grid" id="ykCardsGrid"><div class="yk-loading">Loading business schemes from the live database…</div></div>
+    <div class="yk-grid" id="ykCardsGrid"><div class="yk-loading">{% ui "Loading business schemes from the live database…" %}</div></div>
     <div class="yk-pagination" id="ykPagination"></div>
   </div>
 
@@ -330,7 +330,7 @@
     var grid = document.getElementById('ykCardsGrid');
     grid.innerHTML = '';
     if(list.length === 0){
-      grid.innerHTML = '<div class="yk-empty">No business schemes match this search yet — try a different term.</div>';
+      grid.innerHTML = '<div class="yk-empty">{% ui "No business schemes match this search yet — try a different term." %}</div>';
     } else {
       list.forEach(function(d){
         var card = document.createElement('div');
@@ -340,9 +340,9 @@
         card.innerHTML =
           '<div class="yk-card-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></div>' +
           '<h4>'+escapeHtml(d.title)+'</h4>' +
-          '<p>'+escapeHtml(d.short_description || 'No description available yet.')+(d.short_description ? ' <span class="yk-more">more</span>' : '')+'</p>' +
+          '<p>'+escapeHtml(d.short_description || '{% ui "No description available yet." %}')+(d.short_description ? ' <span class="yk-more">{% ui "more" %}</span>' : '')+'</p>' +
           '<div class="yk-card-foot">' +
-            '<div class="yk-view-link">View details <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>' +
+            '<div class="yk-view-link">{% ui "View details" %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>' +
           '</div>';
         card.addEventListener('click', function(){ openDetail(d.id); });
         card.addEventListener('keydown', function(e){ if(e.key === 'Enter') openDetail(d.id); });
@@ -371,7 +371,7 @@
       wrap.appendChild(span);
     }
 
-    addBtn('‹ Prev', currentPage - 1, currentPage === 1, false);
+    addBtn('{% ui "‹ Prev" %}', currentPage - 1, currentPage === 1, false);
     var delta = 2;
     var range = [];
     for(var i = Math.max(2, currentPage - delta); i <= Math.min(numPages - 1, currentPage + delta); i++){
@@ -382,14 +382,14 @@
     range.forEach(function(p){ addBtn(p, p, false, p === currentPage); });
     if(range.length && range[range.length - 1] < numPages - 1) addEllipsis();
     addBtn(numPages, numPages, false, currentPage === numPages);
-    addBtn('Next ›', currentPage + 1, currentPage === numPages, false);
+    addBtn('{% ui "Next ›" %}', currentPage + 1, currentPage === numPages, false);
   }
 
   function runSearch(keepPage){
     var search = document.getElementById('ykSearch').value.trim();
     if(!keepPage) currentPage = 1;
-    document.getElementById('ykResultsHeading').textContent = 'Searching…';
-    document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-loading">Searching live business schemes…</div>';
+    document.getElementById('ykResultsHeading').textContent = '{% ui "Searching…" %}';
+    document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-loading">{% ui "Searching live business schemes…" %}</div>';
 
     fetch('{% url "business_related_scheme_search_light" %}', {
       method: 'POST',
@@ -400,14 +400,14 @@
       .then(function(data){
         var results = data.results || [];
         document.getElementById('ykResultsHeading').textContent =
-          'Showing ' + results.length + ' of ' + data.total + ' scheme' + (data.total===1?'':'s');
+          '{{ lang }}' === 'hi' ? 'कुल ' + data.total + ' में से ' + results.length + ' दिखाए गए' : 'Showing ' + results.length + ' of ' + data.total + ' scheme' + (data.total===1?'':'s');
         document.getElementById('ykStatShown').textContent = data.total;
         renderCards(results);
         renderPagination(data.num_pages || 1);
       })
       .catch(function(){
-        document.getElementById('ykResultsHeading').textContent = 'Something went wrong';
-        document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-empty">Could not load business schemes right now — please try again in a moment.</div>';
+        document.getElementById('ykResultsHeading').textContent = '{% ui "Something went wrong" %}';
+        document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-empty">{% ui "Could not load business schemes right now — please try again in a moment." %}</div>';
       });
   }
 
@@ -426,7 +426,7 @@
   function openDetail(id){
     var overlay = document.getElementById('ykDetailOverlay');
     var sheet = document.getElementById('ykDetailSheet');
-    sheet.innerHTML = '<div class="yk-loading" style="border:none;padding:60px 30px;">Loading scheme details…</div>';
+    sheet.innerHTML = '<div class="yk-loading" style="border:none;padding:60px 30px;">{% ui "Loading scheme details…" %}</div>';
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
 
@@ -447,7 +447,7 @@
       return '<details class="yk-faq-item"><summary>'+escapeHtml(item.q)+'</summary>'+
         '<div class="yk-faq-answer">'+renderRichText(item.a, '')+'</div></details>';
     }).join('');
-    return '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>Frequently Asked Questions</h3>'+items+'</div>';
+    return '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>{% ui "Frequently Asked Questions" %}</h3>'+items+'</div>';
   }
   // English by default; only switches when the page's own ?lang= actually
   // changes (same fallback-to-English convention as every translated
@@ -463,20 +463,20 @@
     var applyHref = extractFirstHref(d.web_links);
     var applyBtn = applyHref
       ? '<a class="yk-apply-btn" href="'+escapeHtml(applyHref)+'" target="_blank" rel="noopener noreferrer">' +
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>Go to official portal</a>'
-      : '<span class="yk-apply-btn" style="opacity:.6;cursor:default;">Official link not available</span>';
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>{% ui "Go to official portal" %}</a>'
+      : '<span class="yk-apply-btn" style="opacity:.6;cursor:default;">{% ui "Official link not available" %}</span>';
     var shareUrl = window.location.origin + '/entrepreneurship/business-related-schemes-viewer/?scheme=' + d.id;
     var shareText = 'Check out this scheme on Sahyog Setu: "' + d.title + '" — ' + shareUrl;
     var nativeDisplay = (typeof navigator !== 'undefined' && navigator.share) ? 'inline-flex' : 'none';
     var shareSection =
       '<div class="ss-share-section" style="margin-top:20px;">' +
-        '<span class="ss-share-title">Share this scheme</span>' +
+        '<span class="ss-share-title">{% ui "Share this scheme" %}</span>' +
         '<div class="ss-share-grid">' +
           '<a href="https://api.whatsapp.com/send?text='+encodeURIComponent(shareText)+'" target="_blank" class="ss-share-link wa"><span>WhatsApp</span></a>' +
           '<a href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl)+'" target="_blank" class="ss-share-link fb"><span>Facebook</span></a>' +
           '<a href="https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(shareUrl)+'" target="_blank" class="ss-share-link li"><span>LinkedIn</span></a>' +
-          '<button type="button" class="ss-share-link copy" onclick="ssCopyShareLink(this)" data-url="'+escapeHtml(shareUrl)+'"><span>Copy Link</span></button>' +
-          '<button type="button" class="ss-share-link native" style="display:'+nativeDisplay+';" onclick="ssNativeShare(this)" data-url="'+escapeHtml(shareUrl)+'" data-title="'+escapeHtml(d.title)+'" data-text="'+escapeHtml(shareText)+'"><span>Share</span></button>' +
+          '<button type="button" class="ss-share-link copy" onclick="ssCopyShareLink(this)" data-url="'+escapeHtml(shareUrl)+'"><span>{% ui "Copy Link" %}</span></button>' +
+          '<button type="button" class="ss-share-link native" style="display:'+nativeDisplay+';" onclick="ssNativeShare(this)" data-url="'+escapeHtml(shareUrl)+'" data-title="'+escapeHtml(d.title)+'" data-text="'+escapeHtml(shareText)+'"><span>{% ui "Share" %}</span></button>' +
         '</div>' +
       '</div>';
     sheet.innerHTML =
@@ -485,11 +485,11 @@
         '<button class="yk-close-btn" id="ykCloseDetail" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M6 18L18 6"/></svg></button>' +
       '</div>' +
       '<div class="yk-detail-body">' +
-        '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Overview</h3>'+renderRichText(d.description, 'No overview available yet.')+'</div>' +
-        '<div class="yk-block" data-ck="elig"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Eligibility</h3>'+renderRichText(d.eligibility, 'Refer to the official page for eligibility details.')+'</div>' +
-        '<div class="yk-block" data-ck="docs"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Required documents</h3>'+renderRichText(d.required_documents, 'Refer to the official page for the documents list.')+'</div>' +
+        '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>{% ui "Overview" %}</h3>'+renderRichText(d.description, '{% ui "No overview available yet." %}')+'</div>' +
+        '<div class="yk-block" data-ck="elig"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>{% ui "Eligibility" %}</h3>'+renderRichText(d.eligibility, '{% ui "Refer to the official page for eligibility details." %}')+'</div>' +
+        '<div class="yk-block" data-ck="docs"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>{% ui "Required documents" %}</h3>'+renderRichText(d.required_documents, '{% ui "Refer to the official page for the documents list." %}')+'</div>' +
         '<div class="yk-apply-card">' +
-          "<p>Applications go through this scheme's own official portal or office.</p>" +
+          "<p>{% ui "Applications go through this scheme's own official portal or office." %}</p>" +
           applyBtn +
         '</div>' +
         renderFaqBlock(d.faq) +

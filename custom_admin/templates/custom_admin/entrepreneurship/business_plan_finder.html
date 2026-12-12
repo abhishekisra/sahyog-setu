@@ -1,4 +1,4 @@
-{% extends 'custom_admin/public_base.html' %}
+{% extends 'custom_admin/public_base.html' %}{% load ui %}
 {% load static %}
 
 {% block title %}Business Plans — Sahyog Setu{% endblock %}
@@ -110,31 +110,31 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% ui "Back to Home" %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        Ready-made business plan formats
+        {% ui "Ready-made business plan formats" %}
       </div>
-      <h1>Find a ready business plan format</h1>
-      <p>Browse {{ total_business_plans }} business plan formats — pick one close to your idea and download the PDF to get started.</p>
+      <h1>{% ui "Find a ready business plan format" %}</h1>
+      <p>{% if lang == 'hi' %}{{ total_business_plans }} बिज़नेस प्लान देखें। अपने काम से मिलता प्लान चुनें और PDF डाउनलोड करें।{% else %}Browse {{ total_business_plans }} business plan formats — pick one close to your idea and download the PDF to get started.{% endif %}</p>
       <div class="yk-nav-search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="text" id="ykSearch" placeholder="Search business plans, e.g. dairy, tailoring, retail shop...">
+        <input type="text" id="ykSearch" placeholder="{% ui "Search business plans, e.g. dairy, tailoring, retail shop..." %}">
       </div>
       <div class="yk-hero-stats">
-        <div class="yk-hero-stat"><div class="num">{{ total_business_plans }}</div><div class="lbl">Plans available</div></div>
-        <div class="yk-hero-stat"><div class="num" id="ykStatShown">—</div><div class="lbl">Matching your search</div></div>
+        <div class="yk-hero-stat"><div class="num">{{ total_business_plans }}</div><div class="lbl">{% ui "Plans available" %}</div></div>
+        <div class="yk-hero-stat"><div class="num" id="ykStatShown">—</div><div class="lbl">{% ui "Matching your search" %}</div></div>
       </div>
     </div>
 
     <div class="yk-results-head">
-      <h3 id="ykResultsHeading">Loading business plans…</h3>
+      <h3 id="ykResultsHeading">{% ui "Loading business plans…" %}</h3>
     </div>
-    <div class="yk-grid" id="ykCardsGrid"><div class="yk-loading">Loading business plans from the live database…</div></div>
+    <div class="yk-grid" id="ykCardsGrid"><div class="yk-loading">{% ui "Loading business plans from the live database…" %}</div></div>
     <div class="yk-pagination" id="ykPagination"></div>
     {% load seo_index %}{% seo_index "plans" %}
   </div>
@@ -160,7 +160,7 @@
     var grid = document.getElementById('ykCardsGrid');
     grid.innerHTML = '';
     if(list.length === 0){
-      grid.innerHTML = '<div class="yk-empty">No business plans match this search yet — try a different term.</div>';
+      grid.innerHTML = '<div class="yk-empty">{% ui "No business plans match this search yet — try a different term." %}</div>';
     } else {
       list.forEach(function(p){
         var card = document.createElement('div');
@@ -171,7 +171,7 @@
           (p.image ? '<img class="yk-card-thumb" src="'+escapeHtml(p.image)+'" alt="" loading="lazy">' : '') +
           '<h4>'+escapeHtml(p.title)+'</h4>' +
           '<div class="yk-card-foot">' +
-            '<div class="yk-view-link">Download PDF <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg></div>' +
+            '<div class="yk-view-link">{% ui "Download PDF" %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg></div>' +
           '</div>';
         var open = function(){ if(p.pdf) window.open(p.pdf, '_blank', 'noopener,noreferrer'); };
         card.addEventListener('click', open);
@@ -201,7 +201,7 @@
       wrap.appendChild(span);
     }
 
-    addBtn('‹ Prev', currentPage - 1, currentPage === 1, false);
+    addBtn('{% ui "‹ Prev" %}', currentPage - 1, currentPage === 1, false);
     var delta = 2;
     var range = [];
     for(var i = Math.max(2, currentPage - delta); i <= Math.min(numPages - 1, currentPage + delta); i++){
@@ -212,14 +212,14 @@
     range.forEach(function(p){ addBtn(p, p, false, p === currentPage); });
     if(range.length && range[range.length - 1] < numPages - 1) addEllipsis();
     addBtn(numPages, numPages, false, currentPage === numPages);
-    addBtn('Next ›', currentPage + 1, currentPage === numPages, false);
+    addBtn('{% ui "Next ›" %}', currentPage + 1, currentPage === numPages, false);
   }
 
   function runSearch(keepPage){
     var search = document.getElementById('ykSearch').value.trim();
     if(!keepPage) currentPage = 1;
-    document.getElementById('ykResultsHeading').textContent = 'Searching…';
-    document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-loading">Searching live business plans…</div>';
+    document.getElementById('ykResultsHeading').textContent = '{% ui "Searching…" %}';
+    document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-loading">{% ui "Searching live business plans…" %}</div>';
 
     fetch('{% url "business_plan_search_light" %}', {
       method: 'POST',
@@ -230,14 +230,14 @@
       .then(function(data){
         var results = data.results || [];
         document.getElementById('ykResultsHeading').textContent =
-          'Showing ' + results.length + ' of ' + data.total + ' plan' + (data.total===1?'':'s');
+          '{{ lang }}' === 'hi' ? 'कुल ' + data.total + ' में से ' + results.length + ' दिखाए गए' : 'Showing ' + results.length + ' of ' + data.total + ' plan' + (data.total===1?'':'s');
         document.getElementById('ykStatShown').textContent = data.total;
         renderCards(results);
         renderPagination(data.num_pages || 1);
       })
       .catch(function(){
-        document.getElementById('ykResultsHeading').textContent = 'Something went wrong';
-        document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-empty">Could not load business plans right now — please try again in a moment.</div>';
+        document.getElementById('ykResultsHeading').textContent = '{% ui "Something went wrong" %}';
+        document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-empty">{% ui "Could not load business plans right now — please try again in a moment." %}</div>';
       });
   }
 

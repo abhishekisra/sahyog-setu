@@ -10,7 +10,7 @@ import re
 
 from .utils import clean_language
 
-CONTENT = re.compile(r"-viewer/|^/(entrepreneurship|my-schemes)/")
+CONTENT = re.compile(r"-viewer/|^/(entrepreneurship|my-schemes)/|^/accounts/login/")
 HEADER_LANGS = [{"code": "en", "name": "English", "native_name": "English"},
                 {"code": "hi", "name": "Hindi", "native_name": "हिन्दी"}]
 

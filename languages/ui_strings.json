@@ -2125,5 +2125,551 @@
   "te": "లెక్కలు మరియు బిల్లుల కోసం యాప్‌లు",
   "bn": "হিসাব ও বিলের জন্য অ্যাপ",
   "or": "ହିସାବ ଓ ବିଲ୍ ପାଇଁ ଆପ୍"
+ },
+ "Loading scheme details…": {
+  "hi": "विवरण लोड हो रहा है…"
+ },
+ "Latest news and updates": {
+  "hi": "ताज़ा समाचार और जानकारी"
+ },
+ "Find the business scheme you need": {
+  "hi": "अपने व्यवसाय के लिए योजना खोजें"
+ },
+ "Find the organization registration you need": {
+  "hi": "अपने लिए सही संस्था का प्रकार खोजें"
+ },
+ "Any income": {
+  "hi": "कोई भी आय"
+ },
+ "No portals match this search yet — try a different term.": {
+  "hi": "इस खोज से कोई पोर्टल नहीं मिला। दूसरा शब्द लिखकर देखें।"
+ },
+ "Loading documents from the live database…": {
+  "hi": "दस्तावेज़ लोड हो रहे हैं…"
+ },
+ "Live document database": {
+  "hi": "दस्तावेज़ों की सूची"
+ },
+ "Read more about Sahyog Setu's work and policies.": {
+  "hi": "सहयोग सेतु के काम और नीतियों के बारे में पढ़ें।"
+ },
+ "Find the latest scheme announcement": {
+  "hi": "योजनाओं की नई घोषणाएँ देखें"
+ },
+ "No description available yet for this scheme.": {
+  "hi": "इस योजना की जानकारी अभी उपलब्ध नहीं है।"
+ },
+ "Emergency and support helplines for women, elders, cyber crime, consumer complaints and more — tap to call or get more information.": {
+  "hi": "महिला, बुज़ुर्ग, साइबर अपराध, उपभोक्ता शिकायत और अन्य सहायता के लिए हेल्पलाइन। नंबर दबाकर सीधे कॉल करें।"
+ },
+ "Registrations tracked": {
+  "hi": "कुल पंजीकरण"
+ },
+ "No registrations match this search yet — try a different term.": {
+  "hi": "इस खोज से कुछ नहीं मिला। दूसरा शब्द लिखकर देखें।"
+ },
+ "Matching your filters": {
+  "hi": "आपके फ़िल्टर के अनुसार"
+ },
+ "Search your state": {
+  "hi": "अपना राज्य खोजें"
+ },
+ "No pages yet.": {
+  "hi": "अभी कोई पेज नहीं है।"
+ },
+ "Search marketing resources, e.g. social media, branding, advertising...": {
+  "hi": "मार्केटिंग वेबसाइट खोजें, जैसे सोशल मीडिया, ब्रांडिंग, विज्ञापन..."
+ },
+ "Could not load registrations right now — please try again in a moment.": {
+  "hi": "सूची अभी नहीं खुल पाई। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "Find schemes from your own state": {
+  "hi": "अपने राज्य की योजनाएँ खोजें"
+ },
+ "Applications go through the scheme's own official portal or office.": {
+  "hi": "आवेदन इस योजना के आधिकारिक पोर्टल या कार्यालय से होता है।"
+ },
+ "Search AI tools, e.g. chatbot, content writing, design...": {
+  "hi": "AI टूल खोजें, जैसे चैटबॉट, लेखन, डिज़ाइन..."
+ },
+ "Eligibility": {
+  "hi": "पात्रता"
+ },
+ "No marketing resources match this search yet — try a different term.": {
+  "hi": "इस खोज से कुछ नहीं मिला। दूसरा शब्द लिखकर देखें।"
+ },
+ "Something went wrong": {
+  "hi": "कुछ गड़बड़ हो गई"
+ },
+ "Applications go through this scheme's own official portal or office.": {
+  "hi": "आवेदन इस योजना के आधिकारिक पोर्टल या कार्यालय से होता है।"
+ },
+ "Could not load business plans right now — please try again in a moment.": {
+  "hi": "बिज़नेस प्लान अभी नहीं खुल पाए। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "Filters": {
+  "hi": "फ़िल्टर"
+ },
+ "Announcements available": {
+  "hi": "उपलब्ध घोषणाएँ"
+ },
+ "No overview available yet.": {
+  "hi": "अभी जानकारी उपलब्ध नहीं है।"
+ },
+ "Helplines": {
+  "hi": "हेल्पलाइन"
+ },
+ "Loading registration details…": {
+  "hi": "विवरण लोड हो रहा है…"
+ },
+ "Open announcement": {
+  "hi": "घोषणा खोलें"
+ },
+ "Refer to the official scheme page for eligibility details.": {
+  "hi": "पात्रता की जानकारी के लिए योजना का आधिकारिक पेज देखें।"
+ },
+ "Searching live business schemes…": {
+  "hi": "योजनाएँ खोजी जा रही हैं…"
+ },
+ "Find a useful AI tool": {
+  "hi": "अपने काम का AI टूल खोजें"
+ },
+ "Search schemes, e.g. startup, MSME, women entrepreneurs, subsidy...": {
+  "hi": "योजना खोजें, जैसे स्टार्टअप, MSME, महिला उद्यमी, सब्सिडी..."
+ },
+ "Searching live AI tools…": {
+  "hi": "AI टूल खोजे जा रहे हैं…"
+ },
+ "No news yet.": {
+  "hi": "अभी कोई समाचार नहीं है।"
+ },
+ "Searching live portals…": {
+  "hi": "पोर्टल खोजे जा रहे हैं…"
+ },
+ "Refer to the official page for the documents list.": {
+  "hi": "दस्तावेज़ों की सूची के लिए आधिकारिक पेज देखें।"
+ },
+ "🔍 Type your state — e.g. Uttar Pradesh, Delhi, Bihar": {
+  "hi": "🔍 अपना राज्य लिखें, जैसे उत्तर प्रदेश, दिल्ली, बिहार"
+ },
+ "Loading business schemes from the live database…": {
+  "hi": "योजनाएँ लोड हो रही हैं…"
+ },
+ "Searching live business plans…": {
+  "hi": "बिज़नेस प्लान खोजे जा रहे हैं…"
+ },
+ "Could not load announcements right now — please try again in a moment.": {
+  "hi": "घोषणाएँ अभी नहीं खुल पाईं। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "Share this scheme": {
+  "hi": "यह योजना साझा करें"
+ },
+ "Pick a category below to see every Central Government scheme in it — or use the full filter search in Scheme Viewer for age, income and eligibility-based matching.": {
+  "hi": "नीचे विषय चुनें और उसकी सभी केंद्रीय योजनाएँ देखें। उम्र, आय और पात्रता से खोजने के लिए योजना खोज पेज का उपयोग करें।"
+ },
+ "View details": {
+  "hi": "विवरण देखें"
+ },
+ "Live legal registration database": {
+  "hi": "लाइसेंस और पंजीकरण की सूची"
+ },
+ "Search announcements, e.g. new scheme, deadline, update...": {
+  "hi": "घोषणा खोजें, जैसे नई योजना, अंतिम तारीख..."
+ },
+ "Find a ready business plan format": {
+  "hi": "तैयार बिज़नेस प्लान खोजें"
+ },
+ "Loading registrations…": {
+  "hi": "सूची लोड हो रही है…"
+ },
+ "Under ₹2,50,000": {
+  "hi": "₹2,50,000 से कम"
+ },
+ "Category (social)": {
+  "hi": "सामाजिक वर्ग"
+ },
+ "Applications go through this registration's own official portal or office.": {
+  "hi": "आवेदन इस पंजीकरण के आधिकारिक पोर्टल या कार्यालय से होता है।"
+ },
+ "No schemes match these filters yet — try widening the age range or clearing a filter.": {
+  "hi": "इन फ़िल्टर से कोई योजना नहीं मिली। उम्र बदलें या कोई फ़िल्टर हटाएँ।"
+ },
+ "Categories": {
+  "hi": "विषय"
+ },
+ "Choose a state": {
+  "hi": "राज्य चुनें"
+ },
+ "Annual household income": {
+  "hi": "परिवार की सालाना आय"
+ },
+ "Search registrations, e.g. GST, MSME, trademark, shop & establishment...": {
+  "hi": "पंजीकरण खोजें, जैसे GST, MSME, ट्रेडमार्क, दुकान..."
+ },
+ "State Govt Schemes": {
+  "hi": "राज्य सरकार की योजनाएँ"
+ },
+ "Plans available": {
+  "hi": "उपलब्ध प्लान"
+ },
+ "Could not load AI tools right now — please try again in a moment.": {
+  "hi": "AI टूल अभी नहीं खुल पाए। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "Pick your state below to see every State Government scheme for it. Prefer the map view? The interactive state map is still available separately.": {
+  "hi": "नीचे अपना राज्य चुनें और उसकी सभी योजनाएँ देखें। राज्यों का नक्शा भी अलग से उपलब्ध है।"
+ },
+ "Open tool": {
+  "hi": "टूल खोलें"
+ },
+ "Searching live legal registrations…": {
+  "hi": "पंजीकरण खोजे जा रहे हैं…"
+ },
+ "Central Govt Schemes": {
+  "hi": "केंद्र सरकार की योजनाएँ"
+ },
+ "Pages": {
+  "hi": "पेज"
+ },
+ "Clear all": {
+  "hi": "सब हटाएँ"
+ },
+ "Loading schemes…": {
+  "hi": "योजनाएँ लोड हो रही हैं…"
+ },
+ "Portals tracked": {
+  "hi": "कुल पोर्टल"
+ },
+ "Live business scheme database": {
+  "hi": "व्यवसाय की योजनाओं की सूची"
+ },
+ "Important toll-free numbers, all in one place": {
+  "hi": "सभी ज़रूरी टोल-फ्री नंबर एक ही जगह"
+ },
+ "Search portals, e.g. PAN card, passport, land records...": {
+  "hi": "पोर्टल खोजें, जैसे पैन कार्ड, पासपोर्ट, ज़मीन के रिकॉर्ड..."
+ },
+ "Search business plans, e.g. dairy, tailoring, retail shop...": {
+  "hi": "बिज़नेस प्लान खोजें, जैसे डेयरी, सिलाई, दुकान..."
+ },
+ "Searching live registrations…": {
+  "hi": "खोजा जा रहा है…"
+ },
+ "Ready-made business plan formats": {
+  "hi": "तैयार बिज़नेस प्लान"
+ },
+ "Central government schemes": {
+  "hi": "केंद्र सरकार की योजनाएँ"
+ },
+ "Under ₹8,00,000": {
+  "hi": "₹8,00,000 से कम"
+ },
+ "Find a useful marketing resource": {
+  "hi": "अपने काम की मार्केटिंग वेबसाइट खोजें"
+ },
+ "This will open the registration's own official process in a new tab.": {
+  "hi": "पंजीकरण की आधिकारिक प्रक्रिया नए टैब में खुलेगी।"
+ },
+ "Searching live schemes…": {
+  "hi": "योजनाएँ खोजी जा रही हैं…"
+ },
+ "Loading legal registrations from the live database…": {
+  "hi": "पंजीकरण लोड हो रहे हैं…"
+ },
+ "Read More": {
+  "hi": "और पढ़ें"
+ },
+ "Loading announcements…": {
+  "hi": "घोषणाएँ लोड हो रही हैं…"
+ },
+ "Latest scheme announcements": {
+  "hi": "योजनाओं की ताज़ा घोषणाएँ"
+ },
+ "No description available yet.": {
+  "hi": "अभी जानकारी उपलब्ध नहीं है।"
+ },
+ "Loading AI tools from the live database…": {
+  "hi": "AI टूल लोड हो रहे हैं…"
+ },
+ "Could not load schemes right now — please try again in a moment.": {
+  "hi": "योजनाएँ अभी नहीं खुल पाईं। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "This will open the portal's own official site in a new tab.": {
+  "hi": "पोर्टल की आधिकारिक वेबसाइट नए टैब में खुलेगी।"
+ },
+ "Tools available": {
+  "hi": "उपलब्ध टूल"
+ },
+ "Loading announcements from the live database…": {
+  "hi": "घोषणाएँ लोड हो रही हैं…"
+ },
+ "Search schemes, e.g. widow pension, student scholarship...": {
+  "hi": "योजना खोजें, जैसे विधवा पेंशन, छात्रवृत्ति..."
+ },
+ "Information & resources": {
+  "hi": "जानकारी और संसाधन"
+ },
+ "Could not load legal registrations right now — please try again in a moment.": {
+  "hi": "पंजीकरण अभी नहीं खुल पाए। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "News": {
+  "hi": "समाचार"
+ },
+ "Matching your search": {
+  "hi": "आपकी खोज के अनुसार"
+ },
+ "Any": {
+  "hi": "कोई भी"
+ },
+ "Find the government document you need": {
+  "hi": "अपने काम का सरकारी दस्तावेज़ खोजें"
+ },
+ "Loading portals…": {
+  "hi": "पोर्टल लोड हो रहे हैं…"
+ },
+ "Loading registrations from the live database…": {
+  "hi": "सूची लोड हो रही है…"
+ },
+ "Under ₹50,000": {
+  "hi": "₹50,000 से कम"
+ },
+ "Searching live documents…": {
+  "hi": "दस्तावेज़ खोजे जा रहे हैं…"
+ },
+ "Search a scheme by name": {
+  "hi": "योजना का नाम लिखकर खोजें"
+ },
+ "Apply filters": {
+  "hi": "फ़िल्टर लगाएँ"
+ },
+ "Find the legal registration you need": {
+  "hi": "अपने काम का लाइसेंस या पंजीकरण खोजें"
+ },
+ "Loading marketing resources from the live database…": {
+  "hi": "वेबसाइटें लोड हो रही हैं…"
+ },
+ "Frequently Asked Questions": {
+  "hi": "अक्सर पूछे जाने वाले सवाल"
+ },
+ "Central Scheme": {
+  "hi": "केंद्रीय योजना"
+ },
+ "Loading business plans…": {
+  "hi": "बिज़नेस प्लान लोड हो रहे हैं…"
+ },
+ "Useful AI tools for entrepreneurs": {
+  "hi": "उद्यमियों के लिए उपयोगी AI टूल"
+ },
+ "Searching…": {
+  "hi": "खोजा जा रहा है…"
+ },
+ "Under ₹1,00,000": {
+  "hi": "₹1,00,000 से कम"
+ },
+ "Choose a category": {
+  "hi": "विषय चुनें"
+ },
+ "Call Now": {
+  "hi": "कॉल करें"
+ },
+ "Could not load documents right now — please try again in a moment.": {
+  "hi": "दस्तावेज़ अभी नहीं खुल पाए। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "Share this portal": {
+  "hi": "यह पोर्टल साझा करें"
+ },
+ "State government schemes": {
+  "hi": "राज्य सरकार की योजनाएँ"
+ },
+ "Loading business schemes…": {
+  "hi": "योजनाएँ लोड हो रही हैं…"
+ },
+ "Live scheme database": {
+  "hi": "योजनाओं की सूची"
+ },
+ "Loading AI tools…": {
+  "hi": "AI टूल लोड हो रहे हैं…"
+ },
+ "Schemes tracked": {
+  "hi": "कुल योजनाएँ"
+ },
+ "Read More →": {
+  "hi": "और पढ़ें →"
+ },
+ "Could not load portals right now — please try again in a moment.": {
+  "hi": "पोर्टल अभी नहीं खुल पाए। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "Loading schemes from the live database…": {
+  "hi": "योजनाएँ लोड हो रही हैं…"
+ },
+ "Any age": {
+  "hi": "कोई भी उम्र"
+ },
+ "Differently abled": {
+  "hi": "दिव्यांग"
+ },
+ "Documents tracked": {
+  "hi": "कुल दस्तावेज़"
+ },
+ "Refer to the official scheme page for the documents list.": {
+  "hi": "दस्तावेज़ों की सूची के लिए योजना का आधिकारिक पेज देखें।"
+ },
+ "Could not load marketing resources right now — please try again in a moment.": {
+  "hi": "वेबसाइटें अभी नहीं खुल पाईं। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "Loading document details…": {
+  "hi": "विवरण लोड हो रहा है…"
+ },
+ "Official link not available": {
+  "hi": "आधिकारिक लिंक उपलब्ध नहीं है"
+ },
+ "Share this": {
+  "hi": "यह जानकारी साझा करें"
+ },
+ "Loading documents…": {
+  "hi": "दस्तावेज़ लोड हो रहे हैं…"
+ },
+ "Go to official portal": {
+  "hi": "आधिकारिक पोर्टल पर जाएँ"
+ },
+ "Loading legal registration details…": {
+  "hi": "विवरण लोड हो रहा है…"
+ },
+ "Resources available": {
+  "hi": "उपलब्ध वेबसाइटें"
+ },
+ "More Info": {
+  "hi": "और जानकारी"
+ },
+ "Find schemes by the category that fits you": {
+  "hi": "अपनी ज़रूरत के विषय से योजना खोजें"
+ },
+ "Live portal database": {
+  "hi": "सरकारी पोर्टल की सूची"
+ },
+ "Loading portals from the live database…": {
+  "hi": "पोर्टल लोड हो रहे हैं…"
+ },
+ "Find the official government portal you need": {
+  "hi": "अपने काम का सरकारी पोर्टल खोजें"
+ },
+ "Loading portal details…": {
+  "hi": "विवरण लोड हो रहा है…"
+ },
+ "Set your age, category and household details — Sahyog Setu ranks every central scheme by how well you match its real eligibility rules, not just its category.": {
+  "hi": "अपनी उम्र, वर्ग और परिवार की जानकारी भरें। सहयोग सेतु पात्रता के नियमों के अनुसार आपके लिए सही योजनाएँ ऊपर दिखाएगा।"
+ },
+ "Searching live marketing resources…": {
+  "hi": "खोजा जा रहा है…"
+ },
+ "No legal registrations match this search yet — try a different term.": {
+  "hi": "इस खोज से कोई पंजीकरण नहीं मिला। दूसरा शब्द लिखकर देखें।"
+ },
+ "Verified scheme": {
+  "hi": "सत्यापित योजना"
+ },
+ "Live registration database": {
+  "hi": "संस्था के प्रकार की सूची"
+ },
+ "No AI tools match this search yet — try a different term.": {
+  "hi": "इस खोज से कोई AI टूल नहीं मिला। दूसरा शब्द लिखकर देखें।"
+ },
+ "Could not load business schemes right now — please try again in a moment.": {
+  "hi": "योजनाएँ अभी नहीं खुल पाईं। थोड़ी देर बाद फिर कोशिश करें।"
+ },
+ "No business plans match this search yet — try a different term.": {
+  "hi": "इस खोज से कोई बिज़नेस प्लान नहीं मिला। दूसरा शब्द लिखकर देखें।"
+ },
+ "Useful marketing resources for entrepreneurs": {
+  "hi": "उद्यमियों के लिए मार्केटिंग की वेबसाइटें"
+ },
+ "Next ›": {
+  "hi": "अगला ›"
+ },
+ "Refer to the official page for eligibility details.": {
+  "hi": "पात्रता की जानकारी के लिए आधिकारिक पेज देखें।"
+ },
+ "‹ Prev": {
+  "hi": "‹ पिछला"
+ },
+ "No business schemes match this search yet — try a different term.": {
+  "hi": "इस खोज से कोई योजना नहीं मिली। दूसरा शब्द लिखकर देखें।"
+ },
+ "🔍 Search a scheme by name — e.g. pension, ration, Ayushman": {
+  "hi": "🔍 योजना का नाम लिखें, जैसे पेंशन, राशन, आयुष्मान"
+ },
+ "Search documents, e.g. Aadhaar, ration card, caste certificate...": {
+  "hi": "दस्तावेज़ खोजें, जैसे आधार, राशन कार्ड, पासपोर्ट..."
+ },
+ "Overview": {
+  "hi": "संक्षिप्त जानकारी"
+ },
+ "Share this document": {
+  "hi": "यह दस्तावेज़ साझा करें"
+ },
+ "Loading legal registrations…": {
+  "hi": "पंजीकरण लोड हो रहे हैं…"
+ },
+ "Announcements, milestones and updates from Sahyog Setu.": {
+  "hi": "सहयोग सेतु की घोषणाएँ और ताज़ा जानकारी।"
+ },
+ "Open resource": {
+  "hi": "वेबसाइट खोलें"
+ },
+ "Loading marketing resources…": {
+  "hi": "वेबसाइटें लोड हो रही हैं…"
+ },
+ "Search registrations, e.g. Udyam, Startup India, LLP, partnership firm...": {
+  "hi": "संस्था खोजें, जैसे स्टार्टअप इंडिया, LLP, साझेदारी फर्म..."
+ },
+ "Applications go through the document's own official portal or office.": {
+  "hi": "आवेदन इस दस्तावेज़ के आधिकारिक पोर्टल या कार्यालय से होता है।"
+ },
+ "No documents match this search yet — try a different term.": {
+  "hi": "इस खोज से कोई दस्तावेज़ नहीं मिला। दूसरा शब्द लिखकर देखें।"
+ },
+ "Searching live announcements…": {
+  "hi": "घोषणाएँ खोजी जा रही हैं…"
+ },
+ "Loading business plans from the live database…": {
+  "hi": "बिज़नेस प्लान लोड हो रहे हैं…"
+ },
+ "Required documents": {
+  "hi": "ज़रूरी दस्तावेज़"
+ },
+ "No announcements match this search yet — try a different term.": {
+  "hi": "इस खोज से कोई घोषणा नहीं मिली। दूसरा शब्द लिखकर देखें।"
+ },
+ "Welcome Back": {
+  "hi": "आपका स्वागत है"
+ },
+ "Login to Your Account": {
+  "hi": "अपने खाते में लॉगिन करें"
+ },
+ "Mobile Number or Email": {
+  "hi": "मोबाइल नंबर या ईमेल"
+ },
+ "10-digit mobile number or email": {
+  "hi": "10 अंकों का मोबाइल नंबर या ईमेल"
+ },
+ "Password": {
+  "hi": "पासवर्ड"
+ },
+ "Enter your password": {
+  "hi": "अपना पासवर्ड लिखें"
+ },
+ "Forgot password?": {
+  "hi": "पासवर्ड भूल गए?"
+ },
+ "Login →": {
+  "hi": "लॉगिन करें →"
+ },
+ "New here?": {
+  "hi": "पहली बार आए हैं?"
+ },
+ "Log in only if you want to save your list:": {
+  "hi": "सूची सेव करनी हो तभी लॉगिन करें:"
+ },
+ "Check without login — answer a few questions": {
+  "hi": "बिना लॉगिन देखें, बस कुछ सवालों के जवाब दें"
  }
 }

@@ -1,4 +1,4 @@
-{% extends 'custom_admin/public_base.html' %}
+{% extends 'custom_admin/public_base.html' %}{% load ui %}
 {% load static %}
 
 {% block title %}{{ og_title }}{% endblock %}
@@ -158,31 +158,31 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% ui "Back to Home" %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        Live registration database
+        {% ui "Live registration database" %}
       </div>
-      <h1>Find the organization registration you need</h1>
-      <p>Search {{ total_organization_registrations }} organization registrations — verified, up to date, and one click from the official process.</p>
+      <h1>{% ui "Find the organization registration you need" %}</h1>
+      <p>{% if lang == 'hi' %}संस्था के {{ total_organization_registrations }} प्रकार देखें और जानें कि आपके लिए कौन सा सही है।{% else %}Search {{ total_organization_registrations }} organization registrations — verified, up to date, and one click from the official process.{% endif %}</p>
       <div class="yk-nav-search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-        <input type="text" id="ykSearch" placeholder="Search registrations, e.g. Udyam, Startup India, LLP, partnership firm...">
+        <input type="text" id="ykSearch" placeholder="{% ui "Search registrations, e.g. Udyam, Startup India, LLP, partnership firm..." %}">
       </div>
       <div class="yk-hero-stats">
-        <div class="yk-hero-stat"><div class="num">{{ total_organization_registrations }}</div><div class="lbl">Registrations tracked</div></div>
-        <div class="yk-hero-stat"><div class="num" id="ykStatShown">—</div><div class="lbl">Matching your search</div></div>
+        <div class="yk-hero-stat"><div class="num">{{ total_organization_registrations }}</div><div class="lbl">{% ui "Registrations tracked" %}</div></div>
+        <div class="yk-hero-stat"><div class="num" id="ykStatShown">—</div><div class="lbl">{% ui "Matching your search" %}</div></div>
       </div>
     </div>
 
     <div class="yk-results-head">
-      <h3 id="ykResultsHeading">Loading registrations…</h3>
+      <h3 id="ykResultsHeading">{% ui "Loading registrations…" %}</h3>
     </div>
-    <div class="yk-grid" id="ykCardsGrid"><div class="yk-loading">Loading registrations from the live database…</div></div>
+    <div class="yk-grid" id="ykCardsGrid"><div class="yk-loading">{% ui "Loading registrations from the live database…" %}</div></div>
     <div class="yk-pagination" id="ykPagination"></div>
     {% load seo_index %}{% seo_index "entities" %}
   </div>
@@ -313,7 +313,7 @@
     var grid = document.getElementById('ykCardsGrid');
     grid.innerHTML = '';
     if(list.length === 0){
-      grid.innerHTML = '<div class="yk-empty">No registrations match this search yet — try a different term.</div>';
+      grid.innerHTML = '<div class="yk-empty">{% ui "No registrations match this search yet — try a different term." %}</div>';
     } else {
       list.forEach(function(p){
         var card = document.createElement('div');
@@ -323,9 +323,9 @@
         card.innerHTML =
           (p.image ? '<img class="yk-card-thumb" src="'+escapeHtml(p.image)+'" alt="" loading="lazy">' : '') +
           '<h4>'+escapeHtml(p.title)+'</h4>' +
-          '<p>'+escapeHtml(p.short_description || 'No description available yet.')+(p.short_description ? ' <span class="yk-more">more</span>' : '')+'</p>' +
+          '<p>'+escapeHtml(p.short_description || '{% ui "No description available yet." %}')+(p.short_description ? ' <span class="yk-more">{% ui "more" %}</span>' : '')+'</p>' +
           '<div class="yk-card-foot">' +
-            '<div class="yk-view-link">View details <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>' +
+            '<div class="yk-view-link">{% ui "View details" %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>' +
           '</div>';
         card.addEventListener('click', function(){ openDetail(p.id); });
         card.addEventListener('keydown', function(e){ if(e.key === 'Enter') openDetail(p.id); });
@@ -354,7 +354,7 @@
       wrap.appendChild(span);
     }
 
-    addBtn('‹ Prev', currentPage - 1, currentPage === 1, false);
+    addBtn('{% ui "‹ Prev" %}', currentPage - 1, currentPage === 1, false);
     var delta = 2;
     var range = [];
     for(var i = Math.max(2, currentPage - delta); i <= Math.min(numPages - 1, currentPage + delta); i++){
@@ -365,14 +365,14 @@
     range.forEach(function(p){ addBtn(p, p, false, p === currentPage); });
     if(range.length && range[range.length - 1] < numPages - 1) addEllipsis();
     addBtn(numPages, numPages, false, currentPage === numPages);
-    addBtn('Next ›', currentPage + 1, currentPage === numPages, false);
+    addBtn('{% ui "Next ›" %}', currentPage + 1, currentPage === numPages, false);
   }
 
   function runSearch(keepPage){
     var search = document.getElementById('ykSearch').value.trim();
     if(!keepPage) currentPage = 1;
-    document.getElementById('ykResultsHeading').textContent = 'Searching…';
-    document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-loading">Searching live registrations…</div>';
+    document.getElementById('ykResultsHeading').textContent = '{% ui "Searching…" %}';
+    document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-loading">{% ui "Searching live registrations…" %}</div>';
 
     fetch('{% url "organization_registration_search_light" %}', {
       method: 'POST',
@@ -383,14 +383,14 @@
       .then(function(data){
         var results = data.results || [];
         document.getElementById('ykResultsHeading').textContent =
-          'Showing ' + results.length + ' of ' + data.total + ' registration' + (data.total===1?'':'s');
+          '{{ lang }}' === 'hi' ? 'कुल ' + data.total + ' में से ' + results.length + ' दिखाए गए' : 'Showing ' + results.length + ' of ' + data.total + ' registration' + (data.total===1?'':'s');
         document.getElementById('ykStatShown').textContent = data.total;
         renderCards(results);
         renderPagination(data.num_pages || 1);
       })
       .catch(function(){
-        document.getElementById('ykResultsHeading').textContent = 'Something went wrong';
-        document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-empty">Could not load registrations right now — please try again in a moment.</div>';
+        document.getElementById('ykResultsHeading').textContent = '{% ui "Something went wrong" %}';
+        document.getElementById('ykCardsGrid').innerHTML = '<div class="yk-empty">{% ui "Could not load registrations right now — please try again in a moment." %}</div>';
       });
   }
 
@@ -407,7 +407,7 @@
   function openDetail(id){
     var overlay = document.getElementById('ykDetailOverlay');
     var sheet = document.getElementById('ykDetailSheet');
-    sheet.innerHTML = '<div class="yk-loading" style="border:none;padding:60px 30px;">Loading registration details…</div>';
+    sheet.innerHTML = '<div class="yk-loading" style="border:none;padding:60px 30px;">{% ui "Loading registration details…" %}</div>';
     overlay.classList.add('open');
     document.body.style.overflow = 'hidden';
 
@@ -427,28 +427,28 @@
     var applyHref = extractFirstHref(p.mode_of_application);
     var applyBtn = applyHref
       ? '<a class="yk-apply-btn" href="'+escapeHtml(applyHref)+'" target="_blank" rel="noopener noreferrer">' +
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>Go to official portal</a>'
-      : '<span class="yk-apply-btn" style="opacity:.6;cursor:default;">Official link not available</span>';
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>{% ui "Go to official portal" %}</a>'
+      : '<span class="yk-apply-btn" style="opacity:.6;cursor:default;">{% ui "Official link not available" %}</span>';
     // This model (unlike Important Portals) also has an optional pdf field
     // -- a downloadable registration format/checklist. Shown as its own
     // block only when present.
     var pdfBlock = p.pdf
-      ? '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>Download</h3>' +
+      ? '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>{% ui "Download" %}</h3>' +
         '<a class="yk-apply-btn" href="'+escapeHtml(p.pdf)+'" target="_blank" rel="noopener noreferrer" style="display:inline-flex;">' +
-        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>Download PDF</a></div>'
+        '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>{% ui "Download PDF" %}</a></div>'
       : '';
     var shareUrl = window.location.origin + '/entrepreneurship/organization-registrations-viewer/?registration=' + p.id;
     var shareText = 'Check out this registration on Sahyog Setu: "' + p.title + '" — ' + shareUrl;
     var nativeDisplay = (typeof navigator !== 'undefined' && navigator.share) ? 'inline-flex' : 'none';
     var shareSection =
       '<div class="ss-share-section" style="margin-top:20px;">' +
-        '<span class="ss-share-title">Share this</span>' +
+        '<span class="ss-share-title">{% ui "Share this" %}</span>' +
         '<div class="ss-share-grid">' +
           '<a href="https://api.whatsapp.com/send?text='+encodeURIComponent(shareText)+'" target="_blank" class="ss-share-link wa"><span>WhatsApp</span></a>' +
           '<a href="https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(shareUrl)+'" target="_blank" class="ss-share-link fb"><span>Facebook</span></a>' +
           '<a href="https://www.linkedin.com/sharing/share-offsite/?url='+encodeURIComponent(shareUrl)+'" target="_blank" class="ss-share-link li"><span>LinkedIn</span></a>' +
-          '<button type="button" class="ss-share-link copy" onclick="ssCopyShareLink(this)" data-url="'+escapeHtml(shareUrl)+'"><span>Copy Link</span></button>' +
-          '<button type="button" class="ss-share-link native" style="display:'+nativeDisplay+';" onclick="ssNativeShare(this)" data-url="'+escapeHtml(shareUrl)+'" data-title="'+escapeHtml(p.title)+'" data-text="'+escapeHtml(shareText)+'"><span>Share</span></button>' +
+          '<button type="button" class="ss-share-link copy" onclick="ssCopyShareLink(this)" data-url="'+escapeHtml(shareUrl)+'"><span>{% ui "Copy Link" %}</span></button>' +
+          '<button type="button" class="ss-share-link native" style="display:'+nativeDisplay+';" onclick="ssNativeShare(this)" data-url="'+escapeHtml(shareUrl)+'" data-title="'+escapeHtml(p.title)+'" data-text="'+escapeHtml(shareText)+'"><span>{% ui "Share" %}</span></button>' +
         '</div>' +
       '</div>';
     sheet.innerHTML =
@@ -457,10 +457,10 @@
         '<button class="yk-close-btn" id="ykCloseDetail" aria-label="Close"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 6l12 12M6 18L18 6"/></svg></button>' +
       '</div>' +
       '<div class="yk-detail-body">' +
-        '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>Overview</h3>'+renderRichText(p.description, 'No overview available yet.')+'</div>' +
+        '<div class="yk-block"><h3><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg>{% ui "Overview" %}</h3>'+renderRichText(p.description, '{% ui "No overview available yet." %}')+'</div>' +
         pdfBlock +
         '<div class="yk-apply-card">' +
-          "<p>This will open the registration's own official process in a new tab.</p>" +
+          "<p>{% ui "This will open the registration's own official process in a new tab." %}</p>" +
           applyBtn +
         '</div>' +
         shareSection +

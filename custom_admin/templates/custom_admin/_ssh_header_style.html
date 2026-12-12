@@ -85,6 +85,24 @@
     .ssh-user-name{display:none}
     .ssh-user-btn{padding:0 5px}
   }
+  /* 2026-12-12 (CEO: "header kaafi chipka chipka"): laptop and desktop. Menu spreads over the free space, same width as the page */
+  @media (min-width:1366px){
+    .ssh-head-in{max-width:min(96vw,1400px);padding:14px 0;gap:26px}
+    .ssh-a11y-in{max-width:min(96vw,1400px);padding:6px 0}
+    .ssh-brand{gap:12px}
+    .ssh-brand img{width:50px;height:50px}
+    .ssh-brand-name{font-size:1.15rem}
+    .ssh-brand-sub{letter-spacing:.13em;font-size:.6rem}
+    .ssh-nav{flex:1 1 auto;margin:0}
+    .ssh-nav-list{justify-content:space-between;gap:4px;max-width:860px;margin:0 auto}
+    .ssh-link,.ssh-nav-btn{padding:10px 9px;font-size:.86rem}
+    .ssh-tools{gap:12px}
+    .ssh-lang select{max-width:98px;padding:0 28px 0 13px}
+    .ssh-lang::after{right:12px}
+    .ssh-cta{padding:0 16px;height:42px;font-size:.88rem}
+    .ssh-login{padding:0 15px;height:42px}
+    .ssh-icon-btn.ssh-search{display:none}
+  }
   @media (max-width:1365px){
     .ssh-head-in{padding:10px 16px;gap:10px}
     .ssh-brand img{width:46px;height:46px}

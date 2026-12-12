@@ -1,4 +1,4 @@
-{% extends 'custom_admin/public_base.html' %}
+{% extends 'custom_admin/public_base.html' %}{% load ui %}
 {% load static %}
 
 {% block title %}Helplines — Sahyog Setu{% endblock %}
@@ -91,21 +91,21 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% ui "Back to Home" %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        Helplines
+        {% ui "Helplines" %}
       </div>
-      <h1>Important toll-free numbers, all in one place</h1>
-      <p>Emergency and support helplines for women, elders, cyber crime, consumer complaints and more — tap to call or get more information.</p>
+      <h1>{% ui "Important toll-free numbers, all in one place" %}</h1>
+      <p>{% ui "Emergency and support helplines for women, elders, cyber crime, consumer complaints and more — tap to call or get more information." %}</p>
     </div>
 
     <div class="yk-results-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
-      <h3>{{ helplines|length }} helplines</h3>
+      <h3>{% if lang == 'hi' %}{{ helplines|length }} हेल्पलाइन{% else %}{{ helplines|length }} helplines{% endif %}</h3>
     </div>
     <div class="yk-grid">
       {% for h in helplines %}
@@ -115,10 +115,10 @@
         <h4>{{ h.display_title }}</h4>
         <div class="yk-card-foot">
           {% if h.tel_number %}
-          <a class="yk-call-link" href="tel:{{ h.tel_number }}">Call Now <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="yk-call-link" href="tel:{{ h.tel_number }}">{% ui "Call Now" %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
           {% endif %}
           {% if h.is_url %}
-          <a class="yk-info-link" href="{{ h.link }}" target="_blank" rel="noopener noreferrer">More Info <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
+          <a class="yk-info-link" href="{{ h.link }}" target="_blank" rel="noopener noreferrer">{% ui "More Info" %} <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
           {% endif %}
         </div>
       </div>
