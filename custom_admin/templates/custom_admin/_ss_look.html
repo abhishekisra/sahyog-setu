@@ -83,6 +83,13 @@ html body .ud :is(.cx-out,.bp-bep,.bp-gate,.ur-cert,.bg-done,.pr-sum div){backgr
 html body .ud :is(.cx-out,.bp-bep,.bp-gate,.ur-cert,.bg-done,.pr-sum div) :is(*:not(a):not(button):not(.ud-btn)){color:#14301F !important;}
 html body .ud :is(.cx-out,.bp-bep,.bp-gate,.ur-cert,.bg-done,.pr-sum div){color:#14301F !important;}
 html body .ud .bg-t thead th{background:var(--p3) !important;color:#14301F !important;}
+/* Udyam Yatra pages look like every other page (2026-12-12): plain heading on white, no box around it */
+html body .ud .ud-hero{background:transparent !important;border:0 !important;box-shadow:none !important;padding:22px 0 6px !important;margin-top:4px !important;border-radius:0 !important;}
+html body .ud .ud-hero h1{max-width:760px !important;}
+html body .ud .ud-hero p{max-width:760px !important;font-size:16px !important;}
+html body .ud .ud-sb{background:transparent !important;border:0 !important;box-shadow:none !important;padding-left:0 !important;padding-right:0 !important;}
+html body .ud .hs li:nth-child(n) .top{background:transparent !important;border-bottom:0 !important;padding:16px 16px 0 !important;}
+html body .ud .hs .top .ud-pi{background:#33422F !important;color:#FFD700 !important;}
 /* quiz pages: same width as the rest on a laptop; login and sign-up forms stay narrow */
 @media (min-width:1024px){html body :is(.sq-stage,.sq-head):not(:has(.sq-auth-body)){max-width:var(--ss-wide) !important;}html body .sq-page:has(.sq-auth-body) .sq-head{max-width:460px !important;}}
 @media (max-width:640px){

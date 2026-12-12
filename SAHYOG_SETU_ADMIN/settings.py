@@ -142,7 +142,8 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'custom_admin.middleware.AdminRoleRequiredMiddleware',
-    'languages.site_lang.RememberLanguageMiddleware',  # 2026-12-12 header language stays on every page
+    'languages.site_lang.RememberLanguageMiddleware',
+    'languages.share_preview.SharePreviewMiddleware',  # 2026-12-12 full social share preview on every public page  # 2026-12-12 header language stays on every page
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
