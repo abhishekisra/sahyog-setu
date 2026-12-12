@@ -226,7 +226,7 @@
 <div class="ud">
   <nav class="ud-crumbs no-print" aria-label="Breadcrumb">
     <span><a href="/">{{ L.home }}</a> / <a href="/entrepreneurship-viewer/">{{ L.ent }}</a>{% for c in crumbs %} / {% if forloop.last %}<span>{{ c.name }}</span>{% else %}<a href="{{ c.url }}">{{ c.name }}</a>{% endif %}{% endfor %}</span>
-    <a href="{{ other_lang_url }}" hreflang="{% if lang == 'hi' %}en{% else %}hi{% endif %}">{{ L.lang }}</a>
+    <a href="{{ other_lang_url }}" onclick="ssChangeLang('{% if lang == 'hi' %}en{% else %}hi{% endif %}');return false;" hreflang="{% if lang == 'hi' %}en{% else %}hi{% endif %}">{{ L.lang }}</a>
   </nav>
   <div class="ud-wrap">
     {% if sb.cur %}<nav class="ud-sb no-print" aria-label="{{ sb.all }}">

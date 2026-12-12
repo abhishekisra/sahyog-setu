@@ -61,7 +61,7 @@
 <div class="tp-page">
   <nav class="tp-crumbs" aria-label="Breadcrumb">
     <span><a href="/">{{ L.home }}</a> / <span>{{ text.short }}</span></span>
-    <a href="{{ other_lang_url }}" hreflang="{% if lang == 'hi' %}en{% else %}hi{% endif %}">{{ L.lang }}</a>
+    <a href="{{ other_lang_url }}" onclick="ssChangeLang('{% if lang == 'hi' %}en{% else %}hi{% endif %}');return false;" hreflang="{% if lang == 'hi' %}en{% else %}hi{% endif %}">{{ L.lang }}</a>
   </nav>
   <div class="tp-wrap">
     <header class="tp-hero">

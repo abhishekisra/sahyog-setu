@@ -142,6 +142,7 @@ MIDDLEWARE = [
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'custom_admin.middleware.AdminRoleRequiredMiddleware',
+    'languages.site_lang.RememberLanguageMiddleware',  # 2026-12-12 header language stays on every page
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -160,6 +161,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'quizzes.reminder.quiz_reminder',
+                'languages.site_lang.header_languages',
             ],
         },
     },

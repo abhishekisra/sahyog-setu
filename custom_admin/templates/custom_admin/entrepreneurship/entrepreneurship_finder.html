@@ -3,6 +3,7 @@
 
 {% block title %}Entrepreneurship Development — Sahyog Setu{% endblock %}
 
+{% block html_lang %}{{ lang }}{% endblock %}
 {% block head %}
 <meta name="description" content="Business plans, legal & entity registrations, AI tools and marketing resources for entrepreneurs -- all in one place." />
 <link href="https://sahyogsetu.in/assets/fonts/gf/gf-c89ffb657d.css" rel="stylesheet">
@@ -113,31 +114,31 @@
       <div class="yk-brand-mark">स</div>
       <b>Sahyog <span>Setu</span></b>
     </div>
-    <a href="/" class="yk-back-link">Back to Home</a>
+    <a href="/" class="yk-back-link">{% if lang == 'hi' %}होम पेज पर वापस{% else %}Back to Home{% endif %}</a>
   </div>
 
   <div class="yk-wrap">
     <div class="yk-hero">
       <div class="yk-eyebrow">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2H22l-6 4.4 2.3 7.1L12 16.3l-6.3 4.4L8 13.6 2 9.2h7.6z"/></svg>
-        Entrepreneurship Development
+        {% if lang == 'hi' %}उद्यमिता विकास{% else %}Entrepreneurship Development{% endif %}
       </div>
-      <h1>Everything you need to start and run a business</h1>
-      <p>Business plans, legal & entity registrations, AI tools and marketing resources for entrepreneurs — all in one place.</p>
+      <h1>{% if lang == 'hi' %}व्यवसाय शुरू करने और चलाने की पूरी जानकारी{% else %}Everything you need to start and run a business{% endif %}</h1>
+      <p>{% if lang == 'hi' %}बिज़नेस प्लान, लाइसेंस, संस्था के प्रकार, AI टूल और मार्केटिंग की जानकारी एक ही जगह।{% else %}Business plans, legal & entity registrations, AI tools and marketing resources for entrepreneurs — all in one place.{% endif %}</p>
     </div>
 
     {# 2026-12-11 A to Z path (entrepreneurship/udyam_views.py) #}
     <section class="az" aria-labelledby="az-h">
-      <div class="az-head"><h2 id="az-h">Start here: Udyam Yatra, 8 steps to your own business</h2><a href="/entrepreneurship-viewer/start/">See all steps →</a></div>
+      <div class="az-head"><h2 id="az-h">{% if lang == 'hi' %}यहाँ से शुरू करें: उद्यम यात्रा, अपने व्यवसाय के 8 चरण{% else %}Start here: Udyam Yatra, 8 steps to your own business{% endif %}</h2><a href="/entrepreneurship-viewer/start/">{% if lang == 'hi' %}सभी चरण देखें →{% else %}See all steps →{% endif %}</a></div>
       <ol class="az-steps">
-        <li><a href="/entrepreneurship-viewer/business-guides/"><b>1</b><span>Choose a business<small>30 guides with cost and machines</small></span></a></li>
-        <li><a href="/entrepreneurship-viewer/business-plan/"><b>2</b><span>Business plan<small>Read the guide, fill your plan</small></span></a></li>
-        <li><a href="/entrepreneurship-viewer/entity-registration/"><b>3</b><span>Entity registration<small>Proprietor, partnership, LLP, FPO (SHG: not registered)</small></span></a></li>
-        <li><a href="/entrepreneurship-viewer/legal-compliance/"><b>4</b><span>Legal compliance<small>Udyam, FSSAI, GST, licences, labels</small></span></a></li>
-        <li><a href="/entrepreneurship-viewer/branding-packaging-bookkeeping/"><b>5</b><span>Branding, packaging, bookkeeping<small>Name, pack, books, certificate</small></span></a></li>
-        <li><a href="/entrepreneurship-viewer/selling-guide/"><b>6</b><span>Marketing and selling<small>Melas, GeM, ONDC, online, WhatsApp</small></span></a></li>
-        <li><a href="/entrepreneurship-viewer/check-eligibility/"><b>7</b><span>Find money<small>Mudra, PMEGP, Stand-Up India and more</small></span></a></li>
-        <li><a href="/entrepreneurship-viewer/calculators/"><b>8</b><span>Run and grow<small>Price, break-even and EMI calculators</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/business-guides/"><b>1</b><span>{% if lang == 'hi' %}व्यवसाय चुनें{% else %}Choose a business{% endif %}<small>{% if lang == 'hi' %}लागत और मशीनों के साथ 30 गाइड{% else %}30 guides with cost and machines{% endif %}</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/business-plan/"><b>2</b><span>{% if lang == 'hi' %}बिज़नेस प्लान{% else %}Business plan{% endif %}<small>{% if lang == 'hi' %}गाइड पढ़ें, अपना प्लान भरें{% else %}Read the guide, fill your plan{% endif %}</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/entity-registration/"><b>3</b><span>{% if lang == 'hi' %}संस्था पंजीकरण{% else %}Entity registration{% endif %}<small>{% if lang == 'hi' %}प्रोपराइटर, साझेदारी, LLP, FPO (SHG का पंजीकरण नहीं होता){% else %}Proprietor, partnership, LLP, FPO (SHG: not registered){% endif %}</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/legal-compliance/"><b>4</b><span>{% if lang == 'hi' %}कानूनी नियम{% else %}Legal compliance{% endif %}<small>{% if lang == 'hi' %}उद्यम, FSSAI, GST, लाइसेंस, लेबल{% else %}Udyam, FSSAI, GST, licences, labels{% endif %}</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/branding-packaging-bookkeeping/"><b>5</b><span>{% if lang == 'hi' %}ब्रांडिंग, पैकेजिंग, बहीखाता{% else %}Branding, packaging, bookkeeping{% endif %}<small>{% if lang == 'hi' %}नाम, पैक, हिसाब की किताब, प्रमाणपत्र{% else %}Name, pack, books, certificate{% endif %}</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/selling-guide/"><b>6</b><span>{% if lang == 'hi' %}मार्केटिंग और बिक्री{% else %}Marketing and selling{% endif %}<small>{% if lang == 'hi' %}मेले, GeM, ONDC, ऑनलाइन, WhatsApp{% else %}Melas, GeM, ONDC, online, WhatsApp{% endif %}</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/check-eligibility/"><b>7</b><span>{% if lang == 'hi' %}पैसे की व्यवस्था{% else %}Find money{% endif %}<small>{% if lang == 'hi' %}मुद्रा, PMEGP, स्टैंड-अप इंडिया और अन्य{% else %}Mudra, PMEGP, Stand-Up India and more{% endif %}</small></span></a></li>
+        <li><a href="/entrepreneurship-viewer/calculators/"><b>8</b><span>{% if lang == 'hi' %}चलाएँ और बढ़ाएँ{% else %}Run and grow{% endif %}<small>{% if lang == 'hi' %}कीमत, ब्रेक-ईवन और EMI कैलकुलेटर{% else %}Price, break-even and EMI calculators{% endif %}</small></span></a></li>
       </ol>
     </section>
     <style>
@@ -154,64 +155,64 @@
       .az-steps small{display:block;font-weight:500;font-size:13px;color:#6B6A5E;margin-top:2px;}
     </style>
 
-    <div class="yk-results-head"><h3>Choose a section</h3></div>
+    <div class="yk-results-head"><h3>{% if lang == 'hi' %}विषय चुनें{% else %}Choose a section{% endif %}</h3></div>
     <div class="yk-grid">
       <a class="yk-card" href="/entrepreneurship/business-plans-viewer/" style="--card-accent:#B8532F;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">Business Plans</span></div>
+        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}बिज़नेस प्लान{% else %}Business Plans{% endif %}</span></div>
         <div class="yk-card-body">
-          <p>Ready-made business plan formats — pick one close to your idea and download the PDF.</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_business_plans }} plans</span><span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <p>{% if lang == 'hi' %}तैयार बिज़नेस प्लान। अपने काम से मिलता प्लान चुनें और PDF डाउनलोड करें।{% else %}Ready-made business plan formats — pick one close to your idea and download the PDF.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_business_plans }} {% if lang == 'hi' %}प्लान{% else %}plans{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
       <a class="yk-card" href="/entrepreneurship/legal-registrations-viewer/" style="--card-accent:#28352A;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">Legal Compliances</span></div>
+        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}कानूनी नियम{% else %}Legal Compliances{% endif %}</span></div>
         <div class="yk-card-body">
-          <p>Legal registrations for starting and running a business — eligibility, documents and how to apply.</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_legal_registrations }} registrations</span><span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <p>{% if lang == 'hi' %}व्यवसाय के लिए ज़रूरी लाइसेंस: पात्रता, दस्तावेज़ और आवेदन का तरीका।{% else %}Legal registrations for starting and running a business — eligibility, documents and how to apply.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_legal_registrations }} {% if lang == 'hi' %}लाइसेंस{% else %}registrations{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
       <a class="yk-card" href="/entrepreneurship/organization-registrations-viewer/" style="--card-accent:#8A6C09;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">Entity Registrations</span></div>
+        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}संस्था के प्रकार{% else %}Entity Registrations{% endif %}</span></div>
         <div class="yk-card-body">
-          <p>Form your organization: SHG (never registered), FPO, LLP and other business entity formats.</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_organization_registrations }} registrations</span><span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <p>{% if lang == 'hi' %}संस्था कैसे बनाएँ: SHG (पंजीकरण नहीं होता), FPO, LLP और अन्य।{% else %}Form your organization: SHG (never registered), FPO, LLP and other business entity formats.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_organization_registrations }} {% if lang == 'hi' %}प्रकार{% else %}types{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
       <a class="yk-card" href="/entrepreneurship/artificial-intelligence-viewer/" style="--card-accent:#FF5733;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">AI Business Tools</span></div>
+        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}AI बिज़नेस टूल{% else %}AI Business Tools{% endif %}</span></div>
         <div class="yk-card-body">
-          <p>Useful AI tools for entrepreneurs — content, design, invoicing and more.</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_artificial_intelligence }} tools</span><span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <p>{% if lang == 'hi' %}लिखने, डिज़ाइन और बिल बनाने के लिए उपयोगी AI टूल।{% else %}Useful AI tools for entrepreneurs — content, design, invoicing and more.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_artificial_intelligence }} {% if lang == 'hi' %}टूल{% else %}tools{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
       <a class="yk-card" href="/entrepreneurship/marketing-viewer/" style="--card-accent:#2F7A4D;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">Online Marketing Platforms</span></div>
+        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}ऑनलाइन मार्केटिंग प्लेटफ़ॉर्म{% else %}Online Marketing Platforms{% endif %}</span></div>
         <div class="yk-card-body">
-          <p>Marketing resources to sell and promote your business online.</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_marketing }} resources</span><span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <p>{% if lang == 'hi' %}अपना सामान ऑनलाइन बेचने और प्रचार के लिए वेबसाइटें।{% else %}Marketing resources to sell and promote your business online.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_marketing }} {% if lang == 'hi' %}वेबसाइटें{% else %}resources{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
 
       <a class="yk-card" href="/entrepreneurship/business-related-schemes-viewer/" style="--card-accent:#5E7A86;">
-        <div class="yk-card-texture"><span class="yk-card-texture-name">Business Development Schemes</span></div>
+        <div class="yk-card-texture"><span class="yk-card-texture-name">{% if lang == 'hi' %}व्यवसाय की सरकारी योजनाएँ{% else %}Business Development Schemes{% endif %}</span></div>
         <div class="yk-card-body">
-          <p>Government schemes specifically for entrepreneurs and small businesses.</p>
-          <div class="yk-card-foot"><span class="yk-card-count">{{ total_business_schemes }} schemes</span><span class="yk-view-link">Explore <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+          <p>{% if lang == 'hi' %}उद्यमियों और छोटे व्यवसायों के लिए सरकारी योजनाएँ।{% else %}Government schemes specifically for entrepreneurs and small businesses.{% endif %}</p>
+          <div class="yk-card-foot"><span class="yk-card-count">{{ total_business_schemes }} {% if lang == 'hi' %}योजनाएँ{% else %}schemes{% endif %}</span><span class="yk-view-link">{% if lang == 'hi' %}देखें{% else %}Explore{% endif %} <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
         </div>
       </a>
     </div>
 
     <div class="ss-share-section" style="margin-top:32px;">
-      <span class="ss-share-title">Share this page</span>
+      <span class="ss-share-title">{% if lang == 'hi' %}यह पेज साझा करें{% else %}Share this page{% endif %}</span>
       <div class="ss-share-grid">
         <a href="https://api.whatsapp.com/send?text={{ share_text|urlencode }}" target="_blank" class="ss-share-link wa"><span>WhatsApp</span></a>
         <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url|urlencode }}" target="_blank" class="ss-share-link fb"><span>Facebook</span></a>
         <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ share_url|urlencode }}" target="_blank" class="ss-share-link li"><span>LinkedIn</span></a>
-        <button type="button" class="ss-share-link copy" onclick="ssCopyShareLink(this)" data-url="{{ share_url }}"><span>Copy Link</span></button>
+        <button type="button" class="ss-share-link copy" onclick="ssCopyShareLink(this)" data-url="{{ share_url }}"><span>{% if lang == 'hi' %}लिंक कॉपी करें{% else %}Copy Link{% endif %}</span></button>
         <button type="button" class="ss-share-link native" style="display:none;" onclick="ssNativeShare(this)" data-url="{{ share_url }}" data-title="Entrepreneurship Development — Sahyog Setu" data-text="{{ share_text }}"><span>Share</span></button>
       </div>
     </div>

@@ -6,6 +6,7 @@ from entrepreneurship.business_plans.models import Business_Plans
 from entrepreneurship.artificial_intelligence.models import Artificial_Intelligence
 from entrepreneurship.marketing.models import Marketing
 from schemes.models import Schemes
+from languages.utils import clean_language
 
 
 def entrepreneurship_finder(request):
@@ -18,6 +19,7 @@ def entrepreneurship_finder(request):
     business_related_scheme_finder), since it shares real Schemes rows/
     detail shape with the main Scheme Viewer."""
     return render(request, "custom_admin/entrepreneurship/entrepreneurship_finder.html", {
+        "lang": "hi" if clean_language(request.GET.get("lang", "en")) == "hi" else "en",
         "total_legal_registrations": Legal_Registrations.objects.filter(status=1).count(),
         "total_organization_registrations": Organization_Registration.objects.filter(status=1).count(),
         "total_business_plans": Business_Plans.objects.filter(status=1).count(),
