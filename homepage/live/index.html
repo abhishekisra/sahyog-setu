@@ -2652,6 +2652,16 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),func
 })();
 </script>
 
+<style id="ss-look">
+/* 2026-12-12 (CEO: "pura sahyog setu ek look, ek design, ek size"): the homepage side of the shared look.
+   Same width, heading size and heading font as custom_admin/templates/custom_admin/_ss_look.html. Lives in <style id="ss-look"> of index.html. */
+@media (min-width:1200px){
+  html body #root .container{max-width:min(94vw,1400px) !important;width:100%;}
+  html body #root .sqb{max-width:min(94vw,1400px) !important;}
+}
+html body #root h1,html body #root h2{font-family:'Mukta','Noto Sans Devanagari',system-ui,Arial,sans-serif !important;font-size:32px !important;line-height:1.25 !important;letter-spacing:0 !important;}
+@media (max-width:640px){html body #root h1,html body #root h2{font-size:25px !important;}}
+</style>
 </body>
 
 </html>
