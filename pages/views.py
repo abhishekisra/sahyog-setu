@@ -115,6 +115,17 @@ def page_finder(request):
     })
 
 
+def _page_html(value):
+    """2026-12-12: the page text is admin-written HTML; it was shown as raw tags. Keep simple formatting only
+    (headings, paragraphs, lists, bold/italic, links) and drop Word leftovers, scripts and styles."""
+    import re
+    import bleach
+    from django.utils.safestring import mark_safe
+    value = re.sub(r"<(style|script|xml)\b.*?</\1>|<!--.*?-->", "", value or "", flags=re.S | re.I)
+    tags = ["p", "br", "strong", "b", "em", "i", "u", "ul", "ol", "li", "a", "h2", "h3", "h4", "h5"]
+    return mark_safe(bleach.clean(value, tags=tags, attributes={"a": ["href", "title", "target", "rel"]}, strip=True))
+
+
 def page_detail(request, id):
     """Full text of one page. Server-rendered (not a JS/DRF overlay like the
     bigger finder pages) since there are only 5 rows -- not worth the
@@ -125,7 +136,7 @@ def page_detail(request, id):
     return render(request, "custom_admin/pages/page_detail.html", {
         "page": page,
         "display_title": page.field_for("title", lang),
-        "display_description": page.field_for("description", lang),
+        "display_description": _page_html(page.field_for("description", lang)),
         "languages": languages,
         "lang": lang,
     })
