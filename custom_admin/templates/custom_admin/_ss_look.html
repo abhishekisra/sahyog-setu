@@ -108,6 +108,10 @@ html body .ud .ud-theme-foodservice{--th:#FDE7E4 !important;--thd:#F6C9C2 !impor
 html body .ud .ud-theme-farm{--th:#E4F3E1 !important;--thd:#C4E4BE !important;}
 html body .ud .ud-theme-craft{--th:#E0EAFD !important;--thd:#C4D6F8 !important;}
 html body .ud .ud-theme-service{--th:#D2F4F4 !important;--thd:#A9E3E3 !important;}
+html body .ud .ud-theme-foodservice .ud-tile .pic img{filter:hue-rotate(-50deg) saturate(.75) brightness(1.08);}
+html body .ud .ud-theme-farm .ud-tile .pic img{filter:hue-rotate(55deg) saturate(.42) brightness(1.12);}
+html body .ud .ud-theme-craft .ud-tile .pic img{filter:hue-rotate(175deg) saturate(.55) brightness(1.12);}
+html body .ud .ud-theme-service .ud-tile .pic img{filter:hue-rotate(120deg) saturate(.4) brightness(1.12);}
 /* quiz pages: same width as the rest on a laptop; login and sign-up forms stay narrow */
 @media (min-width:1024px){html body :is(.sq-stage,.sq-head):not(:has(.sq-auth-body)){max-width:var(--ss-wide) !important;}html body .sq-page:has(.sq-auth-body) .sq-head{max-width:460px !important;}}
 @media (max-width:640px){
