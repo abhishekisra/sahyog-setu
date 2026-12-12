@@ -40,7 +40,8 @@ SCHEMEISH = re.compile(r"\b(scheme|yojana|yojna|mission|abhiyan|programme|progra
 ORG = re.compile(r"\b(authority|ministry|department|board|corporation|commission|council|institute|university|bank|"
                  r"agency|organi[sz]ation|limited|india|society|foundation)\b", re.I)
 # common short names in PIB headlines -> a pattern for our scheme title
-ALIASES = {"PMJAY": r"jan arogya yojana", "PMKISAN": r"pm.?kisan|kisan samman nidhi", "MGNREGA": r"rural employment guarantee",
+ALIASES = {"PMJAY": r"jan arogya yojana", "PMKISAN": r"pm.?kisan|kisan samman nidhi", "MGNREGA": r"guarantee for rozgar",
+           "VBG RAM G": r"guarantee for rozgar", "VBGRAMG": r"guarantee for rozgar",   # VB-G RAM G replaced MGNREGA on 1 July 2026
            "PMEGP": r"employment generation programme", "MUDRA": r"mudra", "SVANIDHI": r"svanidhi", "DAYNRLM": r"rural livelihoods? mission",
            "DDUGKY": r"grameen(a)? kaushal", "PMKVY": r"kaushal vikas yojana", "UJJWALA": r"ujjwala", "PMJDY": r"jan dhan",
            "APY": r"atal pension", "PMJJBY": r"jeevan jyoti", "PMSBY": r"suraksha bima", "PMAY": r"awas yojana",
