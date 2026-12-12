@@ -2707,6 +2707,20 @@ setInterval(function(){[].forEach.call(document.querySelectorAll('a[href]'),func
 html body #root h1,html body #root h2{font-family:'Mukta','Noto Sans Devanagari',system-ui,Arial,sans-serif !important;font-size:32px !important;line-height:1.25 !important;letter-spacing:0 !important;}
 @media (max-width:640px){html body #root h1,html body #root h2{font-size:25px !important;}}
 </style>
+<script id="ss-bfcache-fix">
+/* 2026-12-12 (CEO: "entrepreneurship tab kholo fir back karo mobile par white dikhega"): phones keep the page in
+   memory when you leave it, with the "More" sheet or the menu still open; Back showed it that way. Close every
+   open menu/sheet when the page is left and when it comes back. */
+(function(){
+  function closeAll(){
+    document.querySelectorAll('#ssq-bn-more-sheet.ssq-open,.ssh-nav.ssh-open,.ssh-has-sub.ssh-open,.ssh-user-menu.ssh-open').forEach(function(e){ e.classList.remove('ssq-open','ssh-open'); });
+    document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){ if(b.closest('.ssh,#ssq-bottom-nav')) b.setAttribute('aria-expanded','false'); });
+    document.documentElement.style.overflow=''; if(document.body){ document.body.style.overflow=''; }
+  }
+  window.addEventListener('pagehide', closeAll);
+  window.addEventListener('pageshow', function(e){ closeAll(); if(e.persisted){ document.body && (document.body.style.opacity=''); } });
+})();
+</script>
 </body>
 
 </html>

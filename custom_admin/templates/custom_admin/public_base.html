@@ -956,6 +956,20 @@
             }
         })();
     </script>
+<script id="ss-bfcache-fix">
+/* 2026-12-12 (CEO: "entrepreneurship tab kholo fir back karo mobile par white dikhega"): phones keep the page in
+   memory when you leave it, with the "More" sheet or the menu still open; Back showed it that way. Close every
+   open menu/sheet when the page is left and when it comes back. */
+(function(){
+  function closeAll(){
+    document.querySelectorAll('#ssq-bn-more-sheet.ssq-open,.ssh-nav.ssh-open,.ssh-has-sub.ssh-open,.ssh-user-menu.ssh-open').forEach(function(e){ e.classList.remove('ssq-open','ssh-open'); });
+    document.querySelectorAll('[aria-expanded="true"]').forEach(function(b){ if(b.closest('.ssh,#ssq-bottom-nav')) b.setAttribute('aria-expanded','false'); });
+    document.documentElement.style.overflow=''; if(document.body){ document.body.style.overflow=''; }
+  }
+  window.addEventListener('pagehide', closeAll);
+  window.addEventListener('pageshow', function(e){ closeAll(); if(e.persisted){ document.body && (document.body.style.opacity=''); } });
+})();
+</script>
 <script id="ss-poster-js">
 /* 2026-12-12 (CEO): every page can hand out a ready social-media poster: Post (1080x1080), Story (1080x1920),
    and a PDF where every logo, icon, QR and button is clickable. Built by languages/posters.py at /quiz/poster/. */
